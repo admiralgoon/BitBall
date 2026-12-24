@@ -7,6 +7,13 @@
 <title>BITBALL</title>
 <meta name="description" content="A never-ending league of small towns, played live in the Pit.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧿</text></svg>">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="BITBALL">
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300;1,400&display=swap" rel="stylesheet">
 <style>
 
@@ -500,10 +507,20 @@ button:focus-visible { outline:2px solid var(--ink); outline-offset:-2px; }
 .trade .move { display:flex; align-items:center; gap:10px; padding:6px 10px; font-size:11px; }
 .trade .move + .move { border-top:1px solid var(--rule); }
 .trade b { font-weight:500; }
+/* ── TRADE NEWS ── */
+#news { display:flex; align-items:center; gap:8px; padding:7px 16px; background:var(--gold); color:#fff; font-size:11px; line-height:1.35; flex-shrink:0; }
+[data-theme="dark"] #news { color:#131316; }
+#news .txt { flex:1; min-width:0; }
+#news b { font-weight:500; }
+#news button { font:inherit; font-size:10px; white-space:nowrap; background:transparent; color:inherit; border:1px solid currentColor; padding:3px 8px; cursor:pointer; }
+#news button:focus-visible { outline-color:currentColor; }
+.alerts { font:inherit; margin-top:8px; background:transparent; color:var(--ink); border:1px solid var(--rule); padding:4px 8px; cursor:pointer; }
+@media (max-width:560px){ #news { flex-wrap:wrap; padding:7px 10px; } #news .txt { flex-basis:100%; } }
 </style>
 </head>
 <body>
 <div id="league"><span id="lg-l">—</span><span id="lg-r"></span><button id="mode"></button></div>
+<div id="news" role="status" hidden></div>
 <div id="hdr">
   <div class="hdr-team a"><div class="town" id="ht-a"></div><div class="team-name a" id="hn-a">—</div><div class="team-captain" id="hc-a"></div></div>
   <div id="score-block">
@@ -1417,6 +1434,10 @@ const ICONS = {"Swan Lakers":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAA
 const isDark = () => document.documentElement.dataset.theme==='dark';
 const colorOf = t => isDark() ? TOWNS[t].dark : TOWNS[t].color;
 const label = t => `<img class="ico" src="${ICONS[t]}" alt="">${t}`;
+let installer = null;
+const installed = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone===true;
+const installHelp = () => installed() ? '' : installer ? '<button class="alerts" data-install>Install BITBALL as an app</button>'
+  : onPhone && !/Android/i.test(navigator.userAgent) ? '<p>To add BITBALL to your home screen, open the Share menu and choose Add to Home Screen.</p>' : '';
 let view = null;
 let pick = 0, tab = 'rosters', shown = { key:'', count:0 };
 const html = {};
@@ -1460,12 +1481,42 @@ const EXIT = {
 };
 function tradeNews(title, news){
   const move = (p, from, to, why) => `<div class="move">${face(p)}<div><b style="color:${colorOf(from)}">${p}</b> has left ${TOWNS[from].town} for <b style="color:${colorOf(to)}">${TOWNS[to].town}</b>${why}. ${EXIT[from]}</div></div>`;
-  return `<h3>${title}</h3>` + (news.trades.length
+  return `<h3 id="trades">${title}</h3>` + (news.trades.length
     ? news.trades.map(x=>`<div class="trade">${move(x.a, x.from, x.to, `, asking out with loyalty at ${x.loy}`)}${move(x.b, x.to, x.from, ' in return')}</div>`).join('')
       + news.newCaps.map(([t,p])=>`<div class="fixture">© ${p} is the new ${t} captain.</div>`).join('')
       + news.newKeepers.map(([t,p])=>`<div class="fixture">◈ ${p} takes over in goal for the ${t}, starting from 0.</div>`).join('')
     : '<div class="fixture">Nobody asked out. Every town keeps its five.</div>');
 }
+// trade alerts: a banner until you have seen the news, and a browser alert if you asked for one
+const SEEN = 'bitball-trades-seen';
+let seen = +store.get(SEEN) || 0, alerted = 0, newsNow = null;
+// phones pause a page in the background, so these alerts are only offered on computers
+const onPhone = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints>1);
+const canAlert = 'Notification' in window && !onPhone;
+const alertsOn = () => canAlert && Notification.permission==='granted' && store.get('bitball-alerts')==='on';
+const alertButton = () => !canAlert ? '' : `<button class="alerts" data-alerts>${
+  Notification.permission==='denied' ? 'Trade alerts are blocked in your browser' : alertsOn() ? 'Trade alerts: on' : 'Turn on trade alerts'}</button>`;
+function tradeAlerts(w){
+  const over = w.round===ROUNDS-1 && w.into > MATCH_MS+20000;   // same moment the board appears
+  const n = over ? w.n : w.n-1, news = over ? closeSeason() : LG.hist[n];
+  newsNow = news && news.trades.length && seen!==n ? n : null;
+  $('news').hidden = !newsNow;
+  if(!newsNow) return;
+  const mine = news.trades.find(x=>fav && (x.from===fav||x.to===fav)), k = news.trades.length;
+  const gone = mine && (mine.from===fav ? mine.a : mine.b), came = mine && (mine.from===fav ? mine.b : mine.a);
+  const head = mine ? `★ Your ${fav} traded ${gone} for ${came}` : over ? `${k} trade${k>1?'s':''} tonight` : `${k} trade${k>1?'s':''} last night`;
+  const rest = news.trades.filter(x=>x!==mine).map(x=>`${x.a} ⇄ ${x.b}`).join(' · ');
+  set('news', `<div class="txt"><b>${head}</b>${rest ? (mine?' · Also: ':': ')+rest : ''}</div><button data-news="see">See trades</button><button data-news="ok" aria-label="Dismiss trade news">✕</button>`);
+  if(over && alerted!==n){
+    alerted = n;
+    if(document.hidden && alertsOn()) try{
+      const note = new Notification('BITBALL: '+head, { body:rest || 'See the overnight board.', tag:'bitball-trades-'+n });
+      note.onclick = () => { window.focus(); showTrades(); note.close(); };
+    }catch(e){}
+  }
+}
+function newsSeen(){ if(newsNow){ seen = newsNow; if(SPEED===1) store.set(SEEN, seen); } }
+function showTrades(){ newsSeen(); view = 'board'; render(); drawer(false); $('trades')?.scrollIntoView(); }
 function board(w, season, done){
   const finished = w.round + (done?1:0), last = w.round===ROUNDS-1;
   const next = !done ? '' : last ? `<h3>Next season in ${mmss(w.wait)}</h3>`
@@ -1507,7 +1558,8 @@ function render(){
 
   set('hn-a', label(m.T1)); set('hn-b', label(m.T2));
   set('ht-a', TOWNS[m.T1].town); set('ht-b', TOWNS[m.T2].town);
-  document.title = `${s.sa}–${s.sb} ${m.T1} v ${m.T2} · BITBALL`;
+  tradeAlerts(w);
+  document.title = `${newsNow?'⇄ ':''}${s.sa}–${s.sb} ${m.T1} v ${m.T2} · BITBALL`;
   const rosters = [loadTeam(m.T1), loadTeam(m.T2)];
   rosters.forEach((team,side)=>team.forEach((p,k)=>{ p.captain = s.r[side*5+k][4]; }));
   const cap = k => (rosters[k].find((p,j)=>p.captain && !s.r[k*5+j][1]) || rosters[k].find(p=>p.captain))?.name || '—';
@@ -1570,10 +1622,19 @@ function render(){
     for(let k=last; k>0 && k>last-12; k--) if(k===w.n || LG.hist[k]) rows.push(`<tr><td>Season ${k}</td><td>${label(k===w.n ? season.champion : LG.hist[k].champion)}</td></tr>`);
     set('side-inner', `<div class="side-team">${rows.length?`<table>${rows.join('')}</table>`:'No champion yet.'}</div>`);
   } else {
-    set('side-inner', `<div class="lore"><p>A round kicks off every hour, on the hour. There is one season a day: ${ROUNDS} rounds, then a break until the next season starts. Everyone watching sees the same games. Top four make the playoffs. Winning and captaincy build a player's loyalty; losing streaks, orange cards and coups wear it down. After the final, the least loyal may ask for a trade. New keepers start at 0 and improve the longer they guard one town's ring, up to their own personal best. Tap ☆ to follow a team.</p></div>`+
+    set('side-inner', `<div class="lore"><p>A round kicks off every hour, on the hour. There is one season a day: ${ROUNDS} rounds, then a break until the next season starts. Everyone watching sees the same games. Top four make the playoffs. Winning and captaincy build a player's loyalty; losing streaks, orange cards and coups wear it down. After the final, the least loyal may ask for a trade. New keepers start at 0 and improve the longer they guard one town's ring, up to their own personal best. Tap ☆ to follow a team.</p>${alertButton()}${installHelp()}</div>`+
       TEAMS.map(t=>`<div class="lore"><button class="follow" data-fav="${t}" aria-label="Follow ${t}">${fav===t?'★':'☆'}</button><b style="color:${colorOf(t)}">${label(t)}</b><div class="town">${TOWNS[t].town} · ${TOWNS[t].where}</div><p>${TOWNS[t].lore}</p><div class="lineup">${loadTeam(t).map(p=>`<figure title="${p.name}">${face(p.name)}</figure>`).join('')}</div></div>`).join(''));
   }
 }
+
+// ═══════════════════════════════════════════
+// INSTALLABLE APP
+// ═══════════════════════════════════════════
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
+window.addEventListener('beforeinstallprompt', e=>{ e.preventDefault(); installer = e; });
+window.addEventListener('appinstalled', ()=>{ installer = null; });
+// an installed app has no refresh button, so pick up new versions when it is reopened after a few hours
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden && SPEED===1 && navigator.onLine && Date.now()-LOADED > 3*60*60*1000) location.reload(); });
 
 function drawer(force){
   const open = $('side').classList.toggle('open', force);
@@ -1584,6 +1645,17 @@ $('games').addEventListener('click', e=>{ const b=e.target.closest('[data-game]'
 $('side-inner').addEventListener('click', e=>{
   const b = e.target.closest('[data-fav]'); if(!b) return;
   fav = fav===b.dataset.fav ? '' : b.dataset.fav; store.set('bitball-fav', fav); lastRound=''; render();
+});
+$('news').addEventListener('click', e=>{
+  const b = e.target.closest('[data-news]'); if(!b) return;
+  if(b.dataset.news==='see') showTrades(); else { newsSeen(); render(); }
+});
+$('side-inner').addEventListener('click', async e=>{
+  if(e.target.closest('[data-install]') && installer){ const i = installer; installer = null; i.prompt(); render(); return; }
+  if(!e.target.closest('[data-alerts]')) return;
+  if(alertsOn()) store.set('bitball-alerts','off');
+  else if(await Notification.requestPermission()==='granted') store.set('bitball-alerts','on');
+  render();
 });
 const modeLabel = () => { $('mode').textContent = isDark() ? 'Light' : 'Dark'; $('mode').setAttribute('aria-label', `Switch to ${isDark()?'light':'dark'} mode`); };
 $('mode').addEventListener('click', ()=>{
