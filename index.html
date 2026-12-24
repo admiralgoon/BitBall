@@ -1,0 +1,1415 @@
+<!DOCTYPE html>
+<html lang="en" style="color-scheme: light;">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BITBALL</title>
+<meta name="description" content="A never-ending league of small towns, played live in the Pit.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧿</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  color-scheme: light;
+  --bg: #f7f5f0;
+  --ink: #111;
+  --mid: #888;
+  --rule: #ccc;
+  --a: #1a1aff;
+  --b: #cc2200;
+  --gold: #996600;
+  --mono: 'DM Mono', monospace;
+  --score-size: clamp(40px, 12vw, 88px);
+}
+
+html, body { height: 100%; }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.5;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* ── HEADER ── */
+#hdr {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: end;
+  padding: 16px 20px 10px;
+  border-bottom: 2px solid var(--ink);
+  flex-shrink: 0;
+}
+
+.hdr-team { line-height: 1.1; }
+.hdr-team.b { text-align: right; }
+
+.team-name {
+  font-size: clamp(14px, 3vw, 22px);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+.team-name.a { color: var(--a); }
+.team-name.b { color: var(--b); }
+
+.team-captain {
+  font-size: 10px;
+  color: var(--mid);
+  letter-spacing: 0.05em;
+}
+.team-captain .crown { color: var(--gold); }
+
+/* score block */
+#score-block {
+  text-align: center;
+  padding: 0 8px;
+  min-width: 0;
+}
+
+#score-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 6px;
+  font-size: var(--score-size);
+  font-weight: 300;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+#score-a { color: var(--a); }
+#score-b { color: var(--b); }
+.score-sep { color: var(--rule); font-weight: 300; }
+
+#timer-row {
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  color: var(--mid);
+  text-transform: uppercase;
+  margin-top: 2px;
+}
+
+#half-label { color: var(--ink); font-weight: 500; }
+
+/* ── STATUS BAR ── */
+#statusbar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 4px 16px;
+  border-bottom: 1px solid var(--rule);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: var(--mid);
+  flex-shrink: 0;
+  gap: 8px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.sb-team {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.sb-team-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.sb-a { align-items: flex-start; }
+.sb-b { align-items: flex-end; }
+.sb-mid {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  justify-content: center;
+  border-left: 1px solid var(--rule);
+  border-right: 1px solid var(--rule);
+  padding: 0 10px;
+}
+.sb-sep { color: var(--rule); }
+.sb-label { font-size: 9px; letter-spacing: 0.12em; }
+#pos-indicator { font-weight: 500; letter-spacing: 0.1em; min-width: 40px; text-align: center; }
+
+.pips { display: inline-flex; gap: 3px; align-items: center; }
+.pip {
+  width: 7px; height: 7px; border-radius: 50%;
+  border: 1px solid var(--rule);
+  display: inline-block;
+}
+.pip.lit.a { background: var(--a); border-color: var(--a); }
+.pip.lit.b { background: var(--b); border-color: var(--b); }
+.pip.lit.foul { background: var(--ink); border-color: var(--ink); }
+
+
+
+/* ── MAIN ── */
+#main {
+  display: grid;
+  grid-template-columns: 1fr 200px;
+  flex: 1;
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* ── FEED ── */
+#feed-col {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-right: 1px solid var(--rule);
+}
+
+#feed-hdr {
+  padding: 6px 16px;
+  border-bottom: 1px solid var(--rule);
+  font-size: 9px;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--mid);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.live-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--ink);
+  animation: blink 1.4s ease infinite;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.15} }
+
+#feed {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px 0;
+}
+#feed::-webkit-scrollbar { width: 3px; }
+#feed::-webkit-scrollbar-thumb { background: var(--rule); }
+
+.ev {
+  padding: 3px 16px;
+  font-size: 11.5px;
+  line-height: 1.55;
+  border-left: 2px solid transparent;
+  animation: fadin 0.15s ease;
+  color: #555;
+}
+@keyframes fadin { from{opacity:0;transform:translateX(-4px)} to{opacity:1;transform:none} }
+
+.ev.score   { border-color: #111; color: #111; font-weight: 500; background: #f7f5f0; }
+.ev.fight   { border-color: var(--b);   color: #993300; }
+.ev.foul    { border-color: #999;       color: #666; font-style: italic; }
+.ev.boost   { border-color: #339933;    color: #226622; }
+.ev.injury  { border-color: #9900cc;    color: #660099; }
+.ev.loot    { border-color: var(--gold);color: var(--gold); }
+.ev.system  { color: var(--mid); font-size: 10.5px; letter-spacing: 0.04em; }
+.ev.ht      { border-color: #111; color: #111; font-weight: 500; text-align:center; letter-spacing: 0.2em; font-size: 10px; text-transform: uppercase; padding: 6px 16px; background: #f7f5f0; }
+.ev.coup    { border-color: var(--gold); color: var(--gold); font-weight: 500; }
+.ev.win     { border-color: #111; color: #111; font-weight: 500; text-align:center; letter-spacing: 0.1em; padding: 5px 16px; background: #f7f5f0; }
+
+.ta { color: var(--a); font-weight: 500; }
+.tb { color: var(--b); font-weight: 500; }
+
+/* ── SIDEBAR ── */
+#side {
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+#side::-webkit-scrollbar { width: 3px; }
+#side::-webkit-scrollbar-thumb { background: var(--rule); }
+
+.side-team { padding: 10px 12px; border-bottom: 1px solid var(--rule); }
+
+.side-team-name {
+  font-size: 9px;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  font-weight: 500;
+  margin-bottom: 6px;
+}
+.side-team-name.a { color: var(--a); }
+.side-team-name.b { color: var(--b); }
+
+.pr {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 0;
+  border-bottom: 1px solid #eee;
+}
+.pr:last-child { border: none; }
+
+.pn {
+  flex: 1;
+  font-size: 10px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--ink);
+}
+.pn.out { text-decoration: line-through; color: var(--rule); }
+.pn .badge {
+  font-size: 8px;
+  color: var(--mid);
+  margin-left: 2px;
+}
+.pn .badge.cap { color: var(--gold); }
+
+.hb { width: 40px; height: 3px; background: #e0e0e0; flex-shrink: 0; }
+.hbf { height: 100%; transition: width 0.5s, background 0.5s; }
+
+.php { font-size: 9px; color: var(--mid); width: 22px; text-align: right; flex-shrink: 0; }
+
+/* controls */
+#controls {
+  padding: 10px 12px;
+  border-top: 1px solid var(--rule);
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ctrl-label {
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--mid);
+  margin-bottom: 2px;
+}
+
+.speed-row { display: flex; gap: 3px; }
+.spd {
+  flex: 1;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  border: 1px solid var(--rule);
+  background: transparent;
+  color: var(--mid);
+  padding: 5px 0;
+  cursor: pointer;
+  transition: all 0.1s;
+  text-align: center;
+}
+.spd.on { border-color: var(--ink); color: var(--ink); background: var(--ink); color: var(--bg); }
+
+.btn {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  border: 1px solid var(--ink);
+  background: transparent;
+  color: var(--ink);
+  padding: 6px;
+  cursor: pointer;
+  transition: all 0.1s;
+  width: 100%;
+}
+.btn:hover { background: var(--ink); color: var(--bg); }
+
+/* ── MOBILE DRAWER ── */
+#drawer-tab {
+  display: none;
+}
+
+@media (max-width: 560px) {
+  #main { grid-template-columns: 1fr; }
+
+  /* Sidebar becomes a bottom drawer */
+  #side {
+    display: flex;
+    position: fixed;
+    bottom: 36px; /* sit above the tab */
+    left: 0; right: 0;
+    height: 55vh;
+    background: var(--bg);
+    border-top: 2px solid var(--ink);
+    z-index: 50;
+    transform: translateY(calc(100% + 36px));
+    transition: transform 0.25s ease;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  #side.open {
+    transform: translateY(0);
+  }
+
+  #side-inner {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    display: flex;
+    flex-direction: column;
+  }
+
+  #controls {
+    flex-shrink: 0;
+    border-top: 1px solid var(--rule);
+  }
+
+  /* Persistent tab at very bottom */
+  #drawer-tab {
+    display: flex;
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    height: 36px;
+    z-index: 52;
+    background: var(--bg);
+    border-top: 1px solid var(--rule);
+    padding: 0 20px;
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--mid);
+    cursor: pointer;
+    align-items: center;
+    justify-content: space-between;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  #drawer-tab.open { border-top: 2px solid var(--ink); color: var(--ink); }
+  #drawer-tab-label { flex: 1; text-align: center; }
+  #drawer-chevron { font-size: 11px; transition: transform 0.25s; }
+  #drawer-tab.open #drawer-chevron { transform: rotate(180deg); }
+
+  /* Push feed content above tab */
+  #feed-col { padding-bottom: 80px; }
+
+  /* Backdrop behind drawer, above feed */
+  #drawer-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    bottom: 36px;
+    background: rgba(247,245,240,0.7);
+    z-index: 49;
+  }
+  #drawer-backdrop.show { display: block; }
+}
+
+body { height: 100dvh; }
+#league { display:flex; justify-content:space-between; gap:8px; padding:5px 16px; background:var(--ink); color:var(--bg); font-size:10px; letter-spacing:.12em; text-transform:uppercase; flex-shrink:0; }
+#games { display:flex; overflow-x:auto; border-bottom:1px solid var(--rule); flex-shrink:0; }
+.game { flex:1 0 118px; font-family:var(--mono); font-size:10px; text-align:left; background:transparent; border:0; border-right:1px solid var(--rule); border-bottom:2px solid transparent; padding:4px 10px; cursor:pointer; color:var(--mid); }
+.game.on { border-bottom-color:var(--ink); color:var(--ink); }
+.game div { display:flex; justify-content:space-between; gap:8px; }
+#main { grid-template-columns: 1fr 250px; }
+#tabs { display:flex; gap:3px; padding:8px 12px 0; flex-shrink:0; }
+#side-inner { flex:1; overflow-y:auto; }
+table { width:100%; border-collapse:collapse; font-size:10px; }
+td,th { padding:3px 2px; text-align:right; border-bottom:1px solid #eee; font-weight:400; }
+td:first-child,th:first-child { text-align:left; }
+th { color:var(--mid); }
+tr.cut td { border-bottom:1px solid var(--ink); }
+@media (max-width:560px){ #main { grid-template-columns:1fr; } #side { height:65vh; } }
+.team-name { line-height:1.05; }
+.town { font-size:9px; letter-spacing:.18em; text-transform:uppercase; color:var(--mid); }
+#hdr { grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); }
+.game span { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.game { flex-basis:150px; min-width:0; }
+#feed-hdr { justify-content:flex-start; }
+#swap { margin-left:auto; }
+#swap, #only { font:inherit; white-space:nowrap; letter-spacing:.15em; text-transform:uppercase; background:transparent; border:1px solid var(--rule); color:var(--mid); padding:1px 8px; cursor:pointer; }
+[hidden] { display:none !important; }
+#board { flex:1; overflow-y:auto; padding:4px 16px 20px; }
+#board h3 { font-size:10px; font-weight:500; letter-spacing:.2em; text-transform:uppercase; margin:16px 0 8px; border-bottom:1px solid var(--ink); padding-bottom:3px; }
+#board table { max-width:520px; font-size:11px; }
+.fixture { font-size:11px; padding:2px 0; }
+.bracket { display:grid; grid-template-columns:repeat(2,minmax(0,260px)); gap:20px; align-items:start; }
+.tie { border:1px solid var(--rule); margin:4px 0 12px; }
+.tie .side { display:flex; justify-content:space-between; gap:6px; padding:4px 8px; font-size:11px; }
+.tie .side + .side { border-top:1px solid var(--rule); }
+.tie .won { font-weight:500; background:#fff; }
+@media (max-width:560px){ .bracket { grid-template-columns:1fr; gap:0; } #feed-hdr { gap:5px; letter-spacing:.1em; padding:6px 10px; } }
+#only.on { background:var(--ink); border-color:var(--ink); color:var(--bg); }
+#feed.key .ev:not(.after):not(.score):not(.ht):not(.win):not(.coup) { display:none; }
+.lore { padding:10px 12px; border-bottom:1px solid var(--rule); font-size:10px; }
+.lore b { font-weight:500; font-size:11px; }
+.lore p { color:#555; margin-top:3px; }
+.follow { font:inherit; float:right; background:transparent; border:0; cursor:pointer; font-size:14px; }
+button:focus-visible { outline:2px solid var(--ink); outline-offset:-2px; }
+@media (max-width:560px){ .team-name { font-size:13px; } #hdr { padding:10px 12px 8px; } :root { --score-size:40px; } }
+@media (prefers-reduced-motion:reduce){ * { animation:none !important; transition:none !important; } }
+</style>
+</head>
+<body>
+<div id="league"><span id="lg-l">—</span><span id="lg-r"></span></div>
+<div id="hdr">
+  <div class="hdr-team a"><div class="town" id="ht-a"></div><div class="team-name a" id="hn-a">—</div><div class="team-captain" id="hc-a"></div></div>
+  <div id="score-block">
+    <div id="score-row"><span id="score-a">0</span><span class="score-sep">—</span><span id="score-b">0</span></div>
+    <div id="timer-row"><span id="timer">10:00</span>&nbsp;·&nbsp;<span id="half-label">1st</span></div>
+  </div>
+  <div class="hdr-team b"><div class="town" id="ht-b"></div><div class="team-name b" id="hn-b">—</div><div class="team-captain" id="hc-b"></div></div>
+</div>
+<div id="games"></div>
+<div id="statusbar">
+  <div class="sb-team sb-a">
+    <div class="sb-team-row"><span id="fa-pips"></span><span class="sb-label">fouls</span></div>
+    <div class="sb-team-row"><span id="pa-pips"></span><span class="sb-label">passes</span></div>
+  </div>
+  <div class="sb-mid"><span class="sb-label">possession</span><span id="pos-indicator">—</span></div>
+  <div class="sb-team sb-b">
+    <div class="sb-team-row"><span class="sb-label">fouls</span><span id="fb-pips"></span></div>
+    <div class="sb-team-row"><span class="sb-label">passes</span><span id="pb-pips"></span></div>
+  </div>
+</div>
+<div id="drawer-backdrop" onclick="drawer(false)"></div>
+<div id="drawer-tab" onclick="drawer()"><span id="drawer-tab-label">Rosters, Table &amp; Teams</span><span id="drawer-chevron">▲</span></div>
+<div id="main">
+  <div id="feed-col">
+    <div id="feed-hdr"><div class="live-dot"></div><span id="view-name">commentary</span><button id="swap">Standings &amp; bracket</button><button id="only" aria-pressed="false">Highlights</button></div>
+    <div id="feed"></div>
+    <div id="board" hidden></div>
+  </div>
+  <div id="side">
+    <div id="tabs">
+      <button class="spd on" data-tab="rosters">ROSTERS</button>
+      <button class="spd" data-tab="table">TABLE</button>
+      <button class="spd" data-tab="champs">CHAMPS</button>
+      <button class="spd" data-tab="teams">TEAMS</button>
+    </div>
+    <div id="side-inner"></div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════
+// LEAGUE SETTINGS  (changing these changes history)
+// ═══════════════════════════════════════════
+const EPOCH      = Date.UTC(2026,11,24,12,0,0); // Season 1 starts here
+const MATCH_MS   = 10*60*1000;   // live play per round
+const HALF       = 600;         // game clock per half (10 per turn)
+const ROUNDS     = 11;          // 9 league rounds + semifinals + final
+const SLOT_MS    = 60*60*1000;  // a round kicks off every hour, on the hour
+const SEASON_MS  = ROUNDS*SLOT_MS;
+
+// ═══════════════════════════════════════════
+// DATABASE
+// ═══════════════════════════════════════════
+const DB = [
+  {r:1,t:'Stand-Ins', n:'Gobro Gons',          S:2, D:2, W:3, C:2, M:2, K:2, GK:1},
+  {r:2,t:'Stand-Ins', n:'Basiliano Milano',     S:0, D:0, W:1, C:1, M:2, K:2, GK:0},
+  {r:3,t:'Stand-Ins', n:'Cora Twill',           S:0, D:1, W:1, C:1, M:0, K:3, GK:0},
+  {r:4,t:'Stand-Ins', n:'Nadezda York',         S:-1,D:-1,W:3, C:0, M:2, K:1, GK:0},
+  {r:5,t:'Stand-Ins', n:'Vasanti Cruz',         S:3, D:2, W:1, C:2, M:2, K:3, GK:0},
+
+  {r:1,t:'Double Takes', n:'Hashad Kahn',          S:0, D:0, W:3, C:-1,M:2, K:0, GK:3},
+  {r:2,t:'Double Takes', n:'Jon-Paul Jericho',     S:2, D:1, W:1, C:2, M:1, K:3, GK:0},
+  {r:3,t:'Double Takes', n:'Djimi Kounde',         S:0, D:2, W:0, C:2, M:0, K:3, GK:0},
+  {r:4,t:'Double Takes', n:'Mandy Malakar',        S:-1,D:0, W:0, C:1, M:-1,K:1, GK:0},
+  {r:5,t:'Double Takes', n:"Tel'blort",            S:-1,D:-1,W:2, C:3, M:2, K:2, GK:0},
+
+  {r:1,t:'Unlocked Doors', n:'Shalva Pallesen',      S:1, D:-1,W:-1,C:1, M:1, K:-1,GK:2},
+  {r:2,t:'Unlocked Doors', n:"Garel'blort",          S:1, D:0, W:0, C:1, M:2, K:3, GK:0},
+  {r:3,t:'Unlocked Doors', n:'Karl-Armando Pugh',    S:-1,D:3, W:0, C:-1,M:-1,K:1, GK:0},
+  {r:4,t:'Unlocked Doors', n:"Holland O'Dafferty",   S:2, D:-1,W:0, C:0, M:0, K:1, GK:0},
+  {r:5,t:'Unlocked Doors', n:'Mogan Squip',          S:2, D:-1,W:3, C:3, M:1, K:1, GK:0},
+
+  {r:5,t:'Downstairs Neighbors', n:'Helias King',          S:1, D:-1,W:1, C:4, M:0, K:-1,GK:0},
+  {r:1,t:'Downstairs Neighbors', n:'Lyman Hollencrantz',   S:1, D:0, W:2, C:-2,M:1, K:1, GK:4},
+  {r:3,t:'Downstairs Neighbors', n:'Pradip Santana',       S:2, D:3, W:2, C:1, M:1, K:0, GK:0},
+  {r:4,t:'Downstairs Neighbors', n:'Amelia Lacroix',       S:3, D:2, W:-1,C:0, M:-2,K:1, GK:0},
+  {r:5,t:'Downstairs Neighbors', n:'Khil Metarot',         S:0, D:2, W:1, C:0, M:3, K:2, GK:0},
+
+  {r:1,t:'Cheese Chasers', n:'Neuvo Urriciani',      S:2, D:1, W:-1,C:2, M:2, K:3, GK:2},
+  {r:2,t:'Cheese Chasers', n:'Igor Rendon',          S:0, D:0, W:0, C:2, M:0, K:2, GK:0},
+  {r:3,t:'Cheese Chasers', n:'Jonatan Towner',       S:1, D:2, W:3, C:1, M:3, K:3, GK:0},
+  {r:4,t:'Cheese Chasers', n:'Sofia Mertens',        S:1, D:0, W:1, C:0, M:0, K:0, GK:0},
+  {r:5,t:'Cheese Chasers', n:'Diamond Cabbagestalk', S:-1,D:0, W:2, C:-1,M:1, K:-1,GK:0},
+
+  {r:1,t:'Dog Mayors', n:'Gwong Klopso',         S:1, D:0, W:1, C:0, M:1, K:2, GK:2},
+  {r:2,t:'Dog Mayors', n:'Goma Glib',            S:2, D:-1,W:1, C:-1,M:0, K:2, GK:0},
+  {r:3,t:'Dog Mayors', n:"Tekkel'blort",         S:-3,D:1, W:1, C:2, M:3, K:1, GK:0},
+  {r:4,t:'Dog Mayors', n:'Ralston Crux',         S:3, D:1, W:-1,C:-2,M:-2,K:2, GK:0},
+  {r:5,t:'Dog Mayors', n:'Bandy Moscato',        S:3, D:0, W:1, C:2, M:-2,K:-1,GK:0},
+
+  {r:1,t:'Overhangs', n:'Daisuke Sato',         S:-2,D:1, W:-1,C:1, M:1, K:2, GK:1},
+  {r:2,t:'Overhangs', n:"Paro'blort",           S:0, D:3, W:1, C:-2,M:2, K:-2,GK:0},
+  {r:3,t:'Overhangs', n:'Tad Garbaj',           S:1, D:0, W:1, C:1, M:1, K:-1,GK:0},
+  {r:4,t:'Overhangs', n:'Thankful Tenniford',   S:3, D:2, W:2, C:0, M:3, K:-2,GK:0},
+  {r:5,t:'Overhangs', n:'Horus Shelp',          S:-1,D:-1,W:0, C:2, M:1, K:-3,GK:0},
+
+  {r:1,t:'Swan Lakers', n:'Tamara Edison',        S:1, D:0, W:2, C:0, M:1, K:3, GK:1},
+  {r:2,t:'Swan Lakers', n:'Borjo Blozok',         S:0, D:2, W:1, C:2, M:2, K:0, GK:0},
+  {r:3,t:'Swan Lakers', n:'Gauchinho',            S:0, D:1, W:2, C:2, M:2, K:2, GK:0},
+  {r:4,t:'Swan Lakers', n:'Sylvia Trask',         S:0, D:3, W:1, C:2, M:1, K:1, GK:0},
+  {r:5,t:'Swan Lakers', n:'Talia Jeffers',        S:1, D:0, W:2, C:1, M:1, K:2, GK:0},
+
+  {r:1,t:'Tide Apologizers', n:"Sharn'blort",          S:-1,D:0, W:2, C:-1,M:0, K:3, GK:1},
+  {r:2,t:'Tide Apologizers', n:'Ptolemy Crass',        S:0, D:2, W:1, C:2, M:2, K:2, GK:0},
+  {r:3,t:'Tide Apologizers', n:'Cristiana',            S:3, D:2, W:0, C:2, M:1, K:3, GK:0},
+  {r:4,t:'Tide Apologizers', n:'Martin Murray',        S:3, D:2, W:3, C:2, M:1, K:-2,GK:0},
+  {r:5,t:'Tide Apologizers', n:'Tanner Dulce',         S:0, D:2, W:1, C:0, M:1, K:-1,GK:0},
+
+  {r:1,t:'Intramural Champs', n:'Secundus Senior',      S:-1,D:3, W:-1,C:1, M:1, K:0, GK:4},
+  {r:2,t:'Intramural Champs', n:'Shiva Moss',           S:2, D:1, W:1, C:3, M:1, K:1, GK:0},
+  {r:3,t:'Intramural Champs', n:'Dooley Tarver',        S:2, D:3, W:1, C:2, M:1, K:2, GK:0},
+  {r:4,t:'Intramural Champs', n:'Roger',                S:1, D:0, W:2, C:-1,M:2, K:2, GK:0},
+  {r:5,t:'Intramural Champs', n:"Gando'blort",          S:2, D:1, W:2, C:3, M:0, K:2, GK:0},
+];
+
+const CAPTAINS = {
+  'Stand-Ins': 'Vasanti Cruz',
+  'Double Takes': "Tel'blort",
+  'Unlocked Doors': 'Mogan Squip',
+  'Downstairs Neighbors': 'Helias King',
+  'Cheese Chasers': 'Igor Rendon',
+  'Dog Mayors': 'Bandy Moscato',
+  'Overhangs': 'Horus Shelp',
+  'Swan Lakers': 'Sylvia Trask',
+  'Tide Apologizers': 'Ptolemy Crass',
+  'Intramural Champs': 'Shiva Moss'
+};
+const TEAMS = Object.keys(CAPTAINS);
+function sn(t){ return t; }
+
+
+// ═══════════════════════════════════════════
+// TOWNS
+// ═══════════════════════════════════════════
+const TOWNS = {
+  'Swan Lakers':{town:'Sumter',where:'South Carolina, USA',icon:'🦢',color:'#4b2e83',lore:"Sumter's Swan Lake Iris Gardens is home to all eight species of swan. The team has a starting five, so three species are on the bench."},
+  'Stand-Ins':{town:'Nagoro',where:'Shikoku, Japan',icon:'🧍',color:'#8a5a00',lore:'A mountain village where life-size handmade dolls far outnumber the residents. Attendance is always excellent.'},
+  'Double Takes':{town:'Kodinhi',where:'Kerala, India',icon:'👯',color:'#00707a',lore:'Famous for an extraordinary number of twins. Referees have filed several complaints.'},
+  'Unlocked Doors':{town:'Churchill',where:'Manitoba, Canada',icon:'🚪',color:'#1a5fb4',lore:'Locals leave car doors unlocked so anyone meeting a polar bear has somewhere to hide.'},
+  'Downstairs Neighbors':{town:'Coober Pedy',where:'South Australia',icon:'⛏️',color:'#a4471d',lore:'An opal town where many people live underground to escape the heat. They have never once complained about noise.'},
+  'Cheese Chasers':{town:'Brockworth',where:'England',icon:'🧀',color:'#8f6b00',lore:"Next door to Cooper's Hill, where people hurl themselves downhill after a wheel of cheese."},
+  'Dog Mayors':{town:'Rabbit Hash',where:'Kentucky, USA',icon:'🐕',color:'#2f6b2f',lore:'A river hamlet that has been electing dogs as mayor since 1998.'},
+  'Overhangs':{town:'Setenil',where:'Andalusia, Spain',icon:'🪨',color:'#6e4b3a',lore:'Whole streets of houses are tucked beneath enormous rock ledges. Nobody here looks up anymore.'},
+  'Tide Apologizers':{town:'Gristlewick',where:'somewhere on the North Sea',icon:'🌊',color:'#1b4965',lore:'Every resident says sorry to the tide twice a day. Nobody remembers what was done.'},
+  'Intramural Champs':{town:'Gumbry Falls',where:'Minnesota, USA',icon:'🏅',color:'#b0175a',lore:"They won a workplace rec league in 1987. There were two teams, and the other one forfeited. The banner still hangs over Main Street."},
+};
+
+// ═══════════════════════════════════════════
+// SEEDED RANDOMNESS: same season/round/match = same game, everywhere
+// ═══════════════════════════════════════════
+let rng = Math.random;
+function seeded(str){
+  let h = 2166136261;
+  for(const c of str) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  return function(){
+    h = (h + 0x6D2B79F5) | 0;
+    let t = Math.imul(h ^ (h >>> 15), 1 | h);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// ═══════════════════════════════════════════
+// MATCH ENGINE (runs instantly, records a script)
+// ═══════════════════════════════════════════
+let G = null;
+function roll(sides){ return Math.floor(rng()*sides)+1; }
+function dn(p, suffix=''){ return `<span class="${p.team===G.T1?'ta':'tb'}">${p.tag}${suffix}</span>`; }
+function snapshot(){
+  return { sa:G.scoreA, sb:G.scoreB, fa:G.foulA, fb:G.foulB, pa:G.passA, pb:G.passB, pos:G.pos,
+    half:G.half, clk:Math.max(0,HALF-G.elapsed),
+    r:[...G.pA,...G.pB].map(p=>[Math.max(0,p.HP), p.graveyard, p.suspended, !!p.lastFouledTarget, p.captain]) };
+}
+function ev(msg, cls=''){ if(G.log) G.log.push({msg, cls, s:snapshot()}); }
+function evSync(){}
+
+function loadTeam(tname){
+  const cap = CAPTAINS[tname];
+  const shortName = sn(tname);
+  return DB.filter(p=>p.t===shortName).map(row=>({
+    name:   row.n,
+    team:   tname,
+    refnum: row.r,
+    keeper: row.r===1,
+    captain:row.n===cap,
+    STR: row.S, DEX: row.D, WIS: row.W,
+    CHA: row.C, MAG: row.M, DMAG: row.K,
+    GK:  row.GK,
+    HP:  100,
+    ini: 0,
+    inv: [],
+    graveyard: false,
+    lastFouledTarget: null,  // name of last player this player fouled
+    lastFoulTick: -99,       // tick when this player last committed a foul
+    suspended: false,        // sitting out until halftime (orange card)
+    tag:    row.n,
+  }));
+}
+
+function keeper(t){ return (t==='A'?G.pA:G.pB).find(p=>p.keeper || p.playingField); }
+function captain(t){ const team=t==='A'?G.pA:G.pB; return team.find(p=>p.captain&&!p.graveyard)||team.find(p=>p.captain); }
+
+// Returns initiative-sorted active players, with possession gating applied.
+// If G.pos is set, we rotate the front of the order until the possessing team leads.
+function getOrdered(){
+  const all = [...G.pA,...G.pB];
+  all.forEach(p=>{ p.ini = p.graveyard ? -99 : roll(20)+p.DEX; });
+  let ordered = all.sort((a,b)=>b.ini-a.ini).filter(p=>!p.graveyard && !p.suspended);
+
+  // Possession gating — cycle order until possessing team is at front
+  if(G.pos !== null){
+    const posTeam = G.pos==='A' ? G.T1 : G.T2;
+    const hasActive = ordered.some(p=>p.team===posTeam);
+    if(hasActive){
+      let attempts = 0;
+      const maxAttempts = ordered.length;
+      while(ordered.length>0 && ordered[0].team!==posTeam && attempts<maxAttempts){
+        ordered.push(ordered.shift());
+        attempts++;
+      }
+    }
+    // G.pos is NOT cleared here — it persists until a tackle, fumble, score, etc.
+  }
+
+  return ordered;
+}
+
+function takeDmg(p){
+  p.HP -= 4;
+  if(p.inv.includes('cursed item')){ p.HP-=2; ev(`☠️ A curse haunts ${dn(p)}`,'injury'); }
+  if(p.HP<=0 && !p.graveyard){
+    p.graveyard = true;
+    p.STR=p.DEX=p.WIS=p.CHA=p.MAG=p.DMAG=p.GK=p.ini=-99;
+    ev(`💀 ${dn(p)} is gravely injured and carries on...`,'injury');
+    ev(`They carry on, but the sight isn't pretty.`,'system');
+  } else if(p.HP>0){
+    ev(`❤️ ${dn(p)} HP: ${p.HP}`,'injury');
+  }
+}
+
+function hypePlayer(p){
+  ev(`${dn(p)} basks in the sound of the crowd chanting their name!`,'system');
+  const spin=roll(7);
+  const fx=[null,
+    [()=>p.STR+=1,'🔺 feels a boost of energy!'],
+    [()=>p.DEX+=1,'🔺 gets an idea!'],
+    [()=>p.WIS+=1,'🔺 understands.'],
+    [()=>p.CHA+=1,'🔺 keeps spirit!'],
+    [()=>p.MAG+=1,'🔺 learned a spell.'],
+    [()=>p.DMAG+=1,'🔺 has a sly look about them.'],
+    [()=>p.HP+=20, '🔺 gets a second wind!'],
+  ];
+  if(fx[spin]){ fx[spin][0](); ev(`${dn(p)} ${fx[spin][1]}`,'boost'); }
+}
+
+function hypeTeam(players){
+  players.filter(p=>!p.graveyard).forEach(p=>{
+    const spin=roll(6);
+    const fx=[null,
+      [()=>p.STR+=1,'🔺 feels a rush of adrenaline!'],
+      [()=>p.DEX+=1,'🔺 is visibly psyched!'],
+      [()=>p.WIS+=1,'🔺 takes notes.'],
+      [()=>p.CHA+=1,"🔺's spirit is content."],
+      [()=>p.MAG+=1,'🔺 has honed their craft.'],
+      [()=>p.DMAG+=1,'🔺 might use that knowledge nefariously.'],
+    ];
+    if(fx[spin]){ fx[spin][0](); ev(`${dn(p)} ${fx[spin][1]}`,'boost'); }
+  });
+}
+
+function disappointPlayer(p){
+  ev(`${dn(p,"'s")} disappointment betrays them.`,'system');
+  const spin=roll(6);
+  const fx=[null,
+    [()=>p.STR-=1,'🔻 is getting tired...'],
+    [()=>p.DEX-=1,'🔻 is slowing down...'],
+    [()=>p.WIS-=1,'🔻 seems rattled...'],
+    [()=>p.CHA-=1,'🔻 is losing spirit...'],
+    [()=>p.MAG-=1,'🔻 forgot a spell...'],
+    [()=>p.DMAG-=1,"🔻's dark side is showing..."],
+  ];
+  if(fx[spin]){ fx[spin][0](); ev(`${dn(p)} ${fx[spin][1]}`,'boost'); }
+}
+
+// Fight — local swingcount, no global leakage
+function doFight(f1, f2, isTipoff){
+  if(isTipoff) ev('The two team captains struggle for control of the ball.','system');
+  else ev(`⚡ A fight has broken out in the BitBall Pit between ${dn(f1)} and ${dn(f2)}!`,'fight');
+
+  const hpBefore1 = f1.HP, hpBefore2 = f2.HP;
+  let swings = 0;
+  while(swings < 10){
+    const att = f2.HP < f1.HP ? f2 : f1;
+    const def = att===f1 ? f2 : f1;
+    const doSwing = () => {
+      const r = roll(20)+att.STR+att.WIS+att.DEX; swings++;
+      if(r>=15){      ev(`💥 ${dn(def)} takes a nasty hit.`,'fight'); takeDmg(def); }
+      else if(r>10)   ev(`${dn(att)} grazes ${dn(def)}.`,'fight');
+      else if(r>5)    ev(`${dn(def)} quickly dodges an attack!`,'fight');
+      else if(r>0)    ev(`${dn(att,"'s")} fists meet the air.`,'fight');
+      else            ev(`A weak attempt by ${dn(att)}.`,'fight');
+    };
+    doSwing();
+    if(roll(2)===1) doSwing();
+    if(roll(2)===1) doSwing();
+  }
+  const noHits = f1.HP >= hpBefore1 && f2.HP >= hpBefore2;
+  if(isTipoff){
+    ev('The dust settles around the struggle...','system');
+  } else if(noHits){
+    ev('A pathetic display. The disgraced players return to the field.','fight');
+    disappointPlayer(f1);
+    disappointPlayer(f2);
+  } else {
+    ev('The bloodied players return to the game.','system');
+  }
+}
+
+function doLoot(p){
+  ev(`${dn(p)} looks around for loot... 📦`,'loot');
+  const r = roll(20);
+  if(r>=19){
+    const q=roll(100);
+    const quality = q>=96?'used':q>=81?'worn':q>=31?'rusted':'';
+    if(!quality){ ev('...but found nothing.','loot'); return; }
+    const gains = quality==='used'?3:quality==='worn'?2:1;
+    const spin=roll(6);
+    const fx=[null,
+      [()=>p.STR+=gains,`finds a ${quality} power cell and feels a boost of energy! 🔺`],
+      [()=>p.DEX+=gains,`finds a ${quality} drive kit and gets an idea! 🔺`],
+      [()=>p.WIS+=gains,`finds a ${quality} neurodoc chip and installs it. 🔺`],
+      [()=>p.CHA+=gains,`finds a ${quality} talisman and keeps spirit! 🔺`],
+      [()=>p.MAG+=gains,`finds a ${quality} magicapsule and imbibes the remainder. 🔺`],
+      [()=>p.DMAG+=gains,`finds a ${quality} modkit with a dark purpose. 🔺`],
+    ];
+    if(fx[spin]){ fx[spin][0](); ev(`${dn(p)} ${fx[spin][1]}`,'loot'); }
+    p.inv.push(quality+'item');
+  } else if(r===1){
+    p.inv.push('cursed item');
+    ev(`...and didn't like what they found. ☠️`,'loot');
+  } else {
+    ev('...but found nothing.','loot');
+  }
+}
+
+// Shot on ring — DEX based (from play)
+function tryShot(shooter, scoringTeam, keeperTeam, isEarlyShot=false){
+  const kp = keeper(keeperTeam);
+  let pts=0, scored=false;
+  // Early shot (2 passes): thresholds raised by 4 — harder to score
+  const t1 = isEarlyShot ? 24 : 20;
+  const t2 = isEarlyShot ? 19 : 15;
+  const t3 = isEarlyShot ? 16 : 12;
+  const t4 = isEarlyShot ? 14 : 10;
+  if(!kp || kp.playingField){
+    ev(`The ${keeperTeam==='A'?sn(G.T1):sn(G.T2)} ring is unattended!`,'system');
+    const shootRoll = shooter.DEX + roll(20);
+    if(shootRoll>=t1){pts=4;scored=true;}
+    else if(shootRoll>=t2){pts=3;scored=true;}
+    else if(shootRoll>=t3){pts=2;scored=true;}
+    else if(shootRoll>=t4){pts=1;scored=true;}
+    else{ ev(`${dn(shooter)} somehow misses an open ring.`,'system'); if(roll(6)===1) disappointPlayer(shooter); }
+  } else {
+  const shootRoll = shooter.DEX + roll(20);
+  const keepRoll  = kp.GK + roll(20);
+  ev(`${dn(kp)} braces for the shot.`,'system');
+  if(keepRoll>shootRoll){ ev(`🧤 ${dn(kp)} saves!`,'system'); }
+  else if(shootRoll>=t1){pts=4;scored=true;}
+  else if(shootRoll>=t2){pts=3;scored=true;}
+  else if(shootRoll>=t3){pts=2;scored=true;}
+  else if(shootRoll>=t4){pts=1;scored=true;}
+  else{ ev(`🧤 ${dn(kp)} blocks the shot!`,'system'); if(roll(6)===1) disappointPlayer(shooter); }
+  }
+  if(scored){
+    if(scoringTeam==='A') G.scoreA+=pts; else G.scoreB+=pts;
+    ev(`🧿 ${dn(shooter)} scores ${pts} for the ${scoringTeam==='A'?sn(G.T1):sn(G.T2)}!`,'score');
+    ev(`${dn(shooter,"'s")} name echoes through the Pit.`,'system');
+    hypePlayer(shooter);
+    if(roll(6)===6) hypeTeam(scoringTeam==='A'?G.pA:G.pB);
+    // Possession flips to defending team after a score
+    G.pos = scoringTeam==='A' ? 'B' : 'A';
+    G.passA=0; G.passB=0;
+    evSync();
+  }
+}
+
+// Penalty shot — MAG based
+function tryPenalty(shooter, scoringTeam){
+  const shootRoll = shooter.MAG + roll(20);
+  let pts=0, scored=false;
+  const oppName = scoringTeam==='A'?sn(G.T2):sn(G.T1);
+  ev(`${dn(shooter)} approaches the center diamond for a penalty shot.`,'system');
+  ev(`${dn(keeper(scoringTeam==='A'?'B':'A'))} clears the ${oppName} Ring.`,'system');
+  ev('The sound of grinding metal fills the air.','system');
+  ev(`The ${oppName} Ring tilts to a horizontal position.`,'system');
+  ev(`${dn(shooter)} lines up their trajectory... and launches the ball!`,'system');
+  if(shootRoll>=24){pts=4;scored=true;}
+  else if(shootRoll>=20){pts=3;scored=true;}
+  else if(shootRoll>=15){pts=2;scored=true;}
+  else if(shootRoll>=10){pts=1;scored=true;}
+  else{ ev('An unfortunate miss.','system'); if(roll(6)===1) disappointPlayer(shooter); }
+  if(scored){
+    if(scoringTeam==='A') G.scoreA+=pts; else G.scoreB+=pts;
+    ev(`🧿 ${dn(shooter)} scores ${pts}!`,'score');
+    hypePlayer(shooter);
+  }
+  // After penalty, possession resets to opposing team
+  G.pos = scoringTeam==='A' ? 'B' : 'A';
+  G.passA=0; G.passB=0;
+  evSync();
+}
+
+// Tipoff / struggle
+function doStruggle(){
+  ev('The team captains prepare for tip off...','system');
+  ev('The BitBall is launched from the center diamond!','system');
+  const cA = captain('A'), cB = captain('B');
+  doFight(cA, cB, true);
+  if(cA.HP > cB.HP){
+    ev(`${dn(cA)} wins the struggle and ${sn(G.T1)} have the ball.`,'system');
+    G.pos = 'A';
+  } else {
+    ev(`${dn(cB)} wins the struggle and ${sn(G.T2)} have the ball.`,'system');
+    G.pos = 'B';
+  }
+  evSync();
+  G.tipoff = false;
+}
+
+// ─── COUP MECHANIC ───────────────────────────────────────
+// At halftime, check each team: if any non-captain player
+// has strictly higher CHA than the current captain, AND
+// their MAG >= captain's MAG, they stage a coup.
+// Tie-break: highest CHA, then MAG.
+function checkCoup(players, teamName){
+  const curCap = players.find(p=>p.captain && !p.graveyard);
+  if(!curCap){
+    // Captain already out — pick best surviving player
+    const alive = players.filter(p=>!p.graveyard);
+    if(alive.length===0) return;
+    const newCap = alive.sort((a,b)=>b.CHA-a.CHA||b.MAG-a.MAG)[0];
+    newCap.captain = true;
+    ev(`${dn(newCap)} steps up to lead the ${teamName} in the absence of their fallen captain.`,'coup');
+    return;
+  }
+
+  // Find challenger
+  const challenger = players
+    .filter(p=>!p.graveyard && !p.captain && !p.keeper)
+    .filter(p=>p.CHA > curCap.CHA && p.MAG >= curCap.MAG)
+    .sort((a,b)=>b.CHA-a.CHA||b.MAG-a.MAG)[0];
+
+  if(!challenger) {
+    // No coup — hype the captain's loyalty
+    ev(`No new captain takes the ${teamName} helm today. ${dn(curCap)} remains your captain.`,'system');
+    hypeTeam(players);
+    return;
+  }
+
+  // Coup happens — fight for it
+  ev(`It appears there has been a coup in the ${teamName} locker room during Half Time... 🤼`,'coup');
+  doFight(curCap, challenger, false);
+
+  if(challenger.HP > curCap.HP){
+    curCap.captain = false;
+    challenger.captain = true;
+    ev(`${dn(challenger)} is your new ${teamName} captain.`,'coup');
+    ev(`We'll see how they fare in the second half.`,'system');
+    hypeTeam(players);
+  } else {
+    ev(`${dn(curCap)} fought off the challenge. They remain captain.`,'coup');
+    hypePlayer(curCap);
+  }
+}
+
+function step(){
+  const ordered = getOrdered();
+  if(ordered.length < 2){ ev('Only one player remains standing.','system'); wipeout(); return; }
+
+  // Find first valid matchup — skip keepers, must be opposing teams
+  const p1 = ordered.find(p => !p.keeper);
+  if(!p1) return;
+  let p2 = ordered.find(p => !p.keeper && p.team !== p1.team);
+  if(!p2){
+    // One team has no active field players — keeper steps up
+    const despKp = ordered.find(p => p.keeper && p.team !== p1.team);
+    if(despKp && !despKp.graveyard){
+      if(!despKp.playingField){
+        despKp.playingField = true;
+        despKp.keeper = false; // temporarily off the line
+        ev(`${dn(despKp)} abandons the goal ring and takes the field!`,'fight');
+        ev(`The ${sn(despKp.team)} ring is unattended.`,'system');
+      }
+      p2 = despKp;
+    } else {
+      wipeout(); return;
+    }
+  }
+  const p3Teammate = ordered.find(p => !p.keeper && p !== p1 && p.team === p1.team);
+  const p3Opponent = ordered.find(p => !p.keeper && p !== p1 && p !== p2 && p.team !== p1.team);
+  // p3 is a same-team receiver most of the time; occasionally an opponent intercepts
+  const interceptRoll = roll(6);
+  const p3 = (interceptRoll === 1 && p3Opponent) ? p3Opponent
+            : (p3Teammate || p3Opponent || p1);
+
+  // ── LOOT (start of new round — faithful to original)
+  if(G.newlist.length >= [...G.pA,...G.pB].filter(p=>!p.graveyard).length){
+    G.newlist = [];
+    doLoot(p1);
+  }
+
+  // ── TACKLE ────────────────────────────────
+  let actionTaken = false;
+  const chaseWon = p2.DEX + roll(20) > p1.DEX + roll(20);
+  if((G.runA === 0 && G.runB === 0) && chaseWon && p2.DMAG + roll(20) > p1.WIS + roll(20)){
+    actionTaken = true;
+    ev(`${dn(p1)} gets tackled by ${dn(p2)}`, 'foul');
+    takeDmg(p1);
+    // Item transfer
+    const stealable = ['rusteditem','wornitem','useditem'].find(i=>p1.inv.includes(i));
+    if(stealable){
+      p1.inv.splice(p1.inv.indexOf(stealable),1);
+      p2.inv.push(stealable);
+      ev(`${dn(p1,"'s")} inventory becomes lighter. ⏏️`,'loot');
+      ev(`${dn(p2,"'s")} inventory becomes heavier. 💎`,'loot');
+    }
+    const tackleQuips = [
+      // clean tackle (majority)
+      `Textbook tackle.`,
+      `Clean play from ${dn(p2)}.`,
+      `${dn(p2)} times it perfectly.`,
+      `No complaints from the ref on that one.`,
+      `Clinical. The crowd approves.`,
+      `${dn(p2)} reads the play well.`,
+      `${dn(p2)} saw that coming a mile away.`,
+      `A well-executed challenge.`,
+      `${dn(p1)} didn't stand a chance.`,
+      `By the book.`,
+      `The ref nods approvingly.`,
+      `Solid defensive play.`,
+      // dirty / ref-looking-away (minority)
+      `Hard to believe the referee let them get away with that one...`,
+      `Dirty play, but effective.`,
+      `The ref's whistle stays silent.`,
+      `The ref saw nothing. Convenient.`,
+    ];
+    ev(tackleQuips[Math.floor(rng()*tackleQuips.length)],'system');
+    if(roll(8)===8) doFight(p1,p2,false);
+    G.pos = p2.team===G.T1 ? 'A' : 'B';
+    G.passA=0; G.passB=0;
+    ev(`${sn(G.pos==='A'?G.T1:G.T2)} have the ball!`,'system');
+    evSync();
+  }
+
+  // ── FOUL / SMASH ──────────────────────────
+  else if((G.elapsed - p2.lastFoulTick) > 30 && p2.STR + roll(20) > p1.WIS + roll(20)){
+    actionTaken = true;
+    p2.lastFoulTick = G.elapsed;
+    ev(`* S M A S H *`,'fight');
+    ev(`Some obvious roughing from ${dn(p2)} results in a foul.`,'foul');
+    takeDmg(p1);
+
+    // Orange card check — targeting the same player twice in a row
+    if(p2.lastFouledTarget === p1.name){
+      ev(`🟧 ORANGE CARD — ${dn(p2)} has been targeting ${dn(p1)}!`,'fight');
+      if(G.half === 1){
+        ev(`${dn(p2)} is suspended for the rest of the first half.`,'system');
+        p2.suspended = true;
+      } else {
+        ev(`The referee has seen enough.`,'system');
+        ev(`🟧 ${dn(p2)} is removed from the game!`,'fight');
+        p2.graveyard = true;
+        p2.STR=p2.DEX=p2.WIS=p2.CHA=p2.MAG=p2.DMAG=p2.GK=p2.ini=-99;
+      }
+      p2.lastFouledTarget = null;
+    } else {
+      p2.lastFouledTarget = p1.name;
+    }
+
+    const foulingTeamA = p2.team===G.T1;
+    if(foulingTeamA){
+      G.foulA++;
+      ev(`🚩 ${sn(G.T1)} Fouls: ${G.foulA}`,'foul');
+      evSync();
+      if(G.foulA>=3){ tryPenalty(p1, p1.team===G.T1?'A':'B'); G.foulA=0; evSync(); }
+    } else {
+      G.foulB++;
+      ev(`🚩 ${sn(G.T2)} Fouls: ${G.foulB}`,'foul');
+      evSync();
+      if(G.foulB>=3){ tryPenalty(p1, p1.team===G.T2?'B':'A'); G.foulB=0; evSync(); }
+    }
+  }
+
+  // ── PASS / SHOT ───────────────────────────
+  else if(p1.STR + roll(20) >= p2.STR + roll(20)){
+    actionTaken = true;
+    ev(`${dn(p1)} gets the ball and launches it.`,'');
+
+    if(p3.DEX + roll(20) >= 10){
+      const isSame = p3.team===p1.team;
+      const scoringTeam = p1.team===G.T1 ? 'A' : 'B'; // scoring team is always the passer's team
+      if(isSame) ev(`${dn(p3)} receives!`,'');
+      else ev(`${dn(p3)} intercepts!`,'foul');
+
+      if(isSame){
+        if(scoringTeam==='A'){
+          G.passA++;
+          evSync();
+          if(G.passA>=3){ G.passA=0; ev(`${dn(p3)} makes a quick play!`,''); tryShot(p3,'A','B'); evSync(); }
+          else if(G.passA===2){ ev(`${dn(p3)} winds up — looking for an opening!`,''); tryShot(p3,'A','B',true); evSync(); }
+        } else {
+          G.passB++;
+          evSync();
+          if(G.passB>=3){ G.passB=0; ev(`${dn(p3)} sends it!`,''); tryShot(p3,'B','A'); evSync(); }
+          else if(G.passB===2){ ev(`${dn(p3)} winds up — looking for an opening!`,''); tryShot(p3,'B','A',true); evSync(); }
+        }
+      } else {
+        // Interception — new team gets 1 pass credit, passer's team resets
+        const newPoss = p3.team===G.T1 ? 'A' : 'B';        G.pos = newPoss;
+        if(newPoss==='A'){ G.passB=0; G.passA=1; }
+        else             { G.passA=0; G.passB=1; }
+        evSync();
+      }
+    } else {
+      // Fumble — loose ball, either team can grab it, but NOT the fumbler
+      ev(`${dn(p3)} attempts a catch but fumbles the ball!`,'');
+      const p4Opponent = ordered.find(p => !p.keeper && p !== p1 && p !== p3 && p.team !== p1.team);
+      const p4Teammate = ordered.find(p => !p.keeper && p !== p1 && p !== p3 && p.team === p1.team);
+      // 50/50 whether opposing team recovers; fumbler (p3) can never recover their own fumble
+      const p4 = (roll(2) === 1 && p4Opponent) ? p4Opponent : (p4Teammate || p4Opponent || p1);
+      ev(`${dn(p4)} grabs the live ball!`,'');
+      G.pos = p4.team===G.T1 ? 'A' : 'B';
+      G.passA=0; G.passB=0;
+      evSync();
+    }
+
+    // Mark as acted
+    [p1,p2,p3].forEach(p=>{ if(!G.newlist.includes(p.name)) G.newlist.push(p.name); });
+  }
+
+  // ── SILENCE / CAPTAIN KNOWLEDGE ───────────
+  // Only fires when play is genuinely stalled (no possession or possession stalled)
+  else {
+    actionTaken = true;
+    if(G.pos === null){
+      G.silence++;
+      if(G.silence===4) ev('A peculiar silence falls over the crowd.','system');
+      if(G.silence===6) ev('The silence is palpable.','system');
+      if(G.silence>=8){
+        ev(`It appears our captains are dispensing Knowledge to their teams. 📚`,'system');
+        G.silence = 0;
+        const aliveA = G.pA.filter(p=>!p.graveyard);
+        const aliveB = G.pB.filter(p=>!p.graveyard);
+        const giftedA = aliveA[Math.floor(rng()*aliveA.length)];
+        const giftedB = aliveB[Math.floor(rng()*aliveB.length)];
+        if(giftedA) hypePlayer(giftedA);
+        if(giftedB) hypePlayer(giftedB);
+        ev('The Players take to the Pit!','system');
+      }
+    }
+  }
+
+
+  // ── RUN MECHANIC ─────────────────────────
+  // Only fires if no other action happened this tick, and only for possession team
+  if(!actionTaken){
+  const _rA = ordered.filter(p=>!p.keeper && p.team===G.T1);
+  const _rB = ordered.filter(p=>!p.keeper && p.team===G.T2);
+  const _runTeamA = G.pos==='A' && _rA.length>=2 && ordered.filter(p=>!p.keeper).slice(0,2).every(p=>p.team===G.T1);
+  const _runTeamB = G.pos==='B' && _rB.length>=2 && ordered.filter(p=>!p.keeper).slice(0,2).every(p=>p.team===G.T2);
+  if(_runTeamA){
+    const rp1=_rA[0], rp2=_rA[1];
+    if(G.runA===0)      ev(`${dn(rp1)} positions themselves for a shot on the ${sn(G.T2)} Ring!`,'');
+    else if(G.runA===1) ev(`The ${sn(G.T2)} look worried.`,'system');
+    else if(G.runA===2) ev(`${sn(G.T2)} need to make a play to stop ${dn(rp1)}!`,'system');
+    else { ev(`${dn(rp2)} takes the ball and goes for the goal!`,''); tryShot(rp2,'A','B'); G.runA=0; G.runB=0; }
+    G.runA++;
+  } else if(_runTeamB){
+    const rp1=_rB[0], rp2=_rB[1];
+    if(G.runB===0)      ev(`${dn(rp1)} positions themselves for a shot on the ${sn(G.T1)} Ring!`,'');
+    else if(G.runB===1) ev(`The ${sn(G.T1)} look worried.`,'system');
+    else if(G.runB===2) ev(`${sn(G.T1)} need to make a play to stop ${dn(rp1)}!`,'system');
+    else { ev(`${dn(rp2)} takes the ball and goes for the goal!`,''); tryShot(rp2,'B','A'); G.runA=0; G.runB=0; }
+    G.runB++;
+  } else {
+    if(G.runA>0) G.runA=0;
+    if(G.runB>0) G.runB=0;
+  }
+  } // end !actionTaken
+
+  // Mark p1/p2 as acted this round
+  if(!G.newlist.includes(p1.name)) G.newlist.push(p1.name);
+  if(!G.newlist.includes(p2.name)) G.newlist.push(p2.name);
+}
+
+function wipeout(){
+  const a = G.pA.filter(p=>!p.graveyard).length, b = G.pB.filter(p=>!p.graveyard).length;
+  if(a && !b){ G.scoreA+=a; ev(`${sn(G.T1)} earn +${a} for their dominant display!`,'boost'); }
+  if(b && !a){ G.scoreB+=b; ev(`${sn(G.T2)} earn +${b} for their dominant display!`,'boost'); }
+  G.over = true;
+}
+
+function playHalf(){
+  G.elapsed = 0;
+  while(!G.over){
+    G.elapsed += 10;
+    if(G.half===2 && !G.warned2min && G.elapsed>=HALF-120){ G.warned2min=true; ev('Two minutes left in the Pit.','system'); }
+    if(G.half===2 && !G.warned1min && G.elapsed>=HALF-60){ G.warned1min=true; ev('One minute remaining!','system'); }
+    if(G.elapsed>=HALF) return;
+    step();
+  }
+}
+
+function simulate(T1, T2, seed, playoff, record){
+  rng = seeded(seed);
+  G = { T1, T2, pA:loadTeam(T1), pB:loadTeam(T2), scoreA:0, scoreB:0, foulA:0, foulB:0, passA:0, passB:0,
+        runA:0, runB:0, silence:0, pos:null, elapsed:0, over:false, half:1, newlist:[], log:record?[]:null };
+  ev(`${sn(T1).toUpperCase()} vs ${sn(T2).toUpperCase()}`,'ht');
+  ev(`Your captains are: ${dn(captain('A'))} and ${dn(captain('B'))}`,'system');
+  ev(`${sn(T1)} keeper: ${dn(keeper('A'))} · ${sn(T2)} keeper: ${dn(keeper('B'))}`,'system');
+  doStruggle();
+  playHalf();
+  if(!G.over){
+    G.half = 2; G.elapsed = 0;
+    [...G.pA,...G.pB].forEach(p=>{ p.suspended=false; p.lastFouledTarget=null; p.lastFoulTick=-99; });
+    ev('— — — HALF TIME — — —','ht');
+    ev('Teams regroup in the locker rooms.','system');
+    checkCoup(G.pA, sn(T1)); checkCoup(G.pB, sn(T2));
+    doStruggle(); G.pos = null;
+    ev('— — — 2ND HALF UNDERWAY — — —','ht');
+    playHalf();
+  }
+  if(!G.over){
+    for(const [t,key,name] of [[G.pA,'scoreA',T1],[G.pB,'scoreB',T2]])
+      if(t.every(p=>!p.graveyard)){ G[key]++; ev(`${sn(name)} awarded +1 for determination!`,'boost'); }
+  }
+  if(playoff && G.scoreA===G.scoreB){
+    ev('SUDDEN DEATH','ht');
+    G.over = false;
+    for(let i=0; i<200 && G.scoreA===G.scoreB && !G.over; i++){ G.elapsed += 10; step(); }
+    // last resort: the higher seed (listed first) goes through
+    if(G.scoreA===G.scoreB){ G.scoreA++; ev(`The referee awards it to the higher seed, ${sn(T1)}.`,'system'); }
+  }
+  G.over = true; G.elapsed = HALF; G.half = 2;
+  const winner = G.scoreA>G.scoreB ? T1 : G.scoreB>G.scoreA ? T2 : null;
+  ev('The final whistle echoes through the Pit.','system');
+  ev(`${sn(T1)}  ${G.scoreA}  —  ${G.scoreB}  ${sn(T2)}`,'win');
+  ev(winner ? `${sn(winner).toUpperCase()} WIN THE GAME.` : 'THE GAME ENDS IN A TIE.','win');
+  return { T1, T2, a:G.scoreA, b:G.scoreB, winner, seed, playoff, log:G.log };
+}
+
+// ═══════════════════════════════════════════
+// SEASON
+// ═══════════════════════════════════════════
+const cache = {};
+function schedule(season){           // round robin (circle method), shuffled each season
+  const r = seeded('draw-'+season), t = [...TEAMS];
+  for(let i=t.length-1;i>0;i--){ const j=Math.floor(r()*(i+1)); [t[i],t[j]]=[t[j],t[i]]; }
+  return Array.from({length:9},()=>{
+    const games = [0,1,2,3,4].map(i=>[t[i],t[9-i]]);
+    t.splice(1,0,t.pop());
+    return games;
+  });
+}
+function table(rounds, upTo){
+  const row = Object.fromEntries(TEAMS.map(t=>[t,{t,w:0,l:0,d:0,pf:0,pa:0}]));
+  rounds.slice(0,Math.min(upTo,9)).flat().forEach(m=>{
+    const A=row[m.T1], B=row[m.T2];
+    A.pf+=m.a; A.pa+=m.b; B.pf+=m.b; B.pa+=m.a;
+    if(!m.winner){ A.d++; B.d++; } else if(m.winner===m.T1){ A.w++; B.l++; } else { B.w++; A.l++; }
+  });
+  return Object.values(row).sort((x,y)=>(y.w+y.d/2)-(x.w+x.d/2) || (y.pf-y.pa)-(x.pf-x.pa) || y.pf-x.pf || x.t.localeCompare(y.t));
+}
+function getSeason(n){
+  if(cache[n]) return cache[n];
+  const play = (pairs, round, po) => pairs.map(([x,y],i)=>simulate(x,y,`s${n}-r${round}-m${i}`,po,false));
+  const rounds = schedule(n).map((g,r)=>play(g,r,false));
+  const s = table(rounds,9).map(x=>x.t);
+  rounds.push(play([[s[0],s[3]],[s[1],s[2]]],9,true));
+  const finalists = rounds[9].map(m=>m.winner).sort((a,b)=>s.indexOf(a)-s.indexOf(b));
+  rounds.push(play([finalists],10,true));
+  return cache[n] = { rounds, champion: rounds[10][0].winner };
+}
+const logs = {};
+function getLog(m){ return logs[m.seed] || (logs[m.seed] = simulate(m.T1,m.T2,m.seed,m.playoff,true).log); }
+
+// ═══════════════════════════════════════════
+// CLOCK  (?speed=60 previews fast, only for you)
+// ═══════════════════════════════════════════
+const SPEED = Math.max(1, Number(new URLSearchParams(location.search).get('speed')) || 1);
+const LOADED = Date.now();
+const now = () => LOADED + (Date.now()-LOADED)*SPEED;
+function where(){
+  const since = Math.max(0, now()-EPOCH);
+  const n = Math.floor(since/SEASON_MS)+1, t = since%SEASON_MS;
+  const round = Math.floor(t/SLOT_MS), into = t - round*SLOT_MS;
+  const started = now()>=EPOCH, live = started && into < MATCH_MS;
+  const progress = started ? Math.min(1, into/MATCH_MS) : 0;
+  const wait = !started ? EPOCH-now() : SLOT_MS-into;
+  return { n, round, into, live, progress, wait };
+}
+
+// ═══════════════════════════════════════════
+// VIEW
+// ═══════════════════════════════════════════
+const $ = id => document.getElementById(id);
+const mmss = ms => { const s=Math.ceil(ms/1000); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); };
+const roundName = r => r<9 ? `Round ${r+1} of 9` : r===9 ? 'Semifinals' : 'Championship';
+const store = { get:k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } }, set:(k,v)=>{ try{ localStorage.setItem(k,v); }catch(e){} } };
+let fav = store.get('bitball-fav') || '', lastRound = '';
+const label = t => `${TOWNS[t].icon} ${t}`;
+let view = null;
+let pick = 0, tab = 'rosters', shown = { key:'', count:0 };
+const html = {};
+function set(id, value){ if(html[id]!==value){ html[id]=value; $(id).innerHTML=value; } }
+function pips(filled, cls){ return [0,1,2].map(i=>`<span class="pip${i<filled?' lit '+cls:''}"></span>`).join(''); }
+const indexAt = (log, progress) => Math.max(0, Math.min(log.length-1, Math.floor(progress*log.length)));
+
+function standings(season, finished){
+  return `<table><tr><th>Team</th><th>W</th><th>L</th><th>T</th><th>+/−</th></tr>`+
+    table(season.rounds, finished).map((r,k)=>`<tr class="${k===3?'cut':''}"><td>${r.t===fav?'★ ':''}${label(r.t)}</td><td>${r.w}</td><td>${r.l}</td><td>${r.d}</td><td>${r.pf-r.pa}</td></tr>`).join('')+'</table>';
+}
+// only ever shows results of rounds that have finished
+function bracket(season, finished){
+  const seeds = table(season.rounds, finished).map(r=>r.t);
+  const side = (t, score, won) => `<div class="side${won?' won':''}"><span>${t?`${seeds.indexOf(t)+1}. ${label(t)}`:'to be decided'}</span><b>${score}</b></div>`;
+  const tie = (m, known, played, a, b) => `<div class="tie">${
+    known ? side(m.T1, played?m.a:'', played&&m.winner===m.T1) + side(m.T2, played?m.b:'', played&&m.winner===m.T2)
+          : side(a,'') + side(b,'')}</div>`;
+  const semis = season.rounds[9], final = season.rounds[10][0], set9 = finished>=9;
+  // before the semis are set, show who would qualify today
+  const proj = k => finished ? seeds[k] : null;
+  const champ = finished>=11 ? `🏆 ${label(season.champion)}` : 'to be decided';
+  return `<div class="bracket">
+    <div><div class="ctrl-label">Semifinals${set9?'':' · if the season ended now'}</div>
+      ${tie(semis[0], set9, finished>=10, proj(0), proj(3))}${tie(semis[1], set9, finished>=10, proj(1), proj(2))}</div>
+    <div><div class="ctrl-label">Championship</div>${tie(final, finished>=10, finished>=11, null, null)}
+      <div class="ctrl-label">Champion</div><div class="tie"><div class="side won"><span>${champ}</span></div></div></div>
+  </div>`;
+}
+function board(w, season, done){
+  const finished = w.round + (done?1:0), last = w.round===ROUNDS-1;
+  const next = !done ? '' : last ? `<h3>Next season in ${mmss(w.wait)}</h3>`
+    : `<h3>${roundName(w.round+1)} starts in ${mmss(w.wait)}</h3>`+
+      season.rounds[w.round+1].map(g=>`<div class="fixture">${label(g.T1)} v ${label(g.T2)}</div>`).join('');
+  const playoffs = `<h3>Playoff bracket</h3>${bracket(season, finished)}`;
+  const league = `<h3>Standings</h3>${standings(season, finished)}`;
+  return next + (finished>=9 ? playoffs+league : league+playoffs);
+}
+function render(){
+  const w = where(), season = getSeason(w.n), games = season.rounds[w.round];
+  if(pick >= games.length) pick = 0;
+  // at the start of each round, jump to your team's game
+  if(lastRound !== w.n+':'+w.round){
+    lastRound = w.n+':'+w.round; pick = 0; view = null;
+    const mine = games.findIndex(g=>g.T1===fav||g.T2===fav); if(mine>=0) pick = mine;
+  }
+  const root = document.documentElement.style;
+  // keep only this round's scripts, so a tab left open for days stays light
+  const keep = new Set(games.map(g=>g.seed));
+  for(const k in logs) if(!keep.has(k)) delete logs[k];
+  for(const k in cache) if(k < w.n-12) delete cache[k];
+  const m = games[pick], log = getLog(m), i = indexAt(log, w.progress), s = log[i].s;
+  const done = w.progress >= 1;
+  root.setProperty('--a', TOWNS[m.T1].color); root.setProperty('--b', TOWNS[m.T2].color);
+
+  set('lg-l', `Season ${w.n} · ${roundName(w.round)}`);
+  set('lg-r', now()<EPOCH ? `Opens in ${mmss(w.wait)}` : w.live ? '● Live'
+      : `${w.round===ROUNDS-1?'Next season':'Next round'} in ${mmss(w.wait)}`);
+
+  set('games', games.map((g,k)=>{
+    const l = getLog(g), x = l[indexAt(l,w.progress)].s;
+    return `<button class="game${k===pick?' on':''}" data-game="${k}"><div><span>${label(g.T1)}</span><b>${x.sa}</b></div><div><span>${label(g.T2)}</span><b>${x.sb}</b></div></button>`;
+  }).join(''));
+
+  set('hn-a', label(m.T1).toUpperCase()); set('hn-b', label(m.T2).toUpperCase());
+  set('ht-a', TOWNS[m.T1].town); set('ht-b', TOWNS[m.T2].town);
+  document.title = `${s.sa}–${s.sb} ${m.T1} v ${m.T2} · BITBALL`;
+  const rosters = [loadTeam(m.T1), loadTeam(m.T2)];
+  rosters.forEach((team,side)=>team.forEach((p,k)=>{ p.captain = s.r[side*5+k][4]; }));
+  const cap = k => (rosters[k].find((p,j)=>p.captain && !s.r[k*5+j][1]) || rosters[k].find(p=>p.captain))?.name || '—';
+  set('hc-a', `<span class="crown">©</span> ${cap(0)}`); set('hc-b', `${cap(1)} <span class="crown">©</span>`);
+  set('score-a', String(s.sa)); set('score-b', String(s.sb));
+  set('timer', done ? 'FINAL' : mmss(s.clk*1000));
+  set('half-label', s.half===1?'1st':'2nd');
+  set('fa-pips', pips(s.fa,'foul')); set('fb-pips', pips(s.fb,'foul'));
+  set('pa-pips', pips(s.pa,'a'));    set('pb-pips', pips(s.pb,'b'));
+  set('pos-indicator', s.pos ? `<span class="t${s.pos.toLowerCase()}">${sn(s.pos==='A'?m.T1:m.T2)}</span>` : '—');
+
+  // feed: append what has happened since last frame (or backfill on join)
+  const feed = $('feed');
+  if(shown.key !== m.seed || shown.count > i+1){ feed.innerHTML=''; shown={key:m.seed,count:0}; }
+  if(shown.count < i+1 && now()>=EPOCH){
+    const stick = shown.count===0 || feed.scrollHeight-feed.scrollTop-feed.clientHeight < 100;
+    for(; shown.count<=i; shown.count++){
+      const e = log[shown.count], el = document.createElement('div');
+      el.className = 'ev '+e.cls; el.innerHTML = e.msg; feed.appendChild(el);
+    }
+    if(stick) feed.scrollTop = feed.scrollHeight;
+  }
+  if(done && w.round===ROUNDS-1 && !feed.querySelector('.after')){
+    const el = document.createElement('div'); el.className='ev coup after';
+    el.innerHTML = `🏆 The ${TOWNS[season.champion].town} ${season.champion} are the Season ${w.n} champions.`;
+    feed.appendChild(el); feed.scrollTop = feed.scrollHeight;
+  }
+  // between rounds: give the final whistle 20 seconds, then show the board
+  const onBoard = view ? view==='board' : done && w.into > MATCH_MS+20000;
+  feed.hidden = onBoard; $('board').hidden = !onBoard;
+  $('only').hidden = onBoard;
+  $('view-name').textContent = onBoard ? 'intermission' : 'commentary';
+  $('swap').textContent = onBoard ? 'Commentary' : 'Standings & bracket';
+  if(onBoard) set('board', board(w, season, done));
+
+  // sidebar: only finished rounds count, so no spoilers
+  const finished = w.round + (done?1:0);
+  if(tab==='rosters'){
+    set('side-inner', rosters.map((team,side)=>`<div class="side-team"><div class="side-team-name ${side?'b':'a'}">${label(side?m.T2:m.T1)}</div>`+
+      team.map((p,k)=>{
+        const [hp,out,susp,warned,isCap] = s.r[side*5+k];
+        const color = hp>60?'#339933':hp>30?'#996600':'#cc2200';
+        return `<div class="pr"><div class="pn${out||susp?' out':''}">${p.name}<span class="badge ${isCap?'cap':''}">${isCap?' ©':p.keeper?' ◈':''}</span>${out?'':susp?' 🟧':warned?' ⚠️':''}</div><div class="hb"><div class="hbf" style="width:${Math.min(hp,100)}%;background:${color}"></div></div><div class="php">${hp}</div></div>`;
+      }).join('')+'</div>').join(''));
+  } else if(tab==='table'){
+    set('side-inner', `<div class="side-team">${standings(season, finished)}<div class="ctrl-label" style="margin-top:8px">Top 4 make the playoffs</div></div>`);
+  } else if(tab==='champs'){
+    const last = finished>=ROUNDS ? w.n : w.n-1, rows = [];
+    for(let k=last; k>0 && k>last-12; k--) rows.push(`<tr><td>Season ${k}</td><td>${label(getSeason(k).champion)}</td></tr>`);
+    set('side-inner', `<div class="side-team">${rows.length?`<table>${rows.join('')}</table>`:'No champion yet.'}</div>`);
+  } else {
+    set('side-inner', `<div class="lore"><p>A round kicks off every hour, on the hour. A season lasts ${ROUNDS} hours, then the next one starts. Everyone watching sees the same games. Top four make the playoffs. Tap ☆ to follow a team.</p></div>`+
+      TEAMS.map(t=>`<div class="lore"><button class="follow" data-fav="${t}" aria-label="Follow ${t}">${fav===t?'★':'☆'}</button><b style="color:${TOWNS[t].color}">${label(t)}</b><div class="town">${TOWNS[t].town} · ${TOWNS[t].where}</div><p>${TOWNS[t].lore}</p></div>`).join(''));
+  }
+}
+
+function drawer(force){
+  const open = $('side').classList.toggle('open', force);
+  $('drawer-tab').classList.toggle('open', open);
+  $('drawer-backdrop').classList.toggle('show', open);
+}
+$('games').addEventListener('click', e=>{ const b=e.target.closest('[data-game]'); if(b){ pick=+b.dataset.game; view='feed'; render(); $('feed').scrollTop=$('feed').scrollHeight; } });
+$('side-inner').addEventListener('click', e=>{
+  const b = e.target.closest('[data-fav]'); if(!b) return;
+  fav = fav===b.dataset.fav ? '' : b.dataset.fav; store.set('bitball-fav', fav); lastRound=''; render();
+});
+$('swap').addEventListener('click', ()=>{
+  view = $('board').hidden ? 'board' : 'feed'; render(); $('feed').scrollTop = $('feed').scrollHeight;
+});
+$('only').addEventListener('click', ()=>{
+  const on = $('feed').classList.toggle('key'); $('only').classList.toggle('on', on); $('only').setAttribute('aria-pressed', on);
+  $('feed').scrollTop = $('feed').scrollHeight;
+});
+$('tabs').addEventListener('click', e=>{
+  if(!e.target.dataset.tab) return;
+  tab = e.target.dataset.tab;
+  [...$('tabs').children].forEach(b=>b.classList.toggle('on', b===e.target));
+  render();
+});
+render();
+setInterval(render, 250);
+</script>
+</body>
+</html>
