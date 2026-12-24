@@ -1,0 +1,1699 @@
+<!DOCTYPE html>
+<html lang="en" style="color-scheme: light;">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BITBALL</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  color-scheme: light;
+  --bg: #f7f5f0;
+  --ink: #111;
+  --mid: #888;
+  --rule: #ccc;
+  --a: #1a1aff;
+  --b: #cc2200;
+  --gold: #996600;
+  --mono: 'DM Mono', monospace;
+  --score-size: clamp(40px, 12vw, 88px);
+}
+
+html, body { height: 100%; }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.5;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* ── HEADER ── */
+#hdr {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: end;
+  padding: 16px 20px 10px;
+  border-bottom: 2px solid var(--ink);
+  flex-shrink: 0;
+}
+
+.hdr-team { line-height: 1.1; }
+.hdr-team.b { text-align: right; }
+
+.team-name {
+  font-size: clamp(14px, 3vw, 22px);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+.team-name.a { color: var(--a); }
+.team-name.b { color: var(--b); }
+
+.team-captain {
+  font-size: 10px;
+  color: var(--mid);
+  letter-spacing: 0.05em;
+}
+.team-captain .crown { color: var(--gold); }
+
+/* score block */
+#score-block {
+  text-align: center;
+  padding: 0 8px;
+  min-width: 0;
+}
+
+#score-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 6px;
+  font-size: var(--score-size);
+  font-weight: 300;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+#score-a { color: var(--a); }
+#score-b { color: var(--b); }
+.score-sep { color: var(--rule); font-weight: 300; }
+
+#timer-row {
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  color: var(--mid);
+  text-transform: uppercase;
+  margin-top: 2px;
+}
+
+#half-label { color: var(--ink); font-weight: 500; }
+
+/* ── STATUS BAR ── */
+#statusbar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 4px 16px;
+  border-bottom: 1px solid var(--rule);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: var(--mid);
+  flex-shrink: 0;
+  gap: 8px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.sb-team {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.sb-team-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.sb-a { align-items: flex-start; }
+.sb-b { align-items: flex-end; }
+.sb-mid {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  justify-content: center;
+  border-left: 1px solid var(--rule);
+  border-right: 1px solid var(--rule);
+  padding: 0 10px;
+}
+.sb-sep { color: var(--rule); }
+.sb-label { font-size: 9px; letter-spacing: 0.12em; }
+#pos-indicator { font-weight: 500; letter-spacing: 0.1em; min-width: 40px; text-align: center; }
+
+.pips { display: inline-flex; gap: 3px; align-items: center; }
+.pip {
+  width: 7px; height: 7px; border-radius: 50%;
+  border: 1px solid var(--rule);
+  display: inline-block;
+}
+.pip.lit.a { background: var(--a); border-color: var(--a); }
+.pip.lit.b { background: var(--b); border-color: var(--b); }
+.pip.lit.foul { background: var(--ink); border-color: var(--ink); }
+
+
+
+/* ── MAIN ── */
+#main {
+  display: grid;
+  grid-template-columns: 1fr 200px;
+  flex: 1;
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* ── FEED ── */
+#feed-col {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-right: 1px solid var(--rule);
+}
+
+#feed-hdr {
+  padding: 6px 16px;
+  border-bottom: 1px solid var(--rule);
+  font-size: 9px;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--mid);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.live-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--ink);
+  animation: blink 1.4s ease infinite;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.15} }
+
+#feed {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px 0;
+}
+#feed::-webkit-scrollbar { width: 3px; }
+#feed::-webkit-scrollbar-thumb { background: var(--rule); }
+
+.ev {
+  padding: 3px 16px;
+  font-size: 11.5px;
+  line-height: 1.55;
+  border-left: 2px solid transparent;
+  animation: fadin 0.15s ease;
+  color: #555;
+}
+@keyframes fadin { from{opacity:0;transform:translateX(-4px)} to{opacity:1;transform:none} }
+
+.ev.score   { border-color: #111; color: #111; font-weight: 500; background: #f7f5f0; }
+.ev.fight   { border-color: var(--b);   color: #993300; }
+.ev.foul    { border-color: #999;       color: #666; font-style: italic; }
+.ev.boost   { border-color: #339933;    color: #226622; }
+.ev.injury  { border-color: #9900cc;    color: #660099; }
+.ev.loot    { border-color: var(--gold);color: var(--gold); }
+.ev.system  { color: var(--mid); font-size: 10.5px; letter-spacing: 0.04em; }
+.ev.ht      { border-color: #111; color: #111; font-weight: 500; text-align:center; letter-spacing: 0.2em; font-size: 10px; text-transform: uppercase; padding: 6px 16px; background: #f7f5f0; }
+.ev.coup    { border-color: var(--gold); color: var(--gold); font-weight: 500; }
+.ev.win     { border-color: #111; color: #111; font-weight: 500; text-align:center; letter-spacing: 0.1em; padding: 5px 16px; background: #f7f5f0; }
+
+.ta { color: var(--a); font-weight: 500; }
+.tb { color: var(--b); font-weight: 500; }
+
+/* ── SIDEBAR ── */
+#side {
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+#side::-webkit-scrollbar { width: 3px; }
+#side::-webkit-scrollbar-thumb { background: var(--rule); }
+
+.side-team { padding: 10px 12px; border-bottom: 1px solid var(--rule); }
+
+.side-team-name {
+  font-size: 9px;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  font-weight: 500;
+  margin-bottom: 6px;
+}
+.side-team-name.a { color: var(--a); }
+.side-team-name.b { color: var(--b); }
+
+.pr {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 0;
+  border-bottom: 1px solid #eee;
+}
+.pr:last-child { border: none; }
+
+.pn {
+  flex: 1;
+  font-size: 10px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--ink);
+}
+.pn.out { text-decoration: line-through; color: var(--rule); }
+.pn .badge {
+  font-size: 8px;
+  color: var(--mid);
+  margin-left: 2px;
+}
+.pn .badge.cap { color: var(--gold); }
+
+.hb { width: 40px; height: 3px; background: #e0e0e0; flex-shrink: 0; }
+.hbf { height: 100%; transition: width 0.5s, background 0.5s; }
+
+.php { font-size: 9px; color: var(--mid); width: 22px; text-align: right; flex-shrink: 0; }
+
+/* controls */
+#controls {
+  padding: 10px 12px;
+  border-top: 1px solid var(--rule);
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ctrl-label {
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--mid);
+  margin-bottom: 2px;
+}
+
+.speed-row { display: flex; gap: 3px; }
+.spd {
+  flex: 1;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  border: 1px solid var(--rule);
+  background: transparent;
+  color: var(--mid);
+  padding: 5px 0;
+  cursor: pointer;
+  transition: all 0.1s;
+  text-align: center;
+}
+.spd.on { border-color: var(--ink); color: var(--ink); background: var(--ink); color: var(--bg); }
+
+.btn {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  border: 1px solid var(--ink);
+  background: transparent;
+  color: var(--ink);
+  padding: 6px;
+  cursor: pointer;
+  transition: all 0.1s;
+  width: 100%;
+}
+.btn:hover { background: var(--ink); color: var(--bg); }
+
+/* ── START SCREEN ── */
+#start {
+  position: fixed;
+  inset: 0;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 32px;
+  padding: 20px;
+  z-index: 100;
+  overflow-y: auto;
+}
+
+.start-title {
+  font-size: clamp(56px, 14vw, 120px);
+  font-weight: 300;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  text-align: center;
+}
+.start-title em { font-style: italic; color: var(--mid); }
+
+.matchup {
+  display: flex;
+  gap: 0;
+  border: 1px solid var(--ink);
+  max-width: 520px;
+  width: 100%;
+}
+
+.mt {
+  flex: 1;
+  padding: 16px 18px;
+}
+.mt + .mt { border-left: 1px solid var(--ink); }
+
+.mt-name {
+  font-size: clamp(14px, 3vw, 20px);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+  margin-bottom: 10px;
+}
+.mt-name.a { color: var(--a); }
+.mt-name.b { color: var(--b); }
+
+.mt-players { font-size: 10px; line-height: 2; color: var(--mid); }
+.mt-players .is-cap { color: var(--gold); }
+.mt-players .is-gk  { color: var(--ink); }
+
+.start-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.start-btn {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border: 1px solid var(--ink);
+  background: var(--ink);
+  color: var(--bg);
+  padding: 13px 36px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.start-btn:hover { background: transparent; color: var(--ink); }
+
+.reroll-btn {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border: 1px solid var(--rule);
+  background: transparent;
+  color: var(--mid);
+  padding: 13px 20px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.reroll-btn:hover { border-color: var(--ink); color: var(--ink); }
+
+.start-speed {
+  display: flex;
+  gap: 3px;
+}
+.start-speed .spd {
+  font-size: 11px;
+  padding: 8px 14px;
+}
+
+/* ── MOBILE DRAWER ── */
+#drawer-tab {
+  display: none;
+}
+
+@media (max-width: 560px) {
+  #main { grid-template-columns: 1fr; }
+  .matchup { flex-direction: column; }
+  .mt + .mt { border-left: none; border-top: 1px solid var(--ink); }
+
+  /* Sidebar becomes a bottom drawer */
+  #side {
+    display: flex;
+    position: fixed;
+    bottom: 36px; /* sit above the tab */
+    left: 0; right: 0;
+    height: 55vh;
+    background: var(--bg);
+    border-top: 2px solid var(--ink);
+    z-index: 50;
+    transform: translateY(calc(100% + 36px));
+    transition: transform 0.25s ease;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  #side.open {
+    transform: translateY(0);
+  }
+
+  #side-inner {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    display: flex;
+    flex-direction: column;
+  }
+
+  #controls {
+    flex-shrink: 0;
+    border-top: 1px solid var(--rule);
+  }
+
+  /* Persistent tab at very bottom */
+  #drawer-tab {
+    display: flex;
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    height: 36px;
+    z-index: 52;
+    background: var(--bg);
+    border-top: 1px solid var(--rule);
+    padding: 0 20px;
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--mid);
+    cursor: pointer;
+    align-items: center;
+    justify-content: space-between;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  #drawer-tab.open { border-top: 2px solid var(--ink); color: var(--ink); }
+  #drawer-tab-label { flex: 1; text-align: center; }
+  #drawer-chevron { font-size: 11px; transition: transform 0.25s; }
+  #drawer-tab.open #drawer-chevron { transform: rotate(180deg); }
+
+  /* Push feed content above tab */
+  #feed-col { padding-bottom: 80px; }
+
+  /* Backdrop behind drawer, above feed */
+  #drawer-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    bottom: 36px;
+    background: rgba(247,245,240,0.7);
+    z-index: 49;
+  }
+  #drawer-backdrop.show { display: block; }
+}
+</style>
+</head>
+<body>
+
+<!-- START -->
+<div id="start">
+  <div class="start-title">Bit<em>ball</em></div>
+  <div class="matchup">
+    <div class="mt">
+      <div class="mt-name a" id="pt1">—</div>
+      <div class="mt-players" id="pr1"></div>
+    </div>
+    <div class="mt">
+      <div class="mt-name b" id="pt2">—</div>
+      <div class="mt-players" id="pr2"></div>
+    </div>
+  </div>
+  <div class="start-actions">
+    <button class="reroll-btn" onclick="reroll()">↺ Reroll</button>
+    <div class="start-speed">
+      <button class="spd on" onclick="spdIdx=0;updateStartSpeed(this)">1×</button>
+      <button class="spd" onclick="spdIdx=1;updateStartSpeed(this)">∞</button>
+    </div>
+    <button class="start-btn" onclick="startGame()">Tip Off</button>
+  </div>
+</div>
+
+<!-- HEADER -->
+<div id="hdr">
+  <div class="hdr-team a">
+    <div class="team-name a" id="hn-a">—</div>
+    <div class="team-captain" id="hc-a"></div>
+  </div>
+  <div id="score-block">
+    <div id="score-row">
+      <span id="score-a">0</span>
+      <span class="score-sep">—</span>
+      <span id="score-b">0</span>
+    </div>
+    <div id="timer-row">
+      <span id="timer">20:00</span>
+      &nbsp;·&nbsp;
+      <span id="half-label">1st</span>
+    </div>
+  </div>
+  <div class="hdr-team b">
+    <div class="team-name b" id="hn-b">—</div>
+    <div class="team-captain" id="hc-b" style="text-align:right"></div>
+  </div>
+</div>
+
+<!-- STATUS BAR -->
+<div id="statusbar">
+  <div class="sb-team sb-a">
+    <div class="sb-team-row"><span id="fa-pips"></span><span class="sb-label">fouls</span></div>
+    <div class="sb-team-row"><span id="pa-pips"></span><span class="sb-label">passes</span></div>
+  </div>
+  <div class="sb-mid">
+    <span class="sb-label">possession</span>
+    <span id="pos-indicator">—</span>
+  </div>
+  <div class="sb-team sb-b">
+    <div class="sb-team-row"><span class="sb-label">fouls</span><span id="fb-pips"></span></div>
+    <div class="sb-team-row"><span class="sb-label">passes</span><span id="pb-pips"></span></div>
+  </div>
+</div>
+
+<!-- DRAWER BACKDROP (mobile only) -->
+<div id="drawer-backdrop" onclick="closeDrawer()"></div>
+
+<!-- MOBILE ROSTER TAB -->
+<div id="drawer-tab" onclick="toggleDrawer()">
+  <span id="drawer-tab-label">Rosters &amp; Controls</span>
+  <span id="drawer-chevron">▲</span>
+</div>
+
+<!-- MAIN -->
+<div id="main">
+  <div id="feed-col">
+    <div id="feed-hdr"><div class="live-dot"></div>commentary</div>
+    <div id="feed"></div>
+  </div>
+  <div id="side">
+    <div id="side-inner">
+    <div class="side-team">
+      <div class="side-team-name a" id="sn-a">—</div>
+      <div id="roster-a"></div>
+    </div>
+    <div class="side-team">
+      <div class="side-team-name b" id="sn-b">—</div>
+      <div id="roster-b"></div>
+    </div>
+    </div>
+    <div id="controls">
+      <div class="ctrl-label">Speed</div>
+      <div class="speed-row">
+        <button class="spd on" onclick="setSpeed(0)">1×</button>
+        <button class="spd" onclick="setSpeed(1)">∞</button>
+      </div>
+      <button class="btn" onclick="resetGame()">New Game</button>
+    </div>
+  </div><!-- /side -->
+</div>
+
+<script>
+// ═══════════════════════════════════════════
+// DATABASE
+// ═══════════════════════════════════════════
+const DB = [
+  {r:1,t:'Ghosts',    n:'Gobro Gons',          S:2, D:2, W:3, C:2, M:2, K:2, GK:1},
+  {r:2,t:'Ghosts',    n:'Basiliano Milano',     S:0, D:0, W:1, C:1, M:2, K:2, GK:0},
+  {r:3,t:'Ghosts',    n:'Cora Twill',           S:0, D:1, W:1, C:1, M:0, K:3, GK:0},
+  {r:4,t:'Ghosts',    n:'Nadezda York',         S:-1,D:-1,W:3, C:0, M:2, K:1, GK:0},
+  {r:5,t:'Ghosts',    n:'Vasanti Cruz',         S:3, D:2, W:1, C:2, M:2, K:3, GK:0},
+
+  {r:1,t:'Conjurers', n:'Hashad Kahn',          S:0, D:0, W:3, C:-1,M:2, K:0, GK:3},
+  {r:2,t:'Conjurers', n:'Jon-Paul Jericho',     S:2, D:1, W:1, C:2, M:1, K:3, GK:0},
+  {r:3,t:'Conjurers', n:'Djimi Kounde',         S:0, D:2, W:0, C:2, M:0, K:3, GK:0},
+  {r:4,t:'Conjurers', n:'Mandy Malakar',        S:-1,D:0, W:0, C:1, M:-1,K:1, GK:0},
+  {r:5,t:'Conjurers', n:"Tel'blort",            S:-1,D:-1,W:2, C:3, M:2, K:2, GK:0},
+
+  {r:1,t:'Wizards',   n:'Shalva Pallesen',      S:1, D:-1,W:-1,C:1, M:1, K:-1,GK:2},
+  {r:2,t:'Wizards',   n:"Garel'blort",          S:1, D:0, W:0, C:1, M:2, K:3, GK:0},
+  {r:3,t:'Wizards',   n:'Karl-Armando Pugh',    S:-1,D:3, W:0, C:-1,M:-1,K:1, GK:0},
+  {r:4,t:'Wizards',   n:"Holland O'Dafferty",   S:2, D:-1,W:0, C:0, M:0, K:1, GK:0},
+  {r:5,t:'Wizards',   n:'Mogan Squip',          S:2, D:-1,W:3, C:3, M:1, K:1, GK:0},
+
+  {r:5,t:'Omegas',    n:'Helias King',          S:1, D:-1,W:1, C:4, M:0, K:-1,GK:0},
+  {r:1,t:'Omegas',    n:'Lyman Hollencrantz',   S:1, D:0, W:2, C:-2,M:1, K:1, GK:4},
+  {r:3,t:'Omegas',    n:'Pradip Santana',       S:2, D:3, W:2, C:1, M:1, K:0, GK:0},
+  {r:4,t:'Omegas',    n:'Amelia Lacroix',       S:3, D:2, W:-1,C:0, M:-2,K:1, GK:0},
+  {r:5,t:'Omegas',    n:'Khil Metarot',         S:0, D:2, W:1, C:0, M:3, K:2, GK:0},
+
+  {r:1,t:'Unicorns',  n:'Neuvo Urriciani',      S:2, D:1, W:-1,C:2, M:2, K:3, GK:2},
+  {r:2,t:'Unicorns',  n:'Igor Rendon',          S:0, D:0, W:0, C:2, M:0, K:2, GK:0},
+  {r:3,t:'Unicorns',  n:'Jonatan Towner',       S:1, D:2, W:3, C:1, M:3, K:3, GK:0},
+  {r:4,t:'Unicorns',  n:'Sofia Mertens',        S:1, D:0, W:1, C:0, M:0, K:0, GK:0},
+  {r:5,t:'Unicorns',  n:'Diamond Cabbagestalk', S:-1,D:0, W:2, C:-1,M:1, K:-1,GK:0},
+
+  {r:1,t:'Curves',    n:'Gwong Klopso',         S:1, D:0, W:1, C:0, M:1, K:2, GK:2},
+  {r:2,t:'Curves',    n:'Goma Glib',            S:2, D:-1,W:1, C:-1,M:0, K:2, GK:0},
+  {r:3,t:'Curves',    n:"Tekkel'blort",         S:-3,D:1, W:1, C:2, M:3, K:1, GK:0},
+  {r:4,t:'Curves',    n:'Ralston Crux',         S:3, D:1, W:-1,C:-2,M:-2,K:2, GK:0},
+  {r:5,t:'Curves',    n:'Bandy Moscato',        S:3, D:0, W:1, C:2, M:-2,K:-1,GK:0},
+
+  {r:1,t:'Dragons',   n:'Daisuke Sato',         S:-2,D:1, W:-1,C:1, M:1, K:2, GK:1},
+  {r:2,t:'Dragons',   n:"Paro'blort",           S:0, D:3, W:1, C:-2,M:2, K:-2,GK:0},
+  {r:3,t:'Dragons',   n:'Tad Garbaj',           S:1, D:0, W:1, C:1, M:1, K:-1,GK:0},
+  {r:4,t:'Dragons',   n:'Thankful Tenniford',   S:3, D:2, W:2, C:0, M:3, K:-2,GK:0},
+  {r:5,t:'Dragons',   n:'Horus Shelp',          S:-1,D:-1,W:0, C:2, M:1, K:-3,GK:0},
+
+  {r:1,t:'Frogs',     n:'Tamara Edison',        S:1, D:0, W:2, C:0, M:1, K:3, GK:1},
+  {r:2,t:'Frogs',     n:'Borjo Blozok',         S:0, D:2, W:1, C:2, M:2, K:0, GK:0},
+  {r:3,t:'Frogs',     n:'Gauchinho',            S:0, D:1, W:2, C:2, M:2, K:2, GK:0},
+  {r:4,t:'Frogs',     n:'Sylvia Trask',         S:0, D:3, W:1, C:2, M:1, K:1, GK:0},
+  {r:5,t:'Frogs',     n:'Talia Jeffers',        S:1, D:0, W:2, C:1, M:1, K:2, GK:0},
+
+  {r:1,t:'Whales',    n:"Sharn'blort",          S:-1,D:0, W:2, C:-1,M:0, K:3, GK:1},
+  {r:2,t:'Whales',    n:'Ptolemy Crass',        S:0, D:2, W:1, C:2, M:2, K:2, GK:0},
+  {r:3,t:'Whales',    n:'Cristiana',            S:3, D:2, W:0, C:2, M:1, K:3, GK:0},
+  {r:4,t:'Whales',    n:'Martin Murray',        S:3, D:2, W:3, C:2, M:1, K:-2,GK:0},
+  {r:5,t:'Whales',    n:'Tanner Dulce',         S:0, D:2, W:1, C:0, M:1, K:-1,GK:0},
+
+  {r:1,t:'Monkeys',       n:'Secundus Senior',      S:-1,D:3, W:-1,C:1, M:1, K:0, GK:4},
+  {r:2,t:'Monkeys',       n:'Shiva Moss',           S:2, D:1, W:1, C:3, M:1, K:1, GK:0},
+  {r:3,t:'Monkeys',       n:'Dooley Tarver',        S:2, D:3, W:1, C:2, M:1, K:2, GK:0},
+  {r:4,t:'Monkeys',       n:'Roger',                S:1, D:0, W:2, C:-1,M:2, K:2, GK:0},
+  {r:5,t:'Monkeys',       n:"Gando'blort",          S:2, D:1, W:2, C:3, M:0, K:2, GK:0},
+];
+
+// Captain is highest CHA on team, tie-break MAG — matching the original DB inserts
+const CAPTAINS = {
+  'Ghosts':'Vasanti Cruz', 'Conjurers':"Tel'blort",
+  'Abracadabra Wizards':'Mogan Squip', 'Olympus Omegas':'Helias King',
+  'Uniswap Unicorns':'Igor Rendon',   'Convex Curves':'Bandy Moscato',
+  'Compound Dragons':'Horus Shelp',   'Chainlink Frogs':'Sylvia Trask',
+  'Rari Whales':'Ptolemy Crass',      'Fractional Monkeys':'Shiva Moss'
+};
+
+const TEAMS = ['Ghosts','Conjurers','Abracadabra Wizards','Olympus Omegas','Uniswap Unicorns','Convex Curves','Compound Dragons','Chainlink Frogs','Rari Whales','Fractional Monkeys'];
+const SHORT = {
+  'Abracadabra Wizards':'Wizards','Olympus Omegas':'Omegas','Uniswap Unicorns':'Unicorns',
+  'Convex Curves':'Curves','Compound Dragons':'Dragons','Chainlink Frogs':'Frogs',
+  'Rari Whales':'Whales','Fractional Monkeys':'Monkeys'
+};
+function sn(t){ return SHORT[t]||t; }
+
+// ═══════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════
+let G = {};
+let ticker = null;
+let msgTicker = null;
+let clockTicker = null;
+// [interval ms, game-seconds per tick]
+// [intervalMs, ticksPerInterval] — always +1s per tick for consistent event density
+const SPEEDS = [[750,1],[1,1200]]; // [intervalMs, ticksPerInterval]
+let spdIdx = 0; // default 1×
+let running = false;
+let pT1 = null, pT2 = null;
+
+// ═══════════════════════════════════════════
+// UTILS
+// ═══════════════════════════════════════════
+function roll(sides){ return Math.floor(Math.random()*sides)+1; }
+
+function loadTeam(tname){
+  const cap = CAPTAINS[tname];
+  const shortName = sn(tname);
+  return DB.filter(p=>p.t===shortName).map(row=>({
+    name:   row.n,
+    team:   tname,
+    refnum: row.r,
+    keeper: row.r===1,
+    captain:row.n===cap,
+    STR: row.S, DEX: row.D, WIS: row.W,
+    CHA: row.C, MAG: row.M, DMAG: row.K,
+    GK:  row.GK,
+    HP:  100,
+    ini: 0,
+    inv: [],
+    graveyard: false,
+    lastFouledTarget: null,  // name of last player this player fouled
+    lastFoulTick: -99,       // tick when this player last committed a foul
+    suspended: false,        // sitting out until halftime (orange card)
+    tag: '['+sn(tname).toUpperCase()+'] '+row.n,
+  }));
+}
+
+function pickTwo(){
+  let i=Math.floor(Math.random()*TEAMS.length), j;
+  do{ j=Math.floor(Math.random()*TEAMS.length); }while(j===i);
+  return [TEAMS[i], TEAMS[j]];
+}
+
+// ═══════════════════════════════════════════
+// START SCREEN
+// ═══════════════════════════════════════════
+function reroll(){
+  [pT1,pT2] = pickTwo();
+  document.getElementById('pt1').textContent = sn(pT1).toUpperCase();
+  document.getElementById('pt2').textContent = sn(pT2).toUpperCase();
+  const rhtml = (tname) => {
+    const cap = CAPTAINS[tname];
+    return DB.filter(p=>p.t===sn(tname)).map(p=>{
+      const isCap = p.n===cap, isGk = p.r===1;
+      const cls = isCap?'is-cap':isGk?'is-gk':'';
+      return `<div class="${cls}">${p.n}${isCap?' ©':isGk?' ◈':''}</div>`;
+    }).join('');
+  };
+  document.getElementById('pr1').innerHTML = rhtml(pT1);
+  document.getElementById('pr2').innerHTML = rhtml(pT2);
+}
+
+// ═══════════════════════════════════════════
+// GAME INIT
+// ═══════════════════════════════════════════
+function initGame(){
+  G = {
+    T1: pT1, T2: pT2,
+    pA: loadTeam(pT1),
+    pB: loadTeam(pT2),
+    scoreA:0, scoreB:0,
+    dispScoreA:0, dispScoreB:0,
+    foulA:0,  foulB:0,
+    passA:0,  passB:0,
+    foulCooldown:0,
+    warned2min:false, warned1min:false,
+    dispFoulA:0, dispFoulB:0, dispPassA:0, dispPassB:0, dispPos:null,
+    runA:0,   runB:0,
+    silence:0,
+    pos: null,
+    seconds: 1200,
+    elapsed: 0,         // tick-driven game clock
+    over: false,
+    wallStart: Date.now(),        // used for clock display only
+    half: 1,
+    halftimeDone: false,
+    halfClockStarted: false,
+    tipoff: true,
+    newlist: [],
+    msgQueue: [],       // drip-feed commentary queue
+  };
+}
+
+// ═══════════════════════════════════════════
+// UI HELPERS
+// ═══════════════════════════════════════════
+function dn(p, suffix=''){
+  const cls = p.team===G.T1 ? 'ta' : 'tb';
+  return `<span class="${cls}">${p.tag}${suffix}</span>`;
+}
+
+function ev(msg, cls=''){
+  if(G.msgQueue) G.msgQueue.push({msg, cls});
+}
+// Queue a silent status-bar sync after the next visible message
+function evSync(){
+  if(G.msgQueue) G.msgQueue.push({msg:null, cls:'_sync'});
+}
+
+function syncDispScore(){
+  if(!G) return;
+  G.dispScoreA = G.scoreA;
+  G.dispScoreB = G.scoreB;
+  document.getElementById('score-a').textContent = G.dispScoreA;
+  document.getElementById('score-b').textContent = G.dispScoreB;
+}
+
+function flushMsg(){
+  if(!G.msgQueue || G.msgQueue.length===0) return;
+  let {msg, cls} = G.msgQueue.shift();
+  if(cls === '_sync' && G){
+    G.dispFoulA = G.foulA; G.dispFoulB = G.foulB;
+    G.dispPassA = G.passA; G.dispPassB = G.passB;
+    G.dispPos   = G.pos;
+    document.getElementById('fa-pips').innerHTML = makePips(3,G.dispFoulA,'foul');
+    document.getElementById('fb-pips').innerHTML = makePips(3,G.dispFoulB,'foul');
+    document.getElementById('pa-pips').innerHTML = makePips(3,G.dispPassA,'a');
+    document.getElementById('pb-pips').innerHTML = makePips(3,G.dispPassB,'b');
+    const posEl = document.getElementById('pos-indicator');
+    if(G.dispPos==='A'){      posEl.textContent=sn(G.T1); posEl.className=''; posEl.style.color='var(--a)'; }
+    else if(G.dispPos==='B'){ posEl.textContent=sn(G.T2); posEl.className=''; posEl.style.color='var(--b)'; }
+    else{                     posEl.textContent='—'; posEl.className='none'; posEl.style.color=''; }
+    return; // silent — no feed element
+  }
+  if(cls === 'score' && G){
+    G.dispScoreA = G.scoreA;
+    G.dispScoreB = G.scoreB;
+    document.getElementById('score-a').textContent = G.dispScoreA;
+    document.getElementById('score-b').textContent = G.dispScoreB;
+  }
+  const feed = document.getElementById('feed');
+  const el = document.createElement('div');
+  el.className = 'ev ' + cls;
+  el.innerHTML = msg;
+  feed.appendChild(el);
+  // Only auto-scroll if user is already near the bottom (within 100px)
+  const nearBottom = feed.scrollHeight - feed.scrollTop - feed.clientHeight < 100;
+  if(nearBottom) feed.scrollTop = feed.scrollHeight;
+}
+
+function makePips(n, filled, team){
+  let out = '';
+  for(let i=0;i<n;i++) out += `<span class="pip${i<filled?' lit '+team:''}"></span>`;
+  return out;
+}
+
+function updateUI(){
+  // names
+  document.getElementById('hn-a').textContent = sn(G.T1).toUpperCase();
+  document.getElementById('hn-b').textContent = sn(G.T2).toUpperCase();
+  document.getElementById('sn-a').textContent = sn(G.T1).toUpperCase();
+  document.getElementById('sn-b').textContent = sn(G.T2).toUpperCase();
+
+  // captains in header
+  const cA = G.pA.find(p=>p.captain), cB = G.pB.find(p=>p.captain);
+  document.getElementById('hc-a').innerHTML = `<span class="crown">©</span> ${cA?cA.name:'—'}`;
+  document.getElementById('hc-b').innerHTML = `${cB?cB.name:'—'} <span class="crown">©</span>`;
+
+  // scores
+  document.getElementById('score-a').textContent = G.dispScoreA;
+  document.getElementById('score-b').textContent = G.dispScoreB;
+
+  // timer — pause at 10:00 during halftime, otherwise driven by wall time
+  if(!G.over && running){
+    if(G.halftimeDone && G.half === 2 && !G.halfClockStarted){
+      document.getElementById('timer').textContent = '10:00';
+    } else {
+      const wallElapsed = (Date.now() - G.wallStart) / 1000;
+      const rem = Math.max(0, G.seconds - wallElapsed);
+      const m = Math.floor(rem/60).toString().padStart(2,'0');
+      const s = Math.floor(rem%60).toString().padStart(2,'0');
+      document.getElementById('timer').textContent = m+':'+s;
+    }
+  }
+  document.getElementById('half-label').textContent = G.half===1 ? '1st' : '2nd';
+
+  // status bar pips — use disp values so they sync with commentary drip
+  document.getElementById('fa-pips').innerHTML = makePips(3,G.dispFoulA,'foul');
+  document.getElementById('fb-pips').innerHTML = makePips(3,G.dispFoulB,'foul');
+  document.getElementById('pa-pips').innerHTML = makePips(3,G.dispPassA,'a');
+  document.getElementById('pb-pips').innerHTML = makePips(3,G.dispPassB,'b');
+
+  // possession
+  const posEl = document.getElementById('pos-indicator');
+  if(G.dispPos==='A'){      posEl.textContent=sn(G.T1); posEl.className=''; posEl.style.color='var(--a)'; }
+  else if(G.dispPos==='B'){ posEl.textContent=sn(G.T2); posEl.className=''; posEl.style.color='var(--b)'; }
+  else{                     posEl.textContent='—';  posEl.className='none'; posEl.style.color=''; }
+
+  // rosters
+  ['A','B'].forEach(t=>{
+    const players = t==='A' ? G.pA : G.pB;
+    const el = document.getElementById('roster-'+t.toLowerCase());
+    el.innerHTML = '';
+    players.forEach(p=>{
+      const hp = Math.max(0,p.HP);
+      const hpColor = hp>60?'#339933':hp>30?'#996600':'#cc2200';
+      const suffix = p.captain ? 'cap' : p.keeper ? 'gk' : '';
+      const badgeTxt = p.captain ? ' ©' : p.keeper ? ' ◈' : '';
+      const overHP = !p.graveyard && hp > 100 ? ' <span class="badge" style="color:#339933">💚</span>' : '';
+      const cardBadge = p.graveyard ? '' : p.suspended ? ' <span class="badge" style="color:#cc5500">🟧</span>' : p.lastFouledTarget ? ' <span class="badge" style="color:#cc5500">⚠️</span>' : '';
+      const row = document.createElement('div');
+      row.className = 'pr';
+      row.innerHTML = `
+        <div class="pn${p.graveyard?' out':p.suspended?' out':''}">${p.name.split(' ')[0]}<span class="badge ${suffix}">${badgeTxt}</span>${cardBadge}${overHP}</div>
+        <div class="hb"><div class="hbf" style="width:${Math.min(hp,100)}%;background:${hpColor}"></div></div>
+        <div class="php">${hp}</div>`;
+      el.appendChild(row);
+    });
+  });
+}
+
+// ═══════════════════════════════════════════
+// GAME MECHANICS
+// ═══════════════════════════════════════════
+
+function keeper(t){ return (t==='A'?G.pA:G.pB).find(p=>p.keeper || p.playingField); }
+function captain(t){ const team=t==='A'?G.pA:G.pB; return team.find(p=>p.captain&&!p.graveyard)||team.find(p=>p.captain); }
+
+// Returns initiative-sorted active players, with possession gating applied.
+// If G.pos is set, we rotate the front of the order until the possessing team leads.
+function getOrdered(){
+  const all = [...G.pA,...G.pB];
+  all.forEach(p=>{ p.ini = p.graveyard ? -99 : roll(20)+p.DEX; });
+  let ordered = all.sort((a,b)=>b.ini-a.ini).filter(p=>!p.graveyard && !p.suspended);
+
+  // Possession gating — cycle order until possessing team is at front
+  if(G.pos !== null){
+    const posTeam = G.pos==='A' ? G.T1 : G.T2;
+    const hasActive = ordered.some(p=>p.team===posTeam);
+    if(hasActive){
+      let attempts = 0;
+      const maxAttempts = ordered.length;
+      while(ordered.length>0 && ordered[0].team!==posTeam && attempts<maxAttempts){
+        ordered.push(ordered.shift());
+        attempts++;
+      }
+    }
+    // G.pos is NOT cleared here — it persists until a tackle, fumble, score, etc.
+  }
+
+  return ordered;
+}
+
+function takeDmg(p){
+  p.HP -= 4;
+  if(p.inv.includes('cursed item')){ p.HP-=2; ev(`☠️ A curse haunts ${dn(p)}`,'injury'); }
+  if(p.HP<=0 && !p.graveyard){
+    p.graveyard = true;
+    p.STR=p.DEX=p.WIS=p.CHA=p.MAG=p.DMAG=p.GK=p.ini=-99;
+    ev(`💀 ${dn(p)} is gravely injured and carries on...`,'injury');
+    ev(`They carry on, but the sight isn't pretty.`,'system');
+  } else if(p.HP>0){
+    ev(`❤️ ${dn(p)} HP: ${p.HP}`,'injury');
+  }
+}
+
+function hypePlayer(p){
+  ev(`${dn(p)} basks in the sound of the crowd chanting their name!`,'system');
+  const spin=roll(7);
+  const fx=[null,
+    [()=>p.STR+=1,'🔺 feels a boost of energy!'],
+    [()=>p.DEX+=1,'🔺 gets an idea!'],
+    [()=>p.WIS+=1,'🔺 understands.'],
+    [()=>p.CHA+=1,'🔺 keeps spirit!'],
+    [()=>p.MAG+=1,'🔺 learned a spell.'],
+    [()=>p.DMAG+=1,'🔺 has a sly look about them.'],
+    [()=>p.HP+=20, '🔺 gets a second wind!'],
+  ];
+  if(fx[spin]){ fx[spin][0](); ev(`${dn(p)} ${fx[spin][1]}`,'boost'); }
+}
+
+function hypeTeam(players){
+  players.filter(p=>!p.graveyard).forEach(p=>{
+    const spin=roll(6);
+    const fx=[null,
+      [()=>p.STR+=1,'🔺 feels a rush of adrenaline!'],
+      [()=>p.DEX+=1,'🔺 is visibly psyched!'],
+      [()=>p.WIS+=1,'🔺 takes notes.'],
+      [()=>p.CHA+=1,"🔺's spirit is content."],
+      [()=>p.MAG+=1,'🔺 has honed their craft.'],
+      [()=>p.DMAG+=1,'🔺 might use that knowledge nefariously.'],
+    ];
+    if(fx[spin]){ fx[spin][0](); ev(`${dn(p)} ${fx[spin][1]}`,'boost'); }
+  });
+}
+
+function disappointPlayer(p){
+  ev(`${dn(p,"'s")} disappointment betrays them.`,'system');
+  const spin=roll(6);
+  const fx=[null,
+    [()=>p.STR-=1,'🔻 is getting tired...'],
+    [()=>p.DEX-=1,'🔻 is slowing down...'],
+    [()=>p.WIS-=1,'🔻 seems rattled...'],
+    [()=>p.CHA-=1,'🔻 is losing spirit...'],
+    [()=>p.MAG-=1,'🔻 forgot a spell...'],
+    [()=>p.DMAG-=1,"🔻's dark side is showing..."],
+  ];
+  if(fx[spin]){ fx[spin][0](); ev(`${dn(p)} ${fx[spin][1]}`,'boost'); }
+}
+
+// Fight — local swingcount, no global leakage
+function doFight(f1, f2, isTipoff){
+  if(isTipoff) ev('The two team captains struggle for control of the ball.','system');
+  else ev(`⚡ A fight has broken out in the BitBall Pit between ${dn(f1)} and ${dn(f2)}!`,'fight');
+
+  const hpBefore1 = f1.HP, hpBefore2 = f2.HP;
+  let swings = 0;
+  while(swings < 10){
+    const att = f2.HP < f1.HP ? f2 : f1;
+    const def = att===f1 ? f2 : f1;
+    const doSwing = () => {
+      const r = roll(20)+att.STR+att.WIS+att.DEX; swings++;
+      if(r>=15){      ev(`💥 ${dn(def)} takes a nasty hit.`,'fight'); takeDmg(def); }
+      else if(r>10)   ev(`${dn(att)} grazes ${dn(def)}.`,'fight');
+      else if(r>5)    ev(`${dn(def)} quickly dodges an attack!`,'fight');
+      else if(r>0)    ev(`${dn(att,"'s")} fists meet the air.`,'fight');
+      else            ev(`A weak attempt by ${dn(att)}.`,'fight');
+    };
+    doSwing();
+    if(roll(2)===1) doSwing();
+    if(roll(2)===1) doSwing();
+  }
+  const noHits = f1.HP >= hpBefore1 && f2.HP >= hpBefore2;
+  if(isTipoff){
+    ev('The dust settles around the struggle...','system');
+  } else if(noHits){
+    ev('A pathetic display. The disgraced players return to the field.','fight');
+    disappointPlayer(f1);
+    disappointPlayer(f2);
+  } else {
+    ev('The bloodied players return to the game.','system');
+  }
+}
+
+function doLoot(p){
+  ev(`${dn(p)} looks around for loot... 📦`,'loot');
+  const r = roll(20);
+  if(r>=19){
+    const q=roll(100);
+    const quality = q>=96?'used':q>=81?'worn':q>=31?'rusted':'';
+    if(!quality){ ev('...but found nothing.','loot'); return; }
+    const gains = quality==='used'?3:quality==='worn'?2:1;
+    const spin=roll(6);
+    const fx=[null,
+      [()=>p.STR+=gains,`finds a ${quality} power cell and feels a boost of energy! 🔺`],
+      [()=>p.DEX+=gains,`finds a ${quality} drive kit and gets an idea! 🔺`],
+      [()=>p.WIS+=gains,`finds a ${quality} neurodoc chip and installs it. 🔺`],
+      [()=>p.CHA+=gains,`finds a ${quality} talisman and keeps spirit! 🔺`],
+      [()=>p.MAG+=gains,`finds a ${quality} magicapsule and imbibes the remainder. 🔺`],
+      [()=>p.DMAG+=gains,`finds a ${quality} modkit with a dark purpose. 🔺`],
+    ];
+    if(fx[spin]){ fx[spin][0](); ev(`${dn(p)} ${fx[spin][1]}`,'loot'); }
+    p.inv.push(quality+'item');
+  } else if(r===1){
+    p.inv.push('cursed item');
+    ev(`...and didn't like what they found. ☠️`,'loot');
+  } else {
+    ev('...but found nothing.','loot');
+  }
+}
+
+// Shot on ring — DEX based (from play)
+function tryShot(shooter, scoringTeam, keeperTeam, isEarlyShot=false){
+  const kp = keeper(keeperTeam);
+  let pts=0, scored=false;
+  // Early shot (2 passes): thresholds raised by 4 — harder to score
+  const t1 = isEarlyShot ? 24 : 20;
+  const t2 = isEarlyShot ? 19 : 15;
+  const t3 = isEarlyShot ? 16 : 12;
+  const t4 = isEarlyShot ? 14 : 10;
+  if(!kp || kp.playingField){
+    ev(`The ${keeperTeam==='A'?sn(G.T1):sn(G.T2)} ring is unattended!`,'system');
+    const shootRoll = shooter.DEX + roll(20);
+    if(shootRoll>=t1){pts=4;scored=true;}
+    else if(shootRoll>=t2){pts=3;scored=true;}
+    else if(shootRoll>=t3){pts=2;scored=true;}
+    else if(shootRoll>=t4){pts=1;scored=true;}
+    else{ ev(`${dn(shooter)} somehow misses an open ring.`,'system'); if(roll(6)===1) disappointPlayer(shooter); }
+  } else {
+  const shootRoll = shooter.DEX + roll(20);
+  const keepRoll  = kp.GK + roll(20);
+  ev(`${dn(kp)} braces for the shot.`,'system');
+  if(keepRoll>shootRoll){ ev(`🧤 ${dn(kp)} saves!`,'system'); }
+  else if(shootRoll>=t1){pts=4;scored=true;}
+  else if(shootRoll>=t2){pts=3;scored=true;}
+  else if(shootRoll>=t3){pts=2;scored=true;}
+  else if(shootRoll>=t4){pts=1;scored=true;}
+  else{ ev(`🧤 ${dn(kp)} blocks the shot!`,'system'); if(roll(6)===1) disappointPlayer(shooter); }
+  }
+  if(scored){
+    if(scoringTeam==='A') G.scoreA+=pts; else G.scoreB+=pts;
+    ev(`🧿 ${dn(shooter)} scores ${pts} for the ${scoringTeam==='A'?sn(G.T1):sn(G.T2)}!`,'score');
+    ev(`${dn(shooter,"'s")} name echoes through the Pit.`,'system');
+    hypePlayer(shooter);
+    if(roll(6)===6) hypeTeam(scoringTeam==='A'?G.pA:G.pB);
+    // Possession flips to defending team after a score
+    G.pos = scoringTeam==='A' ? 'B' : 'A';
+    G.passA=0; G.passB=0;
+    evSync();
+  }
+}
+
+// Penalty shot — MAG based
+function tryPenalty(shooter, scoringTeam){
+  const shootRoll = shooter.MAG + roll(20);
+  let pts=0, scored=false;
+  const oppName = scoringTeam==='A'?sn(G.T2):sn(G.T1);
+  ev(`${dn(shooter)} approaches the center diamond for a penalty shot.`,'system');
+  ev(`${dn(keeper(scoringTeam==='A'?'B':'A'))} clears the ${oppName} Ring.`,'system');
+  ev('The sound of grinding metal fills the air.','system');
+  ev(`The ${oppName} Ring tilts to a horizontal position.`,'system');
+  ev(`${dn(shooter)} lines up their trajectory... and launches the ball!`,'system');
+  if(shootRoll>=24){pts=4;scored=true;}
+  else if(shootRoll>=20){pts=3;scored=true;}
+  else if(shootRoll>=15){pts=2;scored=true;}
+  else if(shootRoll>=10){pts=1;scored=true;}
+  else{ ev('An unfortunate miss.','system'); if(roll(6)===1) disappointPlayer(shooter); }
+  if(scored){
+    if(scoringTeam==='A') G.scoreA+=pts; else G.scoreB+=pts;
+    ev(`🧿 ${dn(shooter)} scores ${pts}!`,'score');
+    hypePlayer(shooter);
+  }
+  // After penalty, possession resets to opposing team
+  G.pos = scoringTeam==='A' ? 'B' : 'A';
+  G.passA=0; G.passB=0;
+  evSync();
+}
+
+// Tipoff / struggle
+function doStruggle(){
+  ev('The team captains prepare for tip off...','system');
+  ev('The BitBall is launched from the center diamond!','system');
+  const cA = captain('A'), cB = captain('B');
+  doFight(cA, cB, true);
+  if(cA.HP > cB.HP){
+    ev(`${dn(cA)} wins the struggle and ${sn(G.T1)} have the ball.`,'system');
+    G.pos = 'A';
+  } else {
+    ev(`${dn(cB)} wins the struggle and ${sn(G.T2)} have the ball.`,'system');
+    G.pos = 'B';
+  }
+  evSync();
+  G.tipoff = false;
+}
+
+// ─── COUP MECHANIC ───────────────────────────────────────
+// At halftime, check each team: if any non-captain player
+// has strictly higher CHA than the current captain, AND
+// their MAG >= captain's MAG, they stage a coup.
+// Tie-break: highest CHA, then MAG.
+function checkCoup(players, teamName){
+  const curCap = players.find(p=>p.captain && !p.graveyard);
+  if(!curCap){
+    // Captain already out — pick best surviving player
+    const alive = players.filter(p=>!p.graveyard);
+    if(alive.length===0) return;
+    const newCap = alive.sort((a,b)=>b.CHA-a.CHA||b.MAG-a.MAG)[0];
+    newCap.captain = true;
+    ev(`${dn(newCap)} steps up to lead the ${teamName} in the absence of their fallen captain.`,'coup');
+    return;
+  }
+
+  // Find challenger
+  const challenger = players
+    .filter(p=>!p.graveyard && !p.captain && !p.keeper)
+    .filter(p=>p.CHA > curCap.CHA && p.MAG >= curCap.MAG)
+    .sort((a,b)=>b.CHA-a.CHA||b.MAG-a.MAG)[0];
+
+  if(!challenger) {
+    // No coup — hype the captain's loyalty
+    ev(`No new captain takes the ${teamName} helm today. ${dn(curCap)} remains your captain.`,'system');
+    hypeTeam(players);
+    return;
+  }
+
+  // Coup happens — fight for it
+  ev(`It appears there has been a coup in the ${teamName} locker room during Half Time... 🤼`,'coup');
+  doFight(curCap, challenger, false);
+
+  if(challenger.HP > curCap.HP){
+    curCap.captain = false;
+    challenger.captain = true;
+    ev(`${dn(challenger)} is your new ${teamName} captain.`,'coup');
+    ev(`We'll see how they fare in the second half.`,'system');
+    hypeTeam(players);
+  } else {
+    ev(`${dn(curCap)} fought off the challenge. They remain captain.`,'coup');
+    hypePlayer(curCap);
+  }
+}
+
+// ═══════════════════════════════════════════
+// WIPEOUT BONUS
+// ═══════════════════════════════════════════
+function applyWipeoutBonus(){
+  const aliveA = G.pA.filter(p=>!p.graveyard).length;
+  const aliveB = G.pB.filter(p=>!p.graveyard).length;
+  if(aliveA > 0 && aliveB === 0){
+    G.scoreA += aliveA;
+    ev(`${sn(G.T1)} earn +${aliveA} for their dominant display!`,'boost');
+  } else if(aliveB > 0 && aliveA === 0){
+    G.scoreB += aliveB;
+    ev(`${sn(G.T2)} earn +${aliveB} for their dominant display!`,'boost');
+  }
+  syncDispScore();
+}
+
+// ═══════════════════════════════════════════
+// MAIN TICK
+// ═══════════════════════════════════════════
+function tick(){
+  if(!running || !G || G.over) return;
+  G.elapsed += 10;
+  const elapsed = G.elapsed;
+
+
+  // ── CLOCK WARNINGS ──────────────────────────
+  if(G.half === 2){
+    if(!G.warned2min && elapsed >= 480){
+      G.warned2min = true;
+      const w2 = [
+        `Two minutes left in the Pit.`,
+        `The clock is running down — two minutes to go.`,
+        `${sn(G.scoreA > G.scoreB ? G.T1 : G.scoreB > G.scoreA ? G.T2 : G.T1)} need to make something happen. Two minutes left.`,
+      ];
+      ev(w2[Math.floor(Math.random()*w2.length)],'system');
+    }
+    if(!G.warned1min && elapsed >= 540){
+      G.warned1min = true;
+      const w1 = [
+        `One minute remaining!`,
+        `Sixty seconds. Everything is on the line.`,
+        `The crowd is on their feet — one minute to go!`,
+      ];
+      ev(w1[Math.floor(Math.random()*w1.length)],'system');
+    }
+  }
+
+  // ── HALFTIME ──────────────────────────────
+  const wallElapsedHalf = (Date.now() - G.wallStart) / 1000;
+  const halfTrigger = spdIdx === 0 ? wallElapsedHalf >= G.seconds/2 : elapsed >= G.seconds/2;
+  if(halfTrigger && !G.halftimeDone){
+    if(elapsed >= G.seconds) G.elapsed = G.seconds/2;
+    G.halftimeDone = true;
+    G.half = 2;
+    // Release orange-carded players at halftime, reset all foul targets
+    [...G.pA,...G.pB].forEach(p=>{ p.suspended=false; p.lastFouledTarget=null; });
+    ev('— — — — — — — — — — HALF TIME — — — — — — — — — —','ht');
+    ev('Teams regroup in the locker rooms.','system');
+    checkCoup(G.pA, sn(G.T1));
+    checkCoup(G.pB, sn(G.T2));
+    G.tipoff = true;
+    doStruggle();
+    G.pos = null;
+    ev('— — — — — — — — 2ND HALF UNDERWAY — — — — — — — —','ht');
+    // Reset elapsed and wall clock so 2nd half gets its full 600s
+    G.elapsed = 0;
+    G.seconds = 600;
+    G.wallStart = Date.now();
+    G.halfClockStarted = true;
+    G.foulCooldown = 0;
+    updateUI(); return;
+  }
+
+  // ── GAME OVER ─────────────────────────────
+  const wallElapsed = (Date.now() - G.wallStart) / 1000;
+  if((spdIdx === 0 && wallElapsed >= G.seconds) || elapsed >= G.seconds){
+    const aliveA = G.pA.filter(p=>!p.graveyard).length;
+    const aliveB = G.pB.filter(p=>!p.graveyard).length;
+    if(aliveA===5){ G.scoreA++; ev(`${sn(G.T1)} awarded +1 for determination!`,'boost'); }
+    if(aliveB===5){ G.scoreB++; ev(`${sn(G.T2)} awarded +1 for determination!`,'boost'); }
+    syncDispScore();
+    const _closingLines = [
+      "The final whistle echoes through the Pit.",
+      "The crowd erupts.",
+      "Silence, then roar.",
+      "The Pit holds its breath... then explodes.",
+      "History is made in the Pit today.",
+      "The ref calls it. It's over.",
+    ];
+    ev(_closingLines[Math.floor(Math.random()*_closingLines.length)],'system');
+    ev(`${sn(G.T1)}  ${G.scoreA}  —  ${G.scoreB}  ${sn(G.T2)}`,'win');
+    if(G.scoreA>G.scoreB)      ev(`${sn(G.T1).toUpperCase()} WIN THE GAME.`,'win');
+    else if(G.scoreB>G.scoreA) ev(`${sn(G.T2).toUpperCase()} WIN THE GAME.`,'win');
+    else                       ev('THE GAME ENDS IN A TIE.','win');
+    G.over = true;
+    running = false;
+    clearInterval(ticker); clearInterval(msgTicker); clearInterval(clockTicker);
+    ticker = null; msgTicker = null; clockTicker = null;
+    // flush all queued messages immediately
+    while(G.msgQueue && G.msgQueue.length) flushMsg();
+    updateUI();
+    document.getElementById('timer').textContent = '00:00';
+    return;
+  }
+
+  // ── GET ORDERED (with possession gating) ──
+  const ordered = getOrdered();
+  if(ordered.length < 2){
+    // Only one player left on the entire field — game over
+    G.over = true; running = false;
+    clearInterval(ticker); clearInterval(msgTicker); clearInterval(clockTicker);
+    ticker = null; msgTicker = null; clockTicker = null;
+    ev(`Only one player remains standing.`,'system');
+    applyWipeoutBonus();
+    while(G.msgQueue && G.msgQueue.length) flushMsg();
+    const _cl3 = [
+      "The final whistle echoes through the Pit.",
+      "The crowd erupts.",
+      "Silence, then roar.",
+      "The Pit holds its breath... then explodes.",
+      "History is made in the Pit today.",
+      "The ref calls it. It's over.",
+    ];
+    ev(_cl3[Math.floor(Math.random()*_cl3.length)],'system');
+    ev(`${sn(G.T1)}  ${G.scoreA}  —  ${G.scoreB}  ${sn(G.T2)}`,'win');
+    if(G.scoreA>G.scoreB)      ev(`${sn(G.T1).toUpperCase()} WIN THE GAME.`,'win');
+    else if(G.scoreB>G.scoreA) ev(`${sn(G.T2).toUpperCase()} WIN THE GAME.`,'win');
+    else                       ev('THE GAME ENDS IN A TIE.','win');
+    while(G.msgQueue && G.msgQueue.length) flushMsg();
+    document.getElementById('timer').textContent = '00:00';
+    updateUI(); return;
+  }
+
+  // Find first valid matchup — skip keepers, must be opposing teams
+  const p1 = ordered.find(p => !p.keeper);
+  if(!p1){ updateUI(); return; }
+  let p2 = ordered.find(p => !p.keeper && p.team !== p1.team);
+  if(!p2){
+    // One team has no active field players — keeper steps up
+    const despKp = ordered.find(p => p.keeper && p.team !== p1.team);
+    if(despKp && !despKp.graveyard){
+      if(!despKp.playingField){
+        despKp.playingField = true;
+        despKp.keeper = false; // temporarily off the line
+        ev(`${dn(despKp)} abandons the goal ring and takes the field!`,'fight');
+        ev(`The ${sn(despKp.team)} ring is unattended.`,'system');
+      }
+      p2 = despKp;
+    } else {
+      // Truly no one left
+      G.over = true; running = false;
+      clearInterval(ticker); clearInterval(msgTicker); clearInterval(clockTicker);
+      ticker = null; msgTicker = null; clockTicker = null;
+      applyWipeoutBonus();
+      while(G.msgQueue && G.msgQueue.length) flushMsg();
+      const _cl2 = [
+        "The final whistle echoes through the Pit.",
+        "The crowd erupts.",
+        "Silence, then roar.",
+        "The Pit holds its breath... then explodes.",
+        "History is made in the Pit today.",
+        "The ref calls it. It's over.",
+      ];
+      ev(_cl2[Math.floor(Math.random()*_cl2.length)],'system');
+      ev(`${sn(G.T1)}  ${G.scoreA}  —  ${G.scoreB}  ${sn(G.T2)}`,'win');
+      if(G.scoreA>G.scoreB)      ev(`${sn(G.T1).toUpperCase()} WIN THE GAME.`,'win');
+      else if(G.scoreB>G.scoreA) ev(`${sn(G.T2).toUpperCase()} WIN THE GAME.`,'win');
+      else                       ev('THE GAME ENDS IN A TIE.','win');
+      while(G.msgQueue && G.msgQueue.length) flushMsg();
+      document.getElementById('timer').textContent = '00:00';
+      updateUI(); return;
+    }
+  }
+  const p3Teammate = ordered.find(p => !p.keeper && p !== p1 && p.team === p1.team);
+  const p3Opponent = ordered.find(p => !p.keeper && p !== p1 && p !== p2 && p.team !== p1.team);
+  // p3 is a same-team receiver most of the time; occasionally an opponent intercepts
+  const interceptRoll = roll(6);
+  const p3 = (interceptRoll === 1 && p3Opponent) ? p3Opponent
+            : (p3Teammate || p3Opponent || p1);
+
+  // ── LOOT (start of new round — faithful to original)
+  if(G.newlist.length >= [...G.pA,...G.pB].filter(p=>!p.graveyard).length){
+    G.newlist = [];
+    doLoot(p1);
+  }
+
+  // ── TACKLE ────────────────────────────────
+  let actionTaken = false;
+  const chaseWon = p2.DEX + roll(20) > p1.DEX + roll(20);
+  if((G.runA === 0 && G.runB === 0) && chaseWon && p2.DMAG + roll(20) > p1.WIS + roll(20)){
+    actionTaken = true;
+    ev(`${dn(p1)} gets tackled by ${dn(p2)}`, 'foul');
+    takeDmg(p1);
+    // Item transfer
+    const stealable = ['rusteditem','wornitem','useditem'].find(i=>p1.inv.includes(i));
+    if(stealable){
+      p1.inv.splice(p1.inv.indexOf(stealable),1);
+      p2.inv.push(stealable);
+      ev(`${dn(p1,"'s")} inventory becomes lighter. ⏏️`,'loot');
+      ev(`${dn(p2,"'s")} inventory becomes heavier. 💎`,'loot');
+    }
+    const tackleQuips = [
+      // clean tackle (majority)
+      `Textbook tackle.`,
+      `Clean play from ${dn(p2)}.`,
+      `${dn(p2)} times it perfectly.`,
+      `No complaints from the ref on that one.`,
+      `Clinical. The crowd approves.`,
+      `${dn(p2)} reads the play well.`,
+      `${dn(p2)} saw that coming a mile away.`,
+      `A well-executed challenge.`,
+      `${dn(p1)} didn't stand a chance.`,
+      `By the book.`,
+      `The ref nods approvingly.`,
+      `Solid defensive play.`,
+      // dirty / ref-looking-away (minority)
+      `Hard to believe the referee let them get away with that one...`,
+      `Dirty play, but effective.`,
+      `The ref's whistle stays silent.`,
+      `The ref saw nothing. Convenient.`,
+    ];
+    ev(tackleQuips[Math.floor(Math.random()*tackleQuips.length)],'system');
+    if(roll(8)===8) doFight(p1,p2,false);
+    G.pos = p2.team===G.T1 ? 'A' : 'B';
+    G.passA=0; G.passB=0;
+    ev(`${sn(G.pos==='A'?G.T1:G.T2)} have the ball!`,'system');
+    evSync();
+  }
+
+  // ── FOUL / SMASH ──────────────────────────
+  else if((G.elapsed - p2.lastFoulTick) > 30 && p2.STR + roll(20) > p1.WIS + roll(20)){
+    actionTaken = true;
+    p2.lastFoulTick = G.elapsed;
+    ev(`* S M A S H *`,'fight');
+    ev(`Some obvious roughing from ${dn(p2)} results in a foul.`,'foul');
+    takeDmg(p1);
+
+    // Orange card check — targeting the same player twice in a row
+    if(p2.lastFouledTarget === p1.name){
+      ev(`🟧 ORANGE CARD — ${dn(p2)} has been targeting ${dn(p1)}!`,'fight');
+      if(G.half === 1){
+        ev(`${dn(p2)} is suspended for the rest of the first half.`,'system');
+        p2.suspended = true;
+      } else {
+        ev(`The referee has seen enough.`,'system');
+        ev(`🟧 ${dn(p2)} is removed from the game!`,'fight');
+        p2.graveyard = true;
+        p2.STR=p2.DEX=p2.WIS=p2.CHA=p2.MAG=p2.DMAG=p2.GK=p2.ini=-99;
+      }
+      p2.lastFouledTarget = null;
+    } else {
+      p2.lastFouledTarget = p1.name;
+    }
+
+    const foulingTeamA = p2.team===G.T1;
+    if(foulingTeamA){
+      G.foulA++;
+      ev(`🚩 ${sn(G.T1)} Fouls: ${G.foulA}`,'foul');
+      evSync();
+      if(G.foulA>=3){ tryPenalty(p1, p1.team===G.T1?'A':'B'); G.foulA=0; evSync(); }
+    } else {
+      G.foulB++;
+      ev(`🚩 ${sn(G.T2)} Fouls: ${G.foulB}`,'foul');
+      evSync();
+      if(G.foulB>=3){ tryPenalty(p1, p1.team===G.T2?'B':'A'); G.foulB=0; evSync(); }
+    }
+  }
+
+  // ── PASS / SHOT ───────────────────────────
+  else if(p1.STR + roll(20) >= p2.STR + roll(20)){
+    actionTaken = true;
+    ev(`${dn(p1)} gets the ball and launches it.`,'');
+
+    if(p3.DEX + roll(20) >= 10){
+      const isSame = p3.team===p1.team;
+      const scoringTeam = p1.team===G.T1 ? 'A' : 'B'; // scoring team is always the passer's team
+      if(isSame) ev(`${dn(p3)} receives!`,'');
+      else ev(`${dn(p3)} intercepts!`,'foul');
+
+      if(isSame){
+        if(scoringTeam==='A'){
+          G.passA++;
+          evSync();
+          if(G.passA>=3){ G.passA=0; ev(`${dn(p3)} makes a quick play!`,''); tryShot(p3,'A','B'); evSync(); }
+          else if(G.passA===2){ ev(`${dn(p3)} winds up — looking for an opening!`,''); tryShot(p3,'A','B',true); evSync(); }
+        } else {
+          G.passB++;
+          evSync();
+          if(G.passB>=3){ G.passB=0; ev(`${dn(p3)} sends it!`,''); tryShot(p3,'B','A'); evSync(); }
+          else if(G.passB===2){ ev(`${dn(p3)} winds up — looking for an opening!`,''); tryShot(p3,'B','A',true); evSync(); }
+        }
+      } else {
+        // Interception — new team gets 1 pass credit, passer's team resets
+        const newPoss = p3.team===G.T1 ? 'A' : 'B';        G.pos = newPoss;
+        if(newPoss==='A'){ G.passB=0; G.passA=1; }
+        else             { G.passA=0; G.passB=1; }
+        evSync();
+      }
+    } else {
+      // Fumble — loose ball, either team can grab it, but NOT the fumbler
+      ev(`${dn(p3)} attempts a catch but fumbles the ball!`,'');
+      const p4Opponent = ordered.find(p => !p.keeper && p !== p1 && p !== p3 && p.team !== p1.team);
+      const p4Teammate = ordered.find(p => !p.keeper && p !== p1 && p !== p3 && p.team === p1.team);
+      // 50/50 whether opposing team recovers; fumbler (p3) can never recover their own fumble
+      const p4 = (roll(2) === 1 && p4Opponent) ? p4Opponent : (p4Teammate || p4Opponent || p1);
+      ev(`${dn(p4)} grabs the live ball!`,'');
+      G.pos = p4.team===G.T1 ? 'A' : 'B';
+      G.passA=0; G.passB=0;
+      evSync();
+    }
+
+    // Mark as acted
+    [p1,p2,p3].forEach(p=>{ if(!G.newlist.includes(p.name)) G.newlist.push(p.name); });
+  }
+
+  // ── SILENCE / CAPTAIN KNOWLEDGE ───────────
+  // Only fires when play is genuinely stalled (no possession or possession stalled)
+  else {
+    actionTaken = true;
+    if(G.pos === null){
+      G.silence++;
+      if(G.silence===4) ev('A peculiar silence falls over the crowd.','system');
+      if(G.silence===6) ev('The silence is palpable.','system');
+      if(G.silence>=8){
+        ev(`It appears our captains are dispensing Knowledge to their teams. 📚`,'system');
+        G.silence = 0;
+        const aliveA = G.pA.filter(p=>!p.graveyard);
+        const aliveB = G.pB.filter(p=>!p.graveyard);
+        const giftedA = aliveA[Math.floor(Math.random()*aliveA.length)];
+        const giftedB = aliveB[Math.floor(Math.random()*aliveB.length)];
+        if(giftedA) hypePlayer(giftedA);
+        if(giftedB) hypePlayer(giftedB);
+        ev('The Players take to the Pit!','system');
+      }
+    }
+  }
+
+
+  // ── RUN MECHANIC ─────────────────────────
+  // Only fires if no other action happened this tick, and only for possession team
+  if(!actionTaken){
+  const _rA = ordered.filter(p=>!p.keeper && p.team===G.T1);
+  const _rB = ordered.filter(p=>!p.keeper && p.team===G.T2);
+  const _runTeamA = G.pos==='A' && _rA.length>=2 && ordered.filter(p=>!p.keeper).slice(0,2).every(p=>p.team===G.T1);
+  const _runTeamB = G.pos==='B' && _rB.length>=2 && ordered.filter(p=>!p.keeper).slice(0,2).every(p=>p.team===G.T2);
+  if(_runTeamA){
+    const rp1=_rA[0], rp2=_rA[1];
+    if(G.runA===0)      ev(`${dn(rp1)} positions themselves for a shot on the ${sn(G.T2)} Ring!`,'');
+    else if(G.runA===1) ev(`The ${sn(G.T2)} look worried.`,'system');
+    else if(G.runA===2) ev(`${sn(G.T2)} need to make a play to stop ${dn(rp1)}!`,'system');
+    else { ev(`${dn(rp2)} takes the ball and goes for the goal!`,''); tryShot(rp2,'A','B'); G.runA=0; G.runB=0; }
+    G.runA++;
+  } else if(_runTeamB){
+    const rp1=_rB[0], rp2=_rB[1];
+    if(G.runB===0)      ev(`${dn(rp1)} positions themselves for a shot on the ${sn(G.T1)} Ring!`,'');
+    else if(G.runB===1) ev(`The ${sn(G.T1)} look worried.`,'system');
+    else if(G.runB===2) ev(`${sn(G.T1)} need to make a play to stop ${dn(rp1)}!`,'system');
+    else { ev(`${dn(rp2)} takes the ball and goes for the goal!`,''); tryShot(rp2,'B','A'); G.runA=0; G.runB=0; }
+    G.runB++;
+  } else {
+    if(G.runA>0) G.runA=0;
+    if(G.runB>0) G.runB=0;
+  }
+  } // end !actionTaken
+
+  // Mark p1/p2 as acted this round
+  if(!G.newlist.includes(p1.name)) G.newlist.push(p1.name);
+  if(!G.newlist.includes(p2.name)) G.newlist.push(p2.name);
+
+  updateUI();
+}
+
+// ═══════════════════════════════════════════
+// MOBILE DRAWER
+// ═══════════════════════════════════════════
+function toggleDrawer(){
+  const side = document.getElementById('side');
+  const tab  = document.getElementById('drawer-tab');
+  const back = document.getElementById('drawer-backdrop');
+  const open = side.classList.toggle('open');
+  tab.classList.toggle('open', open);
+  back.classList.toggle('show', open);
+}
+function closeDrawer(){
+  document.getElementById('side').classList.remove('open');
+  document.getElementById('drawer-tab').classList.remove('open');
+  document.getElementById('drawer-backdrop').classList.remove('show');
+}
+
+// ═══════════════════════════════════════════
+// CONTROLS
+// ═══════════════════════════════════════════
+function setSpeed(idx){
+  spdIdx = idx;
+  document.querySelectorAll('.spd').forEach((b,i)=>b.classList.toggle('on', i===idx));
+  if(running){
+    clearInterval(ticker); clearInterval(msgTicker); clearInterval(clockTicker);
+    ticker = null; msgTicker = null; clockTicker = null;
+    startTickers();
+  }
+}
+
+
+function startTickers(){
+  clearInterval(ticker); clearInterval(msgTicker);
+  ticker = null; msgTicker = null;
+  if(spdIdx === 1){
+    // ∞ mode — run in batches to avoid browser watchdog
+    let totalTicks = 0;
+    const runBatch = () => {
+      let i = 0;
+      while(!G.over && i++ < 50){ tick(); totalTicks++; }
+      if(!G.over && totalTicks < 10000){
+        setTimeout(runBatch, 0);
+      } else {
+        while(G.msgQueue.length) flushMsg();
+        updateUI();
+      }
+    };
+    runBatch();
+  } else {
+    // 1× mode — one message per second; fire next tick when queue drains
+    // Separate clock ticker updates display every second independently
+    clockTicker = setInterval(()=>{
+      if(!running || !G || G.over){ clearInterval(clockTicker); return; }
+      const wallElapsed = (Date.now() - G.wallStart) / 1000;
+      const rem = Math.max(0, G.seconds - wallElapsed);
+      const m = Math.floor(rem/60).toString().padStart(2,'0');
+      const s = Math.floor(rem%60).toString().padStart(2,'0');
+      document.getElementById('timer').textContent = m+':'+s;
+    }, 1000);
+    msgTicker = setInterval(()=>{
+      if(!running || G.over) return;
+      if(G.msgQueue.length > 0){
+        flushMsg();
+      } else {
+        tick();
+      }
+    }, 1000);
+  }
+}
+
+function updateStartSpeed(btn){
+  document.querySelectorAll('.start-speed .spd').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  // also sync the in-game speed buttons
+  document.querySelectorAll('.speed-row .spd').forEach((b,i)=>b.classList.toggle('on', i===spdIdx));
+}
+
+function startGame(){
+  document.getElementById('start').style.display='none';
+  document.getElementById('feed').innerHTML='';
+  initGame(); updateUI();
+
+  // Queue all tipoff messages
+  ev(`${sn(G.T1).toUpperCase()} vs ${sn(G.T2).toUpperCase()}`,'ht');
+  const cA=captain('A'), cB=captain('B');
+  ev(`Your captains are: ${dn(cA)} and ${dn(cB)}`,'system');
+  ev(`${sn(G.T1)} keeper: ${dn(keeper('A'))} · ${sn(G.T2)} keeper: ${dn(keeper('B'))}`,'system');
+  doStruggle();
+
+  // In ∞ mode drain tipoff synchronously and start immediately
+  if(spdIdx === 1){
+    while(G.msgQueue.length) flushMsg();
+    running = true;
+    G.wallStart = Date.now();
+    let totalTicks = 0;
+    const runBatch = () => {
+      let i = 0;
+      while(!G.over && i++ < 50){ tick(); totalTicks++; }
+      if(!G.over && totalTicks < 10000){
+        setTimeout(runBatch, 0);
+      } else {
+        while(G.msgQueue.length) flushMsg();
+        updateUI();
+      }
+    };
+    runBatch();
+    return;
+  }
+
+  // 1× mode — drip tipoff messages, clock starts once queue empties
+  msgTicker = setInterval(()=>{
+    if(G.msgQueue.length > 0){
+      flushMsg();
+    } else {
+      clearInterval(msgTicker);
+      running = true;
+      G.wallStart = Date.now();
+      startTickers();
+    }
+  }, 1000);
+}
+
+function resetGame(){
+  running=false; clearInterval(ticker); clearInterval(msgTicker); clearInterval(clockTicker);
+  reroll();
+  document.getElementById('start').style.display='flex';
+}
+
+// boot
+reroll();
+</script>
+</body>
+</html>
