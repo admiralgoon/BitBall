@@ -492,6 +492,14 @@ button:focus-visible { outline:2px solid var(--ink); outline-offset:-2px; }
 #spot .spot-name { font-size:16px; font-weight:500; line-height:1.25; }
 #spot .spot-act { font-size:12px; line-height:1.35; }
 @media (max-width:560px){ #spot { height:80px; padding:0 10px; gap:10px; } #spot .frame { width:52px; height:68px; } #spot .face { width:44px; height:64px; } #spot .spot-name { font-size:13px; } #spot .spot-act { font-size:11px; } }
+.pw { flex:1; min-width:0; }
+.loy { font-size:9px; color:var(--mid); white-space:nowrap; }
+.loy.low { color:#cc2200; } .loy.oath { color:var(--gold); }
+[data-theme="dark"] .loy.low { color:#ff7a5c; }
+.trade { border:1px solid var(--rule); max-width:520px; margin:0 0 10px; }
+.trade .move { display:flex; align-items:center; gap:10px; padding:6px 10px; font-size:11px; }
+.trade .move + .move { border-top:1px solid var(--rule); }
+.trade b { font-weight:500; }
 </style>
 </head>
 <body>
@@ -682,17 +690,16 @@ function act(p, what){ G.act = { name:p.name, side:p.team===G.T1?'a':'b', what }
 function evSync(){}
 
 function loadTeam(tname){
-  const cap = CAPTAINS[tname];
-  const shortName = sn(tname);
-  return DB.filter(p=>p.t===shortName).map(row=>({
+  const cap = LG.caps[tname];
+  return LG.rosters[tname].map(name=>ROW[name]).map(row=>({
     name:   row.n,
     team:   tname,
     refnum: row.r,
-    keeper: row.r===1,
+    keeper: row.n===LG.goal[tname].p,
     captain:row.n===cap,
     STR: row.S, DEX: row.D, WIS: row.W,
     CHA: row.C, MAG: row.M, DMAG: row.K,
-    GK:  row.GK,
+    GK:  row.n===LG.goal[tname].p ? goalRating(LG.goal[tname]) : 0,
     HP:  100,
     ini: 0,
     inv: [],
@@ -969,7 +976,7 @@ function checkCoup(players, teamName){
   doFight(curCap, challenger, false);
 
   if(challenger.HP > curCap.HP){
-    curCap.captain = false;
+    curCap.captain = false; G.ousted.push(curCap.name);
     challenger.captain = true;
     act(challenger,'takes over as captain'); ev(`${dn(challenger)} is your new ${teamName} captain.`,'coup');
     ev(`We'll see how they fare in the second half.`,'system');
@@ -1069,6 +1076,7 @@ function step(){
 
     // Orange card check — targeting the same player twice in a row
     if(p2.lastFouledTarget === p1.name){
+      G.cards.push(p2.name);
       act(p2,`gets an orange card for targeting ${p1.tag}`); ev(`🟧 ORANGE CARD — ${dn(p2)} has been targeting ${dn(p1)}!`,'fight');
       if(G.half === 1){
         ev(`${dn(p2)} is suspended for the rest of the first half.`,'system');
@@ -1221,7 +1229,7 @@ function playHalf(){
 function simulate(T1, T2, seed, playoff, record){
   rng = seeded(seed);
   G = { T1, T2, pA:loadTeam(T1), pB:loadTeam(T2), scoreA:0, scoreB:0, foulA:0, foulB:0, passA:0, passB:0,
-        runA:0, runB:0, silence:0, pos:null, elapsed:0, over:false, half:1, newlist:[], log:record?[]:null, act:null };
+        runA:0, runB:0, silence:0, pos:null, elapsed:0, over:false, half:1, newlist:[], cards:[], ousted:[], log:record?[]:null, act:null };
   ev(`${sn(T1).toUpperCase()} vs ${sn(T2).toUpperCase()}`,'ht');
   ev(`Your captains are: ${dn(captain('A'))} and ${dn(captain('B'))}`,'system');
   ev(`${sn(T1)} keeper: ${dn(keeper('A'))} · ${sn(T2)} keeper: ${dn(keeper('B'))}`,'system');
@@ -1253,7 +1261,7 @@ function simulate(T1, T2, seed, playoff, record){
   ev('The final whistle echoes through the Pit.','system');
   ev(`${sn(T1)}  ${G.scoreA}  —  ${G.scoreB}  ${sn(T2)}`,'win');
   ev(winner ? `${sn(winner).toUpperCase()} WIN THE GAME.` : 'THE GAME ENDS IN A TIE.','win');
-  return { T1, T2, a:G.scoreA, b:G.scoreB, winner, seed, playoff, log:G.log };
+  return { T1, T2, a:G.scoreA, b:G.scoreB, winner, seed, playoff, cards:G.cards, ousted:G.ousted, log:G.log };
 }
 
 // ═══════════════════════════════════════════
@@ -1292,6 +1300,93 @@ const logs = {};
 function getLog(m){ return logs[m.seed] || (logs[m.seed] = simulate(m.T1,m.T2,m.seed,m.playoff,true).log); }
 
 // ═══════════════════════════════════════════
+// LOYALTY & TRADES  (changing these changes history)
+// ═══════════════════════════════════════════
+const SWORN = { 'Lyman Hollencrantz':'Swan Lakers' };  // never leaves, no matter what
+const LOYAL = { win:3, loss:-2, streak:-1, captain:1, card:-1, ousted:-10, playoffs:4, title:8,
+                newcomer:55, rest:60, ask:35, askSecond:15 };
+const ROW = Object.fromEntries(DB.map(p=>[p.n,p]));
+// Goalkeeping belongs to a keeper and one town: a new keeper starts at 0, and each point takes longer to earn than the last.
+// Every player also has their own ceiling, so not everyone ends up at 5.
+// The ten original keepers start from the ratings in the stat sheet.
+const GK_STEPS = [0, 3, 8, 15, 25, 40];    // seasons in one goal needed for a rating of 0, 1, 2, 3, 4, 5
+const GK_BEST = Object.fromEntries(DB.map(p=>[p.n, p.r===1 ? Math.min(5, p.GK+1) : 1+Math.floor(seeded('keeping-'+p.n)()*5)]));
+const goalRating = g => Math.min(GK_BEST[g.p], GK_STEPS.filter(x=>g.seasons>=x).length-1);
+const clamp = x => Math.max(0, Math.min(100, x));
+
+// LG is the league as it stands at the start of season LG.n
+function freshLeague(){
+  const each = f => Object.fromEntries(DB.map(p=>[p.n, f(p.n)]));
+  return { n:1, caps:{...CAPTAINS}, hist:{},
+    rosters:Object.fromEntries(TEAMS.map(t=>[t, DB.filter(p=>p.t===t).map(p=>p.n)])),
+    goal:Object.fromEntries(DB.filter(p=>p.r===1).map(p=>[p.t, { p:p.n, seasons:GK_STEPS[p.GK] }])),
+    loy:each(n=>SWORN[n] ? 100 : 50+Math.floor(seeded('loyalty-'+n)()*26)),
+    ten:each(()=>1) };                                   // full seasons with this town
+}
+let LG = freshLeague(), closed = null;
+
+// loyalty after this many finished rounds of the current season
+function loyaltyAt(finished){
+  const { rounds, champion } = getSeason(LG.n), L = {...LG.loy}, skid = {};
+  const add = (name, d) => { if(!SWORN[name]) L[name] = clamp(L[name]+d); };
+  rounds.slice(0, finished).forEach((games, r)=>{
+    games.forEach(m=>{
+      for(const t of [m.T1, m.T2]){
+        const lost = m.winner && m.winner!==t;
+        skid[t] = lost ? (skid[t]||0)+1 : 0;
+        const d = m.winner===t ? LOYAL.win : lost ? LOYAL.loss + LOYAL.streak*Math.min(3, skid[t]-1) : 0;
+        LG.rosters[t].forEach(p=>add(p, d + (p===LG.caps[t] ? LOYAL.captain : 0)));
+      }
+      m.cards.forEach(p=>add(p, LOYAL.card));
+      m.ousted.forEach(p=>add(p, LOYAL.ousted));
+    });
+    if(r===8) rounds[9].forEach(m=>[m.T1,m.T2].forEach(t=>LG.rosters[t].forEach(p=>add(p, LOYAL.playoffs))));
+    if(r===10) LG.rosters[champion].forEach(p=>add(p, LOYAL.title));
+  });
+  return L;
+}
+
+// the overnight window: up to two one-for-one trades, then everyone sleeps on it
+function closeSeason(){
+  if(closed && closed.n===LG.n) return closed;
+  const n = LG.n, L = loyaltyAt(ROUNDS), dice = seeded('trades-'+n);
+  const rosters = Object.fromEntries(TEAMS.map(t=>[t,[...LG.rosters[t]]])), caps = {...LG.caps};
+  const goal = Object.fromEntries(TEAMS.map(t=>[t, {...LG.goal[t], seasons:LG.goal[t].seasons+1}])), newKeepers = [];
+  const intoGoal = (t, leaving, arriving) => { if(goal[t].p===leaving){ goal[t] = { p:arriving, seasons:0 }; newKeepers.push([t, arriving]); } };
+  const home = {}; TEAMS.forEach(t=>rosters[t].forEach(p=>home[p]=t));
+  const moved = new Set(), trades = [];
+  // sworn players never move, and newcomers give it at least one more season
+  const pool = Object.keys(home).filter(p=>!SWORN[p] && LG.ten[p]>0).sort((a,b)=>L[a]-L[b] || a.localeCompare(b));
+  for(const limit of [LOYAL.ask, LOYAL.askSecond]){
+    const a = pool.find(p=>!moved.has(p)); if(!a || L[a]>=limit) break;
+    const others = pool.filter(p=>!moved.has(p) && home[p]!==home[a]).slice(0,3);
+    if(!others.length) break;
+    const b = others[Math.floor(dice()*others.length)], ta = home[a], tb = home[b];
+    rosters[ta][rosters[ta].indexOf(a)] = b; rosters[tb][rosters[tb].indexOf(b)] = a;
+    intoGoal(ta, a, b); intoGoal(tb, b, a);          // each takes the other's spot
+    moved.add(a).add(b); trades.push({ a, b, from:ta, to:tb, loy:L[a] });
+  }
+  const newCaps = [];
+  TEAMS.forEach(t=>{ if(!rosters[t].includes(caps[t])){
+    caps[t] = rosters[t].filter(p=>p!==goal[t].p).sort((x,y)=>ROW[y].C-ROW[x].C || ROW[y].M-ROW[x].M)[0];
+    newCaps.push([t, caps[t]]);
+  }});
+  const loy = {}, ten = {};
+  for(const p in home){
+    ten[p] = moved.has(p) ? 0 : LG.ten[p]+1;
+    loy[p] = SWORN[p] ? 100 : moved.has(p) ? LOYAL.newcomer
+      : clamp(Math.round(L[p] + (LOYAL.rest-L[p])*0.25) + Math.min(3, LG.ten[p]));
+  }
+  const hist = {...LG.hist, [n]:{ champion:getSeason(n).champion, trades, newCaps, newKeepers }};
+  delete hist[n-12];
+  return closed = { n, trades, newCaps, newKeepers, next:{ n:n+1, rosters, caps, goal, loy, ten, hist } };
+}
+function toSeason(n){                 // play the league forward to season n
+  if(LG.n > n){ LG = freshLeague(); closed = null; for(const k in cache) delete cache[k]; }
+  while(LG.n < n){ const next = closeSeason().next; delete cache[LG.n]; LG = next; }
+}
+
+// ═══════════════════════════════════════════
 // CLOCK  (?speed=60 previews fast, only for you)
 // ═══════════════════════════════════════════
 const SPEED = Math.max(1, Number(new URLSearchParams(location.search).get('speed')) || 1);
@@ -1314,6 +1409,9 @@ const $ = id => document.getElementById(id);
 const mmss = ms => { const s=Math.ceil(ms/1000), h=Math.floor(s/3600), m=Math.floor(s/60)%60; return (h ? h+':'+String(m).padStart(2,'0') : m)+':'+String(s%60).padStart(2,'0'); };
 const roundName = r => r<9 ? `Round ${r+1} of 9` : r===9 ? 'Semifinals' : 'Championship';
 const store = { get:k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } }, set:(k,v)=>{ try{ localStorage.setItem(k,v); }catch(e){} } };
+// remember where the league is, so return visits only replay what is new (raise the version if the rules change)
+const SAVE = 'bitball-league-v2';
+try{ const saved = JSON.parse(store.get(SAVE)); if(saved && saved.n<=where().n && TEAMS.every(t=>saved.rosters[t].length===5)) LG = saved; }catch(e){}
 let fav = store.get('bitball-fav') || '', lastRound = '';
 const ICONS = {"Swan Lakers":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAnUlEQVR42q1TsQ3DMAyjizxAL926Z8xjfaA3dMljvaE5wBxygDsZUFylrpsKMCDLIEVQFnAwglckmUsuKXQxksw2LFkXuM73MCcLft7OWO/j74aQzOV4ijzMYC/dhvX4UatsjjGlBACIMW7ebF1SGFpKCqA5hb/8xNrpve5F/oaAZL5cH193XuYJkoKrwBIt8wSv9qagtUyHFuxTvADs/XSJf/cZHgAAAABJRU5ErkJggg==","Stand-Ins":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAoklEQVR42mNgoBAw4pIQFBT8j8x///49VrUsuDR7avGiiG2/xvAfmyFMhGwmJMdIyGZ0sP3aZxTvMOKy5fqKShRxzYh2rGGB4QWYApgGfJpRXIDuP1wuQLeIEaa50lMK1eQ3W1H4/0W8Ufjt258xvH//nhGnC6pMz6NoaDttiNUFLNgSCq6oJCodUDUpw8IF5l9s6ih2AV4gKCj4H1/SpgoAAEPSS2blI2noAAAAAElFTkSuQmCC","Double Takes":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAr0lEQVR42q2TvQ3CMBCF31ks4DIVdVKRbSIkWnbIBCnp06ZhClagpKZK+UYwldGZxOak5DVn+3v3o5MMbJToi/c+xDNJEztoQ1UddU6IxhLLGQAA8/wGAOQYSflO8LidF6a6G/4yt/YYo4UlBV73PokW5uJWfyvX3QCSUmLJEp/Xy6JrO04AgBwjKZJLtqgdJziSEjutGUqMpDjsJe99aJpT0NHC9ptAfxjdwcI26QMjFGj13HXoQgAAAABJRU5ErkJggg==","Unlocked Doors":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAb0lEQVR42mNgoBAwInMEBQX/E9Lw/v17FD0syJorPaUI2ti+neE/siEs6AoWXGDF0HR1BT8DAwMDQ3fHGww5JkI2wjTjAkyUBuIQMEDI/hJlBrw7qDfUw0A74iNxeYHYpAxJzs/geYLkzIQtQ1EEAFm8ITetmDJhAAAAAElFTkSuQmCC","Downstairs Neighbors":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAA2klEQVR42mNgoBAwYhMUFBT8j038/fv3jHgNgGnsnDwXq23luckYBjEia0bWeODgIRTNDvZ2KAbBDGFE1wyzBQYqPaUYGBgYGNq3P2NAdh3MECZ0J75//54RhrGFAboFeANOUFDwf1eU9v+uKO3/yPLIbCZ8IYwLIKtlQrcRVxTiAkzImvMOv2PIO/yOgRRDmJA1N2hDBN95NxFtCIoXGq4yMDR0TCEpKbPAAmWSrdD/d95NDAwMDAxCW+sY3r9/z0iMK1iQQ1Zoa91/9FC+8PAzZbmNnJghCQAAHc9p1cHu4wYAAAAASUVORK5CYII=","Cheese Chasers":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAeElEQVR42mNgGFJAUFDwv6Cg4H9kMUZiNTIwMDC8O6jHwMDAwCBkf4nh/fv3jAwMDAwspGjEBljI1YjVAFI0YhggKCj4nxSNWF3weddLkg1gojRqsRqQsf4bZQbMCOTCaig2gyn2AguxCrG5CiMpo6dzXACWjKkCACYmJGZSh0QqAAAAAElFTkSuQmCC","Dog Mayors":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAA30lEQVR42mNgoBYQFBT8Lygo+J9UdSwwQU8tXgYGBgaG7dcY8BqCrO79+/eMLOgKKj2l8LrgwsPPKHwmSr2O1YD27c+IEoOHwfv37xlhfjeQ52Wo9JRiiIuPR1O6EOp3iBfev3/PiOICmAADAwNcs2ZEO4NmRDuKGLpaRmzRdH1FJVbnaka0o2jGG88vdnb9v2Ek9f+GkdT/Fzu7/uNKJ4zomnFFo9+N9wwMDAwMlve/Y/cCLs0wjZs0BFFiBGYICy6vwDSqL1Bl6O54g9PLLARtxKMZaxgQk/oIxgQpAACSU2UexJXQigAAAABJRU5ErkJggg==","Overhangs":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAr0lEQVR42mNgoBAwogsICgr+x6fh/fv3jFgNgGnsnDwXr43luckoBjHCNBPSiM2g9+/fMzKSoxnZECZ0wQMHDzEcOHiItEAUFBT87xkSj1ehg70dVi+wwAJk+5qF/9+9e4dVs5CQEE7DMLxg0PAQK3v7moVYDccw4EKDPFY21JWEDWBgYGDojtZh6I7WISoQmYhJffjUMAoKCv5nzAwnKx38n74SEY3kGICeLwYGAACR3ETsfPla2wAAAABJRU5ErkJggg==","Tide Apologizers":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAvklEQVR42qVTwRHDIAwTXBawBwgrNJvkkzUyQ2bIYukKzQBmBPopnOEo0KteYJ9kSxzAnzCtJhEFfffemyFVIgpEFEqUggAw1cgiAgB4HK+sJyJg5qA3MTVySdR4Hg7MnOxMPfJ9Lml6TTizUCPHScwcPhayMG2cPu9XM1jvvSnJSeAb5v3KnlKTY932njSKREI8iwiIKJiR9XUmOsz7XPoblNuUQVsAWDeHdXNZY7T2k4WaJVP7NKMY/lwtvAEhyXmDwPexYAAAAABJRU5ErkJggg==","Intramural Champs":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAqUlEQVR42mNgoBAwInMEBQX/w9jv378nSo4FWUHmFn64huk+DP9hCvHJYdiCqvAjAwMDAwO6GLILGNH9hG4IMkDXzMDAwMCEruj9+/eMMJsJacbpgncH9bC6QMj+En4X4NPMwMDA8O6gHkpsoBiATfPnXS8ZPu96idcQJly2oWvEBXAawOsmTpkByC7A5xpGUgIRW0wwoacBIftLRGvGmg7QMw66BQzUBgAHeWPv74BrIQAAAABJRU5ErkJggg=="};
 const isDark = () => document.documentElement.dataset.theme==='dark';
@@ -1348,6 +1446,26 @@ function bracket(season, finished){
       <div class="ctrl-label">Champion</div><div class="tie"><div class="side won"><span>${champ}</span></div></div></div>
   </div>`;
 }
+const EXIT = {
+  'Stand-Ins':'A doll has already taken the empty seat.',
+  'Double Takes':'Someone who looks identical is staying.',
+  'Unlocked Doors':'A car door was left open, just in case.',
+  'Swan Lakers':'The swans turned their backs.',
+  'Downstairs Neighbors':'Nobody upstairs heard a thing.',
+  'Cheese Chasers':'The way out was downhill and very fast.',
+  'Dog Mayors':'The mayor barked once.',
+  'Overhangs':'There was no looking up.',
+  'Tide Apologizers':'The tide received one last apology.',
+  'Intramural Champs':'The banner stays.',
+};
+function tradeNews(title, news){
+  const move = (p, from, to, why) => `<div class="move">${face(p)}<div><b style="color:${colorOf(from)}">${p}</b> has left ${TOWNS[from].town} for <b style="color:${colorOf(to)}">${TOWNS[to].town}</b>${why}. ${EXIT[from]}</div></div>`;
+  return `<h3>${title}</h3>` + (news.trades.length
+    ? news.trades.map(x=>`<div class="trade">${move(x.a, x.from, x.to, `, asking out with loyalty at ${x.loy}`)}${move(x.b, x.to, x.from, ' in return')}</div>`).join('')
+      + news.newCaps.map(([t,p])=>`<div class="fixture">© ${p} is the new ${t} captain.</div>`).join('')
+      + news.newKeepers.map(([t,p])=>`<div class="fixture">◈ ${p} takes over in goal for the ${t}, starting from 0.</div>`).join('')
+    : '<div class="fixture">Nobody asked out. Every town keeps its five.</div>');
+}
 function board(w, season, done){
   const finished = w.round + (done?1:0), last = w.round===ROUNDS-1;
   const next = !done ? '' : last ? `<h3>Next season in ${mmss(w.wait)}</h3>`
@@ -1355,10 +1473,15 @@ function board(w, season, done){
       season.rounds[w.round+1].map(g=>`<div class="fixture">${label(g.T1)} v ${label(g.T2)}</div>`).join('');
   const playoffs = `<h3>Playoff bracket</h3>${bracket(season, finished)}`;
   const league = `<h3>Standings</h3>${standings(season, finished)}`;
-  return next + (finished>=9 ? playoffs+league : league+playoffs);
+  const news = finished>=ROUNDS ? tradeNews('Overnight trades', closeSeason())
+    : LG.hist[w.n-1] ? tradeNews("Last night's trades", LG.hist[w.n-1]) : '';
+  if(finished>=ROUNDS) return next + news + playoffs + league;
+  return next + (finished>=9 ? playoffs+league : league+playoffs) + news;
 }
 function render(){
-  const w = where(), season = getSeason(w.n), games = season.rounds[w.round];
+  const w = where();
+  if(LG.n !== w.n){ toSeason(w.n); if(SPEED===1) store.set(SAVE, JSON.stringify(LG)); }
+  const season = getSeason(w.n), games = season.rounds[w.round];
   if(pick >= games.length) pick = 0;
   // at the start of each round, jump to your team's game
   if(lastRound !== w.n+':'+w.round){
@@ -1369,7 +1492,6 @@ function render(){
   // keep only this round's scripts, so a tab left open for days stays light
   const keep = new Set(games.map(g=>g.seed));
   for(const k in logs) if(!keep.has(k)) delete logs[k];
-  for(const k in cache) if(k < w.n-12) delete cache[k];
   const m = games[pick], log = getLog(m), i = indexAt(log, w.progress), s = log[i].s;
   const done = w.progress >= 1;
   root.setProperty('--a', colorOf(m.T1)); root.setProperty('--b', colorOf(m.T2));
@@ -1429,20 +1551,26 @@ function render(){
   // sidebar: only finished rounds count, so no spoilers
   const finished = w.round + (done?1:0);
   if(tab==='rosters'){
+    const L = loyaltyAt(finished);
+    const loyal = p => {
+      if(SWORN[p]) return '<div class="loy oath">loyalty ∞ · sworn</div>';
+      const d = L[p]-LG.loy[p];
+      return `<div class="loy${L[p]<LOYAL.ask?' low':''}">loyalty ${L[p]}${d>0?' ▲'+d:d<0?' ▼'+-d:''}${LG.ten[p]===0?' · new':''}</div>`;
+    };
     set('side-inner', rosters.map((team,side)=>`<div class="side-team"><div class="side-team-name ${side?'b':'a'}">${label(side?m.T2:m.T1)}</div>`+
       team.map((p,k)=>{
         const [hp,out,susp,warned,isCap] = s.r[side*5+k];
         const color = hp>60?'#339933':hp>30?'#996600':'#cc2200';
-        return `<div class="pr">${face(p.name).replace('face', out||susp?'face off':'face')}<div class="pn${out||susp?' out':''}">${p.name}<span class="badge ${isCap?'cap':''}">${isCap?' ©':p.keeper?' ◈':''}</span>${out?'':susp?' 🟧':warned?' ⚠️':''}</div><div class="hb"><div class="hbf" style="width:${Math.min(hp,100)}%;background:${color}"></div></div><div class="php">${hp}</div></div>`;
+        return `<div class="pr">${face(p.name).replace('face', out||susp?'face off':'face')}<div class="pw"><div class="pn${out||susp?' out':''}">${p.name}<span class="badge ${isCap?'cap':''}">${isCap?' ©':p.keeper?' ◈':''}</span>${out?'':susp?' 🟧':warned?' ⚠️':''}</div>${loyal(p.name)}${p.keeper?`<div class="loy">keeping ${goalRating(LG.goal[side?m.T2:m.T1])} · best ${GK_BEST[p.name]}</div>`:''}</div><div class="hb"><div class="hbf" style="width:${Math.min(hp,100)}%;background:${color}"></div></div><div class="php">${hp}</div></div>`;
       }).join('')+'</div>').join(''));
   } else if(tab==='table'){
     set('side-inner', `<div class="side-team">${standings(season, finished)}<div class="ctrl-label" style="margin-top:8px">Top 4 make the playoffs</div></div>`);
   } else if(tab==='champs'){
     const last = finished>=ROUNDS ? w.n : w.n-1, rows = [];
-    for(let k=last; k>0 && k>last-12; k--) rows.push(`<tr><td>Season ${k}</td><td>${label(getSeason(k).champion)}</td></tr>`);
+    for(let k=last; k>0 && k>last-12; k--) if(k===w.n || LG.hist[k]) rows.push(`<tr><td>Season ${k}</td><td>${label(k===w.n ? season.champion : LG.hist[k].champion)}</td></tr>`);
     set('side-inner', `<div class="side-team">${rows.length?`<table>${rows.join('')}</table>`:'No champion yet.'}</div>`);
   } else {
-    set('side-inner', `<div class="lore"><p>A round kicks off every hour, on the hour. There is one season a day: ${ROUNDS} rounds, then a break until the next season starts. Everyone watching sees the same games. Top four make the playoffs. Tap ☆ to follow a team.</p></div>`+
+    set('side-inner', `<div class="lore"><p>A round kicks off every hour, on the hour. There is one season a day: ${ROUNDS} rounds, then a break until the next season starts. Everyone watching sees the same games. Top four make the playoffs. Winning and captaincy build a player's loyalty; losing streaks, orange cards and coups wear it down. After the final, the least loyal may ask for a trade. New keepers start at 0 and improve the longer they guard one town's ring, up to their own personal best. Tap ☆ to follow a team.</p></div>`+
       TEAMS.map(t=>`<div class="lore"><button class="follow" data-fav="${t}" aria-label="Follow ${t}">${fav===t?'★':'☆'}</button><b style="color:${colorOf(t)}">${label(t)}</b><div class="town">${TOWNS[t].town} · ${TOWNS[t].where}</div><p>${TOWNS[t].lore}</p><div class="lineup">${loadTeam(t).map(p=>`<figure title="${p.name}">${face(p.name)}</figure>`).join('')}</div></div>`).join(''));
   }
 }
