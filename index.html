@@ -482,6 +482,16 @@ button:focus-visible { outline:2px solid var(--ink); outline-offset:-2px; }
 /* a faint rim so black pixel outlines still read on a dark page */
 [data-theme="dark"] .face, [data-theme="dark"] .ico { filter:drop-shadow(0 0 1px rgba(255,255,255,.65)); }
 [data-theme="dark"] .face.off { filter:grayscale(1) drop-shadow(0 0 1px #fff); }
+/* ── SPOTLIGHT: who made the latest action ── */
+#spot { display:flex; align-items:center; gap:14px; height:112px; padding:0 16px; border-bottom:1px solid var(--rule); flex-shrink:0; overflow:hidden; }
+#spot .frame { width:74px; height:100px; flex-shrink:0; display:flex; align-items:center; justify-content:center; border:2px solid var(--rule); }
+#spot .frame.a { border-color:var(--a); }
+#spot .frame.b { border-color:var(--b); }
+#spot .face { width:66px; height:96px; }
+#spot .who { min-width:0; }
+#spot .spot-name { font-size:16px; font-weight:500; line-height:1.25; }
+#spot .spot-act { font-size:12px; line-height:1.35; }
+@media (max-width:560px){ #spot { height:80px; padding:0 10px; gap:10px; } #spot .frame { width:52px; height:68px; } #spot .face { width:44px; height:64px; } #spot .spot-name { font-size:13px; } #spot .spot-act { font-size:11px; } }
 </style>
 </head>
 <body>
@@ -511,6 +521,7 @@ button:focus-visible { outline:2px solid var(--ink); outline-offset:-2px; }
 <div id="main">
   <div id="feed-col">
     <div id="feed-hdr"><div class="live-dot"></div><span id="view-name">commentary</span><button id="swap">Standings &amp; bracket</button><button id="only" aria-pressed="false">Highlights</button></div>
+    <div id="spot"></div>
     <div id="feed"></div>
     <div id="board" hidden></div>
   </div>
@@ -534,7 +545,7 @@ const MATCH_MS   = 10*60*1000;   // live play per round
 const HALF       = 600;         // game clock per half (10 per turn)
 const ROUNDS     = 11;          // 9 league rounds + semifinals + final
 const SLOT_MS    = 60*60*1000;  // a round kicks off every hour, on the hour
-const SEASON_MS  = ROUNDS*SLOT_MS;
+const SEASON_MS  = 24*60*60*1000; // one season a day: 11 hourly rounds, then a break until the next one
 
 // ═══════════════════════════════════════════
 // DATABASE
@@ -665,7 +676,9 @@ function snapshot(){
     half:G.half, clk:Math.max(0,HALF-G.elapsed),
     r:[...G.pA,...G.pB].map(p=>[Math.max(0,p.HP), p.graveyard, p.suspended, !!p.lastFouledTarget, p.captain]) };
 }
-function ev(msg, cls=''){ if(G.log) G.log.push({msg, cls, s:snapshot()}); }
+function ev(msg, cls=''){ if(G.log) G.log.push({msg, cls, s:snapshot(), act:G.act}); }
+// Remember who made the latest action, for the spotlight box. Never rolls dice, so results are unaffected.
+function act(p, what){ G.act = { name:p.name, side:p.team===G.T1?'a':'b', what }; }
 function evSync(){}
 
 function loadTeam(tname){
@@ -788,11 +801,11 @@ function doFight(f1, f2, isTipoff){
     const def = att===f1 ? f2 : f1;
     const doSwing = () => {
       const r = roll(20)+att.STR+att.WIS+att.DEX; swings++;
-      if(r>=15){      ev(`💥 ${dn(def)} takes a nasty hit.`,'fight'); takeDmg(def); }
-      else if(r>10)   ev(`${dn(att)} grazes ${dn(def)}.`,'fight');
-      else if(r>5)    ev(`${dn(def)} quickly dodges an attack!`,'fight');
-      else if(r>0)    ev(`${dn(att,"'s")} fists meet the air.`,'fight');
-      else            ev(`A weak attempt by ${dn(att)}.`,'fight');
+      if(r>=15){      act(att,`lands a hit on ${def.tag}`); ev(`💥 ${dn(def)} takes a nasty hit.`,'fight'); takeDmg(def); }
+      else if(r>10)   { act(att,`grazes ${def.tag}`); ev(`${dn(att)} grazes ${dn(def)}.`,'fight'); }
+      else if(r>5)    { act(def,`dodges ${att.tag}`); ev(`${dn(def)} quickly dodges an attack!`,'fight'); }
+      else if(r>0)    { act(att,`swings at ${def.tag} and misses`); ev(`${dn(att,"'s")} fists meet the air.`,'fight'); }
+      else            { act(att,`takes a weak swing at ${def.tag}`); ev(`A weak attempt by ${dn(att)}.`,'fight'); }
     };
     doSwing();
     if(roll(2)===1) doSwing();
@@ -811,7 +824,7 @@ function doFight(f1, f2, isTipoff){
 }
 
 function doLoot(p){
-  ev(`${dn(p)} looks around for loot... 📦`,'loot');
+  act(p,'looks for loot'); ev(`${dn(p)} looks around for loot... 📦`,'loot');
   const r = roll(20);
   if(r>=19){
     const q=roll(100);
@@ -827,11 +840,11 @@ function doLoot(p){
       [()=>p.MAG+=gains,`finds a ${quality} magicapsule and imbibes the remainder. 🔺`],
       [()=>p.DMAG+=gains,`finds a ${quality} modkit with a dark purpose. 🔺`],
     ];
-    if(fx[spin]){ fx[spin][0](); ev(`${dn(p)} ${fx[spin][1]}`,'loot'); }
+    if(fx[spin]){ fx[spin][0](); act(p,`finds a ${quality} item`); ev(`${dn(p)} ${fx[spin][1]}`,'loot'); }
     p.inv.push(quality+'item');
   } else if(r===1){
     p.inv.push('cursed item');
-    ev(`...and didn't like what they found. ☠️`,'loot');
+    act(p,'finds a cursed item'); ev(`...and didn't like what they found. ☠️`,'loot');
   } else {
     ev('...but found nothing.','loot');
   }
@@ -853,21 +866,21 @@ function tryShot(shooter, scoringTeam, keeperTeam, isEarlyShot=false){
     else if(shootRoll>=t2){pts=3;scored=true;}
     else if(shootRoll>=t3){pts=2;scored=true;}
     else if(shootRoll>=t4){pts=1;scored=true;}
-    else{ ev(`${dn(shooter)} somehow misses an open ring.`,'system'); if(roll(6)===1) disappointPlayer(shooter); }
+    else{ act(shooter,'misses an open ring'); ev(`${dn(shooter)} somehow misses an open ring.`,'system'); if(roll(6)===1) disappointPlayer(shooter); }
   } else {
   const shootRoll = shooter.DEX + roll(20);
   const keepRoll  = kp.GK + roll(20);
   ev(`${dn(kp)} braces for the shot.`,'system');
-  if(keepRoll>shootRoll){ ev(`🧤 ${dn(kp)} saves!`,'system'); }
+  if(keepRoll>shootRoll){ act(kp,`saves ${shooter.tag}'s shot`); ev(`🧤 ${dn(kp)} saves!`,'system'); }
   else if(shootRoll>=t1){pts=4;scored=true;}
   else if(shootRoll>=t2){pts=3;scored=true;}
   else if(shootRoll>=t3){pts=2;scored=true;}
   else if(shootRoll>=t4){pts=1;scored=true;}
-  else{ ev(`🧤 ${dn(kp)} blocks the shot!`,'system'); if(roll(6)===1) disappointPlayer(shooter); }
+  else{ act(kp,`blocks ${shooter.tag}'s shot`); ev(`🧤 ${dn(kp)} blocks the shot!`,'system'); if(roll(6)===1) disappointPlayer(shooter); }
   }
   if(scored){
     if(scoringTeam==='A') G.scoreA+=pts; else G.scoreB+=pts;
-    ev(`🧿 ${dn(shooter)} scores ${pts} for the ${scoringTeam==='A'?sn(G.T1):sn(G.T2)}!`,'score');
+    act(shooter,`scores ${pts}!`); ev(`🧿 ${dn(shooter)} scores ${pts} for the ${scoringTeam==='A'?sn(G.T1):sn(G.T2)}!`,'score');
     ev(`${dn(shooter,"'s")} name echoes through the Pit.`,'system');
     hypePlayer(shooter);
     if(roll(6)===6) hypeTeam(scoringTeam==='A'?G.pA:G.pB);
@@ -883,7 +896,7 @@ function tryPenalty(shooter, scoringTeam){
   const shootRoll = shooter.MAG + roll(20);
   let pts=0, scored=false;
   const oppName = scoringTeam==='A'?sn(G.T2):sn(G.T1);
-  ev(`${dn(shooter)} approaches the center diamond for a penalty shot.`,'system');
+  act(shooter,'takes a penalty shot'); ev(`${dn(shooter)} approaches the center diamond for a penalty shot.`,'system');
   ev(`${dn(keeper(scoringTeam==='A'?'B':'A'))} clears the ${oppName} Ring.`,'system');
   ev('The sound of grinding metal fills the air.','system');
   ev(`The ${oppName} Ring tilts to a horizontal position.`,'system');
@@ -892,10 +905,10 @@ function tryPenalty(shooter, scoringTeam){
   else if(shootRoll>=20){pts=3;scored=true;}
   else if(shootRoll>=15){pts=2;scored=true;}
   else if(shootRoll>=10){pts=1;scored=true;}
-  else{ ev('An unfortunate miss.','system'); if(roll(6)===1) disappointPlayer(shooter); }
+  else{ act(shooter,'misses the penalty shot'); ev('An unfortunate miss.','system'); if(roll(6)===1) disappointPlayer(shooter); }
   if(scored){
     if(scoringTeam==='A') G.scoreA+=pts; else G.scoreB+=pts;
-    ev(`🧿 ${dn(shooter)} scores ${pts}!`,'score');
+    act(shooter,`scores ${pts} from the penalty!`); ev(`🧿 ${dn(shooter)} scores ${pts}!`,'score');
     hypePlayer(shooter);
   }
   // After penalty, possession resets to opposing team
@@ -911,10 +924,10 @@ function doStruggle(){
   const cA = captain('A'), cB = captain('B');
   doFight(cA, cB, true);
   if(cA.HP > cB.HP){
-    ev(`${dn(cA)} wins the struggle and ${sn(G.T1)} have the ball.`,'system');
+    act(cA,'wins the struggle'); ev(`${dn(cA)} wins the struggle and ${sn(G.T1)} have the ball.`,'system');
     G.pos = 'A';
   } else {
-    ev(`${dn(cB)} wins the struggle and ${sn(G.T2)} have the ball.`,'system');
+    act(cB,'wins the struggle'); ev(`${dn(cB)} wins the struggle and ${sn(G.T2)} have the ball.`,'system');
     G.pos = 'B';
   }
   evSync();
@@ -934,7 +947,7 @@ function checkCoup(players, teamName){
     if(alive.length===0) return;
     const newCap = alive.sort((a,b)=>b.CHA-a.CHA||b.MAG-a.MAG)[0];
     newCap.captain = true;
-    ev(`${dn(newCap)} steps up to lead the ${teamName} in the absence of their fallen captain.`,'coup');
+    act(newCap,'steps up as captain'); ev(`${dn(newCap)} steps up to lead the ${teamName} in the absence of their fallen captain.`,'coup');
     return;
   }
 
@@ -958,11 +971,11 @@ function checkCoup(players, teamName){
   if(challenger.HP > curCap.HP){
     curCap.captain = false;
     challenger.captain = true;
-    ev(`${dn(challenger)} is your new ${teamName} captain.`,'coup');
+    act(challenger,'takes over as captain'); ev(`${dn(challenger)} is your new ${teamName} captain.`,'coup');
     ev(`We'll see how they fare in the second half.`,'system');
     hypeTeam(players);
   } else {
-    ev(`${dn(curCap)} fought off the challenge. They remain captain.`,'coup');
+    act(curCap,'fights off the coup'); ev(`${dn(curCap)} fought off the challenge. They remain captain.`,'coup');
     hypePlayer(curCap);
   }
 }
@@ -982,7 +995,7 @@ function step(){
       if(!despKp.playingField){
         despKp.playingField = true;
         despKp.keeper = false; // temporarily off the line
-        ev(`${dn(despKp)} abandons the goal ring and takes the field!`,'fight');
+        act(despKp,'abandons the ring'); ev(`${dn(despKp)} abandons the goal ring and takes the field!`,'fight');
         ev(`The ${sn(despKp.team)} ring is unattended.`,'system');
       }
       p2 = despKp;
@@ -1008,14 +1021,14 @@ function step(){
   const chaseWon = p2.DEX + roll(20) > p1.DEX + roll(20);
   if((G.runA === 0 && G.runB === 0) && chaseWon && p2.DMAG + roll(20) > p1.WIS + roll(20)){
     actionTaken = true;
-    ev(`${dn(p1)} gets tackled by ${dn(p2)}`, 'foul');
+    act(p2,`tackles ${p1.tag}`); ev(`${dn(p1)} gets tackled by ${dn(p2)}`, 'foul');
     takeDmg(p1);
     // Item transfer
     const stealable = ['rusteditem','wornitem','useditem'].find(i=>p1.inv.includes(i));
     if(stealable){
       p1.inv.splice(p1.inv.indexOf(stealable),1);
       p2.inv.push(stealable);
-      ev(`${dn(p1,"'s")} inventory becomes lighter. ⏏️`,'loot');
+      act(p2,`takes an item from ${p1.tag}`); ev(`${dn(p1,"'s")} inventory becomes lighter. ⏏️`,'loot');
       ev(`${dn(p2,"'s")} inventory becomes heavier. 💎`,'loot');
     }
     const tackleQuips = [
@@ -1050,13 +1063,13 @@ function step(){
   else if((G.elapsed - p2.lastFoulTick) > 30 && p2.STR + roll(20) > p1.WIS + roll(20)){
     actionTaken = true;
     p2.lastFoulTick = G.elapsed;
-    ev(`* S M A S H *`,'fight');
+    act(p2,`fouls ${p1.tag}`); ev(`* S M A S H *`,'fight');
     ev(`Some obvious roughing from ${dn(p2)} results in a foul.`,'foul');
     takeDmg(p1);
 
     // Orange card check — targeting the same player twice in a row
     if(p2.lastFouledTarget === p1.name){
-      ev(`🟧 ORANGE CARD — ${dn(p2)} has been targeting ${dn(p1)}!`,'fight');
+      act(p2,`gets an orange card for targeting ${p1.tag}`); ev(`🟧 ORANGE CARD — ${dn(p2)} has been targeting ${dn(p1)}!`,'fight');
       if(G.half === 1){
         ev(`${dn(p2)} is suspended for the rest of the first half.`,'system');
         p2.suspended = true;
@@ -1088,25 +1101,25 @@ function step(){
   // ── PASS / SHOT ───────────────────────────
   else if(p1.STR + roll(20) >= p2.STR + roll(20)){
     actionTaken = true;
-    ev(`${dn(p1)} gets the ball and launches it.`,'');
+    act(p1,'launches the ball'); ev(`${dn(p1)} gets the ball and launches it.`,'');
 
     if(p3.DEX + roll(20) >= 10){
       const isSame = p3.team===p1.team;
       const scoringTeam = p1.team===G.T1 ? 'A' : 'B'; // scoring team is always the passer's team
-      if(isSame) ev(`${dn(p3)} receives!`,'');
-      else ev(`${dn(p3)} intercepts!`,'foul');
+      if(isSame){ act(p3,'receives the pass'); ev(`${dn(p3)} receives!`,''); }
+      else { act(p3,`intercepts ${p1.tag}'s pass`); ev(`${dn(p3)} intercepts!`,'foul'); }
 
       if(isSame){
         if(scoringTeam==='A'){
           G.passA++;
           evSync();
-          if(G.passA>=3){ G.passA=0; ev(`${dn(p3)} makes a quick play!`,''); tryShot(p3,'A','B'); evSync(); }
-          else if(G.passA===2){ ev(`${dn(p3)} winds up — looking for an opening!`,''); tryShot(p3,'A','B',true); evSync(); }
+          if(G.passA>=3){ G.passA=0; act(p3,'shoots'); ev(`${dn(p3)} makes a quick play!`,''); tryShot(p3,'A','B'); evSync(); }
+          else if(G.passA===2){ act(p3,'takes an early shot'); ev(`${dn(p3)} winds up — looking for an opening!`,''); tryShot(p3,'A','B',true); evSync(); }
         } else {
           G.passB++;
           evSync();
-          if(G.passB>=3){ G.passB=0; ev(`${dn(p3)} sends it!`,''); tryShot(p3,'B','A'); evSync(); }
-          else if(G.passB===2){ ev(`${dn(p3)} winds up — looking for an opening!`,''); tryShot(p3,'B','A',true); evSync(); }
+          if(G.passB>=3){ G.passB=0; act(p3,'shoots'); ev(`${dn(p3)} sends it!`,''); tryShot(p3,'B','A'); evSync(); }
+          else if(G.passB===2){ act(p3,'takes an early shot'); ev(`${dn(p3)} winds up — looking for an opening!`,''); tryShot(p3,'B','A',true); evSync(); }
         }
       } else {
         // Interception — new team gets 1 pass credit, passer's team resets
@@ -1117,12 +1130,12 @@ function step(){
       }
     } else {
       // Fumble — loose ball, either team can grab it, but NOT the fumbler
-      ev(`${dn(p3)} attempts a catch but fumbles the ball!`,'');
+      act(p3,'fumbles the ball'); ev(`${dn(p3)} attempts a catch but fumbles the ball!`,'');
       const p4Opponent = ordered.find(p => !p.keeper && p !== p1 && p !== p3 && p.team !== p1.team);
       const p4Teammate = ordered.find(p => !p.keeper && p !== p1 && p !== p3 && p.team === p1.team);
       // 50/50 whether opposing team recovers; fumbler (p3) can never recover their own fumble
       const p4 = (roll(2) === 1 && p4Opponent) ? p4Opponent : (p4Teammate || p4Opponent || p1);
-      ev(`${dn(p4)} grabs the live ball!`,'');
+      act(p4,'grabs the live ball'); ev(`${dn(p4)} grabs the live ball!`,'');
       G.pos = p4.team===G.T1 ? 'A' : 'B';
       G.passA=0; G.passB=0;
       evSync();
@@ -1164,17 +1177,17 @@ function step(){
   const _runTeamB = G.pos==='B' && _rB.length>=2 && ordered.filter(p=>!p.keeper).slice(0,2).every(p=>p.team===G.T2);
   if(_runTeamA){
     const rp1=_rA[0], rp2=_rA[1];
-    if(G.runA===0)      ev(`${dn(rp1)} positions themselves for a shot on the ${sn(G.T2)} Ring!`,'');
+    if(G.runA===0)      { act(rp1,'lines up a shot'); ev(`${dn(rp1)} positions themselves for a shot on the ${sn(G.T2)} Ring!`,''); }
     else if(G.runA===1) ev(`The ${sn(G.T2)} look worried.`,'system');
     else if(G.runA===2) ev(`${sn(G.T2)} need to make a play to stop ${dn(rp1)}!`,'system');
-    else { ev(`${dn(rp2)} takes the ball and goes for the goal!`,''); tryShot(rp2,'A','B'); G.runA=0; G.runB=0; }
+    else { act(rp2,'goes for the goal'); ev(`${dn(rp2)} takes the ball and goes for the goal!`,''); tryShot(rp2,'A','B'); G.runA=0; G.runB=0; }
     G.runA++;
   } else if(_runTeamB){
     const rp1=_rB[0], rp2=_rB[1];
-    if(G.runB===0)      ev(`${dn(rp1)} positions themselves for a shot on the ${sn(G.T1)} Ring!`,'');
+    if(G.runB===0)      { act(rp1,'lines up a shot'); ev(`${dn(rp1)} positions themselves for a shot on the ${sn(G.T1)} Ring!`,''); }
     else if(G.runB===1) ev(`The ${sn(G.T1)} look worried.`,'system');
     else if(G.runB===2) ev(`${sn(G.T1)} need to make a play to stop ${dn(rp1)}!`,'system');
-    else { ev(`${dn(rp2)} takes the ball and goes for the goal!`,''); tryShot(rp2,'B','A'); G.runA=0; G.runB=0; }
+    else { act(rp2,'goes for the goal'); ev(`${dn(rp2)} takes the ball and goes for the goal!`,''); tryShot(rp2,'B','A'); G.runA=0; G.runB=0; }
     G.runB++;
   } else {
     if(G.runA>0) G.runA=0;
@@ -1208,7 +1221,7 @@ function playHalf(){
 function simulate(T1, T2, seed, playoff, record){
   rng = seeded(seed);
   G = { T1, T2, pA:loadTeam(T1), pB:loadTeam(T2), scoreA:0, scoreB:0, foulA:0, foulB:0, passA:0, passB:0,
-        runA:0, runB:0, silence:0, pos:null, elapsed:0, over:false, half:1, newlist:[], log:record?[]:null };
+        runA:0, runB:0, silence:0, pos:null, elapsed:0, over:false, half:1, newlist:[], log:record?[]:null, act:null };
   ev(`${sn(T1).toUpperCase()} vs ${sn(T2).toUpperCase()}`,'ht');
   ev(`Your captains are: ${dn(captain('A'))} and ${dn(captain('B'))}`,'system');
   ev(`${sn(T1)} keeper: ${dn(keeper('A'))} · ${sn(T2)} keeper: ${dn(keeper('B'))}`,'system');
@@ -1287,10 +1300,10 @@ const now = () => LOADED + (Date.now()-LOADED)*SPEED;
 function where(){
   const since = Math.max(0, now()-EPOCH);
   const n = Math.floor(since/SEASON_MS)+1, t = since%SEASON_MS;
-  const round = Math.floor(t/SLOT_MS), into = t - round*SLOT_MS;
+  const round = Math.min(ROUNDS-1, Math.floor(t/SLOT_MS)), into = t - round*SLOT_MS;
   const started = now()>=EPOCH, live = started && into < MATCH_MS;
   const progress = started ? Math.min(1, into/MATCH_MS) : 0;
-  const wait = !started ? EPOCH-now() : SLOT_MS-into;
+  const wait = !started ? EPOCH-now() : round===ROUNDS-1 ? SEASON_MS-t : SLOT_MS-into;
   return { n, round, into, live, progress, wait };
 }
 
@@ -1298,7 +1311,7 @@ function where(){
 // VIEW
 // ═══════════════════════════════════════════
 const $ = id => document.getElementById(id);
-const mmss = ms => { const s=Math.ceil(ms/1000); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); };
+const mmss = ms => { const s=Math.ceil(ms/1000), h=Math.floor(s/3600), m=Math.floor(s/60)%60; return (h ? h+':'+String(m).padStart(2,'0') : m)+':'+String(s%60).padStart(2,'0'); };
 const roundName = r => r<9 ? `Round ${r+1} of 9` : r===9 ? 'Semifinals' : 'Championship';
 const store = { get:k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } }, set:(k,v)=>{ try{ localStorage.setItem(k,v); }catch(e){} } };
 let fav = store.get('bitball-fav') || '', lastRound = '';
@@ -1384,6 +1397,11 @@ function render(){
   set('pa-pips', pips(s.pa,'a'));    set('pb-pips', pips(s.pb,'b'));
   set('pos-indicator', s.pos ? `<span class="t${s.pos.toLowerCase()}">${sn(s.pos==='A'?m.T1:m.T2)}</span>` : '—');
 
+  // spotlight: portrait of whoever made the latest action
+  const x = log[i].act;
+  set('spot', x ? `<div class="frame ${x.side}">${face(x.name)}</div><div class="who"><div class="town">${x.side==='a'?m.T1:m.T2}</div><div class="spot-name t${x.side}">${x.name}</div><div class="spot-act">${x.what}</div></div>`
+    : `<div class="frame"></div><div class="who"><div class="spot-act">Waiting for tip off</div></div>`);
+
   // feed: append what has happened since last frame (or backfill on join)
   const feed = $('feed');
   if(shown.key !== m.seed || shown.count > i+1){ feed.innerHTML=''; shown={key:m.seed,count:0}; }
@@ -1402,7 +1420,7 @@ function render(){
   }
   // between rounds: give the final whistle 20 seconds, then show the board
   const onBoard = view ? view==='board' : done && w.into > MATCH_MS+20000;
-  feed.hidden = onBoard; $('board').hidden = !onBoard;
+  feed.hidden = onBoard; $('spot').hidden = onBoard; $('board').hidden = !onBoard;
   $('only').hidden = onBoard;
   $('view-name').textContent = onBoard ? 'intermission' : 'commentary';
   $('swap').textContent = onBoard ? 'Commentary' : 'Standings & bracket';
@@ -1424,7 +1442,7 @@ function render(){
     for(let k=last; k>0 && k>last-12; k--) rows.push(`<tr><td>Season ${k}</td><td>${label(getSeason(k).champion)}</td></tr>`);
     set('side-inner', `<div class="side-team">${rows.length?`<table>${rows.join('')}</table>`:'No champion yet.'}</div>`);
   } else {
-    set('side-inner', `<div class="lore"><p>A round kicks off every hour, on the hour. A season lasts ${ROUNDS} hours, then the next one starts. Everyone watching sees the same games. Top four make the playoffs. Tap ☆ to follow a team.</p></div>`+
+    set('side-inner', `<div class="lore"><p>A round kicks off every hour, on the hour. There is one season a day: ${ROUNDS} rounds, then a break until the next season starts. Everyone watching sees the same games. Top four make the playoffs. Tap ☆ to follow a team.</p></div>`+
       TEAMS.map(t=>`<div class="lore"><button class="follow" data-fav="${t}" aria-label="Follow ${t}">${fav===t?'★':'☆'}</button><b style="color:${colorOf(t)}">${label(t)}</b><div class="town">${TOWNS[t].town} · ${TOWNS[t].where}</div><p>${TOWNS[t].lore}</p><div class="lineup">${loadTeam(t).map(p=>`<figure title="${p.name}">${face(p.name)}</figure>`).join('')}</div></div>`).join(''));
   }
 }
