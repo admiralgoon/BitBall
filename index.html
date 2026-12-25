@@ -1424,6 +1424,9 @@ function where(){
 // ═══════════════════════════════════════════
 const $ = id => document.getElementById(id);
 const mmss = ms => { const s=Math.ceil(ms/1000), h=Math.floor(s/3600), m=Math.floor(s/60)%60; return (h ? h+':'+String(m).padStart(2,'0') : m)+':'+String(s%60).padStart(2,'0'); };
+// countdowns spell out their units, so 5m 40s is never mistaken for 5 hours 40
+const until = ms => { const s=Math.ceil(ms/1000), h=Math.floor(s/3600), m=Math.floor(s/60)%60, two=x=>String(x).padStart(2,'0');
+  return h ? `${h}h ${two(m)}m` : m ? `${m}m ${two(s%60)}s` : `${s}s`; };
 const roundName = r => r<9 ? `Round ${r+1} of 9` : r===9 ? 'Semifinals' : 'Championship';
 const store = { get:k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } }, set:(k,v)=>{ try{ localStorage.setItem(k,v); }catch(e){} } };
 // remember where the league is, so return visits only replay what is new (raise the version if the rules change)
@@ -1480,7 +1483,7 @@ const EXIT = {
   'Intramural Champs':'The banner stays.',
 };
 function tradeNews(title, news){
-  const move = (p, from, to, why) => `<div class="move">${face(p)}<div><b style="color:${colorOf(from)}">${p}</b> has left ${TOWNS[from].town} for <b style="color:${colorOf(to)}">${TOWNS[to].town}</b>${why}. ${EXIT[from]}</div></div>`;
+  const move = (p, from, to, why) => `<div class="move">${face(p)}<div><b style="color:${colorOf(from)}">${p}</b> has left the ${from} for the <b style="color:${colorOf(to)}">${to}</b> of ${TOWNS[to].town}${why}. ${EXIT[from]}</div></div>`;
   return `<h3 id="trades">${title}</h3>` + (news.trades.length
     ? news.trades.map(x=>`<div class="trade">${move(x.a, x.from, x.to, `, asking out with loyalty at ${x.loy}`)}${move(x.b, x.to, x.from, ' in return')}</div>`).join('')
       + news.newCaps.map(([t,p])=>`<div class="fixture">© ${p} is the new ${t} captain.</div>`).join('')
@@ -1519,8 +1522,8 @@ function newsSeen(){ if(newsNow){ seen = newsNow; if(SPEED===1) store.set(SEEN, 
 function showTrades(){ newsSeen(); view = 'board'; render(); drawer(false); $('trades')?.scrollIntoView(); }
 function board(w, season, done){
   const finished = w.round + (done?1:0), last = w.round===ROUNDS-1;
-  const next = !done ? '' : last ? `<h3>Next season in ${mmss(w.wait)}</h3>`
-    : `<h3>${roundName(w.round+1)} starts in ${mmss(w.wait)}</h3>`+
+  const next = !done ? '' : last ? `<h3>Next season in ${until(w.wait)}</h3>`
+    : `<h3>${roundName(w.round+1)} starts in ${until(w.wait)}</h3>`+
       season.rounds[w.round+1].map(g=>`<div class="fixture">${label(g.T1)} v ${label(g.T2)}</div>`).join('');
   const playoffs = `<h3>Playoff bracket</h3>${bracket(season, finished)}`;
   const league = `<h3>Standings</h3>${standings(season, finished)}`;
@@ -1548,8 +1551,8 @@ function render(){
   root.setProperty('--a', colorOf(m.T1)); root.setProperty('--b', colorOf(m.T2));
 
   set('lg-l', `Season ${w.n} · ${roundName(w.round)}`);
-  set('lg-r', now()<EPOCH ? `Opens in ${mmss(w.wait)}` : w.live ? '● Live'
-      : `${w.round===ROUNDS-1?'Next season':'Next round'} in ${mmss(w.wait)}`);
+  set('lg-r', now()<EPOCH ? `Opens in ${until(w.wait)}` : w.live ? '● Live'
+      : `${w.round===ROUNDS-1?'Next season':'Next round'} in ${until(w.wait)}`);
 
   set('games', games.map((g,k)=>{
     const l = getLog(g), x = l[indexAt(l,w.progress)].s;
