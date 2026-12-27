@@ -315,7 +315,7 @@ details dd { color:var(--text); max-width:75ch; }
 // LEAGUE SETTINGS  (changing these changes history)
 // ═══════════════════════════════════════════
 const EPOCH      = Date.UTC(2026,11,24,12,0,0); // Season 1 starts here
-const MATCH_MS   = 10*60*1000;   // live play per round
+const MATCH_MS   = 24*60*1000;   // live play per round
 const HALF       = 600;         // game clock per half (10 per turn)
 const ROUNDS     = 11;          // 9 league rounds + semifinals + final
 const SLOT_MS    = 60*60*1000;  // a round kicks off every hour, on the hour
@@ -1274,7 +1274,41 @@ function set(id, value){
 const vh = text => `<span class="vh">${text}</span>`;
 const deco = text => `<span aria-hidden="true">${text}</span>`;
 const pips = (name, filled, cls) => `<span>${name} ${vh(`${filled} of 3`)}<span class="pips" aria-hidden="true">${[0,1,2].map(i=>`<span class="pip${i<filled?' '+cls:''}"></span>`).join('')}</span></span>`;
-const indexAt = (log, progress) => Math.max(0, Math.min(log.length-1, Math.floor(progress*log.length)));
+// Each game gets a timeline: the clock runs steadily, slowing only when a lot happens at once (such as a fight)
+// so every line can be read, and stopping before each tip off. Purely for show: it never changes a result.
+const LINE_SEC = 1.5, timelines = new WeakMap();
+function timeline(log){
+  if(timelines.has(log)) return timelines.get(log);
+  const starts = [], parts = []; let t = 0;
+  const part = (a, b, from, to, half, hold) => {        // lines a..b, while the clock goes from -> to
+    const n = b-a+1, len = Math.max(Math.min(30, from-to), n*LINE_SEC);   // quiet stretches pass a little faster
+    for(let k=0; k<n; k++) starts.push(t+len*k/n);
+    parts.push({ t, len, from, to, half, hold }); t += len;
+  };
+  for(let a=0; a<log.length;){
+    const { clk, half } = log[a].s; let b = a;
+    while(b+1<log.length && log[b+1].s.clk===clk && log[b+1].s.half===half) b++;
+    const after = log[b+1]?.s, next = after && after.half===half ? after.clk : 0;
+    const to = clk-next>120 ? clk : next;              // a game that ends early just stops the clock
+    if(clk===HALF){                                      // the clock waits for the ball to be launched
+      let tip = a; for(let k=a; k<=b; k++) if(log[k].msg.includes('launched from the center diamond')) tip = k;
+      if(tip>a){ part(a, tip-1, clk, clk, half, true); a = tip; }
+    }
+    part(a, b, clk, to, half, false); a = b+1;
+  }
+  const line = { starts:starts.map(x=>x/t), parts:parts.map(p=>({...p, t:p.t/t, len:p.len/t})), total:t };
+  timelines.set(log, line); return line;
+}
+function indexAt(log, progress){
+  const { starts } = timeline(log); let lo = 0, hi = starts.length-1;
+  while(lo<hi){ const mid = (lo+hi+1)>>1; if(starts[mid]<=progress) lo = mid; else hi = mid-1; }
+  return progress>=1 ? starts.length-1 : lo;
+}
+function clockAt(log, progress){
+  const { parts } = timeline(log); let p = parts[0]; for(const q of parts){ if(q.t<=progress) p = q; else break; }
+  const sec = p.from-(p.from-p.to)*Math.min(1, Math.max(0, (progress-p.t)/p.len));
+  return p.hold && p.half===2 ? 'Half time' : `${p.half===1?'1st':'2nd'}${vh(' half')} · ${mmss(sec*1000)}`;
+}
 
 function standings(season, finished){
   const col = (short, long) => `<th scope="col">${deco(short)}${vh(long)}</th>`;
@@ -1448,7 +1482,7 @@ function teamsPage(w, finished){
   return `<h2 class="title">Teams</h2><p>Follow a team to open its game first each round.</p>${news}`+
     TEAMS.map(t=>`<section class="card team w6" style="border-color:${colorOf(t)}"><div class="top"><h3 style="color:${colorOf(t)}">${label(t)}</h3><button type="button" data-fav="${t}" aria-pressed="${fav===t}">${deco(fav===t?'★ ':'☆ ')}Follow${vh(' '+t)}</button></div><div class="sub">${TOWNS[t].town}, ${TOWNS[t].where}</div><p>${TOWNS[t].lore}</p><ul class="squad">${loadTeam(t, caps).map(p=>`<li>${face(p.name, p.team, p.keeper)}<div>${plink(p.name)}${p.keeper||p.captain?`<div class="tag${p.captain?' cap':''}">${[p.captain?'Captain':'',p.keeper?'Keeper':''].filter(Boolean).join(', ')}</div>`:''}</div></li>`).join('')}</ul></section>`).join('')+
     `<section class="card"><details><summary>How the league works</summary><dl>
-        <dt>Schedule</dt><dd>A round starts every hour, on the hour. Each day is one season of ${ROUNDS} rounds. Everyone sees the same games.</dd>
+        <dt>Schedule</dt><dd>A round starts every hour, on the hour. Games last ${MATCH_MS/60000} minutes. Each day is one season of ${ROUNDS} rounds. Everyone sees the same games.</dd>
         <dt>Playoffs</dt><dd>After 9 rounds, the top 4 teams play the semifinals, then the championship.</dd>
         <dt>Coups</dt><dd>At half time, a more charismatic teammate may challenge the captain. From Season ${COUPS_STICK_FROM}, whoever wins stays captain after the game.</dd>
         <dt>Loyalty</dt><dd>Wins and captaincy raise it. Losing streaks, orange cards and coups wear it down.</dd>
@@ -1503,7 +1537,7 @@ function render(){
   const team = (t, x, fouls, passes) => `<div class="side-${x}"><div class="sub">${TOWNS[t].town}</div><div class="team-name">${label(t)}</div>${over?'':
     `<div class="sub ball${s.pos===x.toUpperCase()?'':' no'}">Has the ball</div><div class="meter">${pips('Fouls', fouls,'foul')}${pips('Passes', passes, x)}</div>`}</div>`;
   set('match', `${team(m.T1,'a',s.fa,s.pa)}<div class="mid"><div class="pts"><span class="pts-a">${s.sa}</span><i aria-hidden="true">–</i><span class="pts-b">${s.sb}</span></div>${
-    over ? 'Final' : `${s.half===1?'1st':'2nd'}${vh(' half')} · ${mmss(s.clk*1000)}`}${over && !rep ? `<br><button type="button" style="margin-top:6px" data-recap="${w.round}-${pick}">Recap</button>` : ''}</div>${team(m.T2,'b',s.fb,s.pb)}`);
+    over ? 'Final' : clockAt(log, progress)}${over && !rep ? `<br><button type="button" style="margin-top:6px" data-recap="${w.round}-${pick}">Recap</button>` : ''}</div>${team(m.T2,'b',s.fb,s.pb)}`);
   announceScore(m, s, over, rep ? rep.speed===1 : w.live);
   // spotlight: portrait of whoever made the latest action
   const x = log[i].act;
