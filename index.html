@@ -7,6 +7,9 @@
 <title>BITBALL</title>
 <meta name="description" content="A never-ending league of small towns, played live in the Pit.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧿</text></svg>">
+<meta property="og:title" content="BITBALL">
+<meta property="og:description" content="A never-ending league of small towns, played live in the Pit. Games every hour, on the hour.">
+<meta property="og:type" content="website">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="theme-color" content="#000000">
@@ -127,7 +130,9 @@ ul { list-style:none; }
 .ev.foul { font-style:italic; }
 .ev.foul .t { font-style:normal; }
 .ev.boost { color:var(--good); }
+.ev.drop { color:var(--warn); }
 .ev.injury { color:var(--hurt); }
+#loading { margin:auto; padding:24px; text-align:center; }
 .ev.loot { color:var(--gold); }
 .ev.coup { color:var(--gold); font-weight:500; }
 .ev.score { background:var(--raise); color:var(--ink); font-weight:500; font-size:14px; padding:9px 10px 9px 0; margin-block:5px; }
@@ -284,6 +289,7 @@ details dd { color:var(--text); max-width:75ch; }
 <div id="announce" class="vh" role="status"></div>
 <main id="content" tabindex="-1">
   <section id="news" aria-label="Trade news" hidden></section>
+  <div id="loading" role="status" hidden></div>
   <div id="live">
     <h2 class="vh">Live games</h2>
     <nav id="games" aria-label="Games this round"></nav>
@@ -447,20 +453,22 @@ function seeded(str){
 // ═══════════════════════════════════════════
 let G = null;
 function roll(sides){ return Math.floor(rng()*sides)+1; }
-function dn(p, suffix=''){ return `<span class="${p.team===G.T1?'ta':'tb'}">${p.tag}${suffix}</span>`; }
+function dn(p, suffix=''){ if(!G.log) return ''; return `<span class="${p.team===G.T1?'ta':'tb'}">${p.tag}${suffix}</span>`; }
 function snapshot(){
   return { sa:G.scoreA, sb:G.scoreB, fa:G.foulA, fb:G.foulB, pa:G.passA, pb:G.passB, pos:G.pos,
     half:G.half, clk:Math.max(0,HALF-G.elapsed),
     r:[...G.pA,...G.pB].map(p=>[Math.max(0,p.HP), p.graveyard, p.suspended, !!p.lastFouledTarget, p.captain]) };
 }
+// rotates through a few ways to say the same thing; never rolls dice, so results are unaffected
+function vary(...ways){ G.turn = (G.turn||0)+1; return ways[G.turn%ways.length]; }
 function ev(msg, cls=''){ if(G.log) G.log.push({msg, cls, s:snapshot(), act:G.act}); }
 // Remember who made the latest action, for the spotlight box. Never rolls dice, so results are unaffected.
 const STATS = ['pts','goals','saves','tackles','ints','fouls','cards','coups'];
 function stat(p, key, n=1){ const o = G.stats[p.name] || (G.stats[p.name] = {}); o[key] = (o[key]||0)+n; }
-function act(p, what){ G.act = { name:p.name, side:p.team===G.T1?'a':'b', what }; }
+function act(p, what){ if(G.log) G.act = { name:p.name, side:p.team===G.T1?'a':'b', what }; }
 function evSync(){}
 
-const COUPS_STICK_FROM = 6;   // from this season, a halftime coup changes the captain for good
+const COUPS_STICK_FROM = 5;   // from this season, a halftime coup changes the captain for good
 function loadTeam(tname, caps = LG.caps){
   const cap = caps[tname];
   return LG.rosters[tname].map(name=>ROW[name]).map(row=>({
@@ -476,6 +484,7 @@ function loadTeam(tname, caps = LG.caps){
     ini: 0,
     inv: [],
     graveyard: false,
+    fouled: [],              // everyone this player has fouled since their last card
     lastFouledTarget: null,  // name of last player this player fouled
     lastFoulTick: -99,       // tick when this player last committed a foul
     suspended: false,        // sitting out until halftime (orange card)
@@ -546,7 +555,7 @@ function hypeTeam(players){
       [()=>p.STR+=1,'🔺 feels a rush of adrenaline!'],
       [()=>p.DEX+=1,'🔺 is visibly psyched!'],
       [()=>p.WIS+=1,'🔺 takes notes.'],
-      [()=>p.CHA+=1,"🔺's spirit is content."],
+      [()=>p.CHA+=1,"🔺 is content in spirit."],
       [()=>p.MAG+=1,'🔺 has honed their craft.'],
       [()=>p.DMAG+=1,'🔺 might use that knowledge nefariously.'],
     ];
@@ -563,9 +572,9 @@ function disappointPlayer(p){
     [()=>p.WIS-=1,'🔻 seems rattled...'],
     [()=>p.CHA-=1,'🔻 is losing spirit...'],
     [()=>p.MAG-=1,'🔻 forgot a spell...'],
-    [()=>p.DMAG-=1,"🔻's dark side is showing..."],
+    [()=>p.DMAG-=1,"🔻 is showing their dark side..."],
   ];
-  if(fx[spin]){ fx[spin][0](); ev(`${dn(p)} ${fx[spin][1]}`,'boost'); }
+  if(fx[spin]){ fx[spin][0](); ev(`${dn(p)} ${fx[spin][1]}`,'drop'); }
 }
 
 // Fight — local swingcount, no global leakage
@@ -580,10 +589,10 @@ function doFight(f1, f2, isTipoff){
     const def = att===f1 ? f2 : f1;
     const doSwing = () => {
       const r = roll(20)+att.STR+att.WIS+att.DEX; swings++;
-      if(r>=15){      act(att,`lands a hit on ${def.tag}`); ev(`💥 ${dn(def)} takes a nasty hit.`,'fight'); takeDmg(def); }
-      else if(r>10)   { act(att,`grazes ${def.tag}`); ev(`${dn(att)} grazes ${dn(def)}.`,'fight'); }
-      else if(r>5)    { act(def,`dodges ${att.tag}`); ev(`${dn(def)} quickly dodges an attack!`,'fight'); }
-      else if(r>0)    { act(att,`swings at ${def.tag} and misses`); ev(`${dn(att,"'s")} fists meet the air.`,'fight'); }
+      if(r>=15){      act(att,`lands a hit on ${def.tag}`); ev(vary(`💥 ${dn(def)} takes a nasty hit.`,`💥 ${dn(att)} lands one on ${dn(def)}.`,`💥 ${dn(def)} is rocked by ${dn(att)}.`),'fight'); takeDmg(def); }
+      else if(r>10)   { act(att,`grazes ${def.tag}`); ev(vary(`${dn(att)} grazes ${dn(def)}.`,`${dn(att)} clips ${dn(def)}.`,`${dn(att)} barely catches ${dn(def)}.`),'fight'); }
+      else if(r>5)    { act(def,`dodges ${att.tag}`); ev(vary(`${dn(def)} quickly dodges an attack!`,`${dn(def)} ducks under a swing.`,`${dn(def)} sidesteps ${dn(att)}.`,`${dn(def)} slips out of reach.`),'fight'); }
+      else if(r>0)    { act(att,`swings at ${def.tag} and misses`); ev(vary(`${dn(att,"'s")} fists meet the air.`,`${dn(att)} swings wide.`,`${dn(att)} misses ${dn(def)} completely.`),'fight'); }
       else            { act(att,`takes a weak swing at ${def.tag}`); ev(`A weak attempt by ${dn(att)}.`,'fight'); }
     };
     doSwing();
@@ -759,6 +768,9 @@ function checkCoup(players, teamName){
   }
 }
 
+// From Season 5: fouls are harder to commit, but referees remember every opponent a player has fouled all game,
+// not just the last one, so ejections stay about as common. A player who shrugs off a near-foul plays on.
+const FEWER_FOULS_FROM = 5, FOUL_MARGIN = 5;
 function step(){
   const ordered = getOrdered();
   if(ordered.length < 2){ ev('Only one player remains standing.','system'); wipeout(); return; }
@@ -796,7 +808,7 @@ function step(){
   }
 
   // ── TACKLE ────────────────────────────────
-  let actionTaken = false;
+  let actionTaken = false, rough = 0; const calm = LG.n>=FEWER_FOULS_FROM;
   const chaseWon = p2.DEX + roll(20) > p1.DEX + roll(20);
   if((G.runA === 0 && G.runB === 0) && chaseWon && p2.DMAG + roll(20) > p1.WIS + roll(20)){
     actionTaken = true;
@@ -839,7 +851,7 @@ function step(){
   }
 
   // ── FOUL / SMASH ──────────────────────────
-  else if((G.elapsed - p2.lastFoulTick) > 30 && p2.STR + roll(20) > p1.WIS + roll(20)){
+  else if((G.elapsed - p2.lastFoulTick) > 30 && (rough = p2.STR + roll(20) - (p1.WIS + roll(20))) > (calm ? FOUL_MARGIN : 0)){
     actionTaken = true;
     p2.lastFoulTick = G.elapsed;
     act(p2,`fouls ${p1.tag}`); stat(p2,'fouls'); ev(`* S M A S H *`,'fight');
@@ -847,7 +859,8 @@ function step(){
     takeDmg(p1);
 
     // Orange card check — targeting the same player twice in a row
-    if(p2.lastFouledTarget === p1.name){
+    const repeat = calm ? p2.fouled.includes(p1.name) : p2.lastFouledTarget === p1.name;
+    if(repeat){
       G.cards.push(p2.name);
       act(p2,`gets an orange card for targeting ${p1.tag}`); stat(p2,'cards'); ev(`🟧 ORANGE CARD — ${dn(p2)} has been targeting ${dn(p1)}!`,'fight');
       if(G.half === 1){
@@ -859,9 +872,9 @@ function step(){
         p2.graveyard = true;
         p2.STR=p2.DEX=p2.WIS=p2.CHA=p2.MAG=p2.DMAG=p2.GK=p2.ini=-99;
       }
-      p2.lastFouledTarget = null;
+      p2.lastFouledTarget = null; p2.fouled = [];
     } else {
-      p2.lastFouledTarget = p1.name;
+      p2.lastFouledTarget = p1.name; p2.fouled.push(p1.name);
     }
 
     const foulingTeamA = p2.team===G.T1;
@@ -879,7 +892,7 @@ function step(){
   }
 
   // ── PASS / SHOT ───────────────────────────
-  else if(p1.STR + roll(20) >= p2.STR + roll(20)){
+  else if((calm && rough>0) || p1.STR + roll(20) >= p2.STR + roll(20)){   // shrugging off a near-foul means play on
     actionTaken = true;
     act(p1,'launches the ball'); ev(`${dn(p1)} gets the ball and launches it.`,'');
 
@@ -1009,7 +1022,7 @@ function simulate(T1, T2, seed, playoff, record, caps = LG.caps){
   playHalf();
   if(!G.over){
     G.half = 2; G.elapsed = 0;
-    [...G.pA,...G.pB].forEach(p=>{ p.suspended=false; p.lastFouledTarget=null; p.lastFoulTick=-99; });
+    [...G.pA,...G.pB].forEach(p=>{ p.suspended=false; if(LG.n<FEWER_FOULS_FROM) p.lastFouledTarget=null; p.lastFoulTick=-99; });
     ev('— — — HALF TIME — — —','ht');
     ev('Teams regroup in the locker rooms.','system');
     checkCoup(G.pA, sn(T1)); checkCoup(G.pB, sn(T2));
@@ -1488,7 +1501,7 @@ function teamsPage(w, finished){
         <dt>Loyalty</dt><dd>Wins and captaincy raise it. Losing streaks, orange cards and coups wear it down.</dd>
         <dt>Trades</dt><dd>After the championship, the least loyal players may ask out. Up to two trades happen each night.</dd>
         <dt>Keepers</dt><dd>New keepers start at 0 and improve the longer they guard one town's ring, up to their personal best.</dd>
-        <dt>Warned</dt><dd>A warned player who fouls the same opponent again gets an orange card.</dd>
+        <dt>Warned</dt><dd>A warned player has fouled someone. Fouling the same opponent again means an orange card: out until half time, or out for good in the second half.</dd>
       </dl></details><div class="opts">${alertButton()}${installHelp()}</div></section>`;
 }
 function upNext(w, season){
@@ -1668,8 +1681,25 @@ document.addEventListener('click', e=>{
 });
 $('player').addEventListener('click', e=>{ if(e.target===$('player') || e.target.closest('[data-close]')) $('player').close(); });
 $('player').addEventListener('close', ()=>{ openPlayer = ''; });
-render();
-setInterval(render, 250);
+// A new visitor's device replays the league's history once. If that is a lot, do it in slices and say so.
+async function start(){
+  const target = where().n, from = LG.n;
+  if(target-from>10){
+    $('league').inert = $('live').inert = true; $('live').hidden = true; $('loading').hidden = false;
+    let told = -1;
+    while(LG.n<target){
+      const pct = Math.floor((LG.n-from)/(target-from)*4)*25;
+      if(pct!==told){ told = pct; $('loading').textContent = `Catching up on ${target-1} seasons of history: ${pct}%`; }
+      await new Promise(go=>setTimeout(go));
+      for(const t=performance.now(); LG.n<target && performance.now()-t<100;) toSeason(LG.n+1);
+    }
+    if(SPEED===1) store.set(SAVE, JSON.stringify(LG));
+    $('loading').hidden = true; $('league').inert = $('live').inert = false;
+  }
+  render(); setInterval(render, 250);
+}
+try{ for(const old of ['v1','v2','v3']) localStorage.removeItem('bitball-league-'+old); }catch(e){}
+start();
 </script>
 </body>
 </html>
