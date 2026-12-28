@@ -113,11 +113,12 @@ ul { list-style:none; }
 #panel-title { font-size:16px; margin-right:auto; }
 .seg { display:flex; margin-right:auto; }
 .seg button + button { margin-left:-1px; }
-#spot { display:flex; align-items:center; gap:14px; height:104px; margin:0 18px; padding:0 12px; background:var(--raise); border-left:4px solid var(--edge); flex-shrink:0; overflow:hidden; }
+#spot { display:flex; align-items:center; gap:14px; height:112px; margin:0 18px; padding:0 12px 0 0; background:var(--raise); border-left:4px solid var(--edge); flex-shrink:0; overflow:hidden; }
 #spot:has(.a) { border-color:var(--a); }
 #spot:has(.b) { border-color:var(--b); }
-#spot .frame { width:62px; height:88px; flex-shrink:0; }
-#spot .face { width:60.5px; height:88px; }
+/* the home ground behind the player: --x is the spot in the 320 pixel wide scene that sits in the middle */
+#spot .frame { --s:2px; width:260px; height:calc(56*var(--s)); flex-shrink:0; display:flex; align-items:flex-end; justify-content:center; padding-bottom:calc(2*var(--s)); background-size:calc(320*var(--s)) 100%; background-position:calc(130px - var(--x)*var(--s)) 0; background-repeat:no-repeat; image-rendering:pixelated; }
+#spot .face { width:55px; height:80px; }
 #spot .who { min-width:0; line-height:1.35; }
 #spot .spot-name { font-size:17px; }
 #feed { flex:1; min-height:0; padding:10px 18px 16px; }
@@ -180,7 +181,7 @@ ul { list-style:none; }
 .inner .match { grid-area:auto / span 12; }
 .title { font-size:24px; line-height:1.2; }
 .title + p { margin-top:-10px; color:var(--mid); }
-@media (min-width:821px) { .w7 { grid-column:span 7 !important; } .w6 { grid-column:span 6 !important; } .w5 { grid-column:span 5 !important; } .w4 { grid-column:span 4 !important; } }
+@media (min-width:821px) { .w8 { grid-column:span 8 !important; } .w7 { grid-column:span 7 !important; } .w6 { grid-column:span 6 !important; } .w5 { grid-column:span 5 !important; } .w4 { grid-column:span 4 !important; } }
 .note { font-size:12px; color:var(--mid); margin-top:10px; }
 table { width:100%; border-collapse:collapse; }
 td, th { padding:7px 4px; text-align:right; border-bottom:1px solid var(--rule); font-weight:400; }
@@ -216,6 +217,32 @@ details dd { color:var(--text); max-width:75ch; }
 .opts:not(:empty) { margin-top:14px; }
 .opts button { white-space:normal; text-align:left; }
 
+/* ── MAP ── */
+.card.chart { padding:0; }
+.sheet { position:relative; aspect-ratio:320/184; background-size:100% 100%; image-rendering:pixelated; }
+.sheet svg { position:absolute; inset:0; width:100%; height:100%; }
+.sheet line { stroke:#8fa3b8; stroke-width:.7; opacity:.75; }
+.sheet path { fill:none; stroke:#e9e6da; stroke-width:.9; stroke-dasharray:2 2.4; opacity:.6; }
+.sheet path.on { stroke:#f0c430; stroke-width:1.7; opacity:1; }
+.pin { position:absolute; transform:translate(-50%,-50%); display:flex; flex-direction:column; align-items:center; gap:2px; border:0; padding:0; min-width:44px; min-height:44px; font-size:13px; line-height:1.4; color:#f1f0eb; }
+.pin img { width:32px; height:32px; image-rendering:pixelated; filter:drop-shadow(0 0 1px #000) drop-shadow(0 0 1px rgba(255,255,255,.65)); }
+.pin span { padding:0 5px; background:#0d1626; }
+.pin[aria-pressed="true"] { background:none; color:#f1f0eb; z-index:1; }
+.pin[aria-pressed="true"] span { background:#f0c430; color:#111; font-weight:500; }
+.pin:hover span { text-decoration:underline; }
+.pin:focus-visible, .pin[aria-pressed="true"]:focus-visible { outline-color:#fff; outline-offset:1px; }
+.view { height:112px; margin:-16px -18px 14px; background-size:auto 100%; background-position:50% 0; image-rendering:pixelated; }
+.town h3 { font-size:22px; margin-bottom:0; } .town p { margin-top:10px; color:var(--text); } .town .home { margin-top:8px; font-weight:500; } .town .facts { margin-top:8px; }
+@media (max-width:820px) { .pin { font-size:11px; gap:0; } .pin img { width:16px; height:16px; } .pin span { padding:0 2px; } .view { margin:-14px -12px 12px; } }
+@media (max-width:360px) { .pin:not([aria-pressed="true"]) span { position:absolute; width:1px; height:1px; padding:0; overflow:hidden; clip-path:inset(50%); } }
+
+/* ── DRAFT ── */
+.clock h4 { margin-top:16px; }
+.stagebox { margin:6px 0 10px; } .stagebox .ground { --s:2px; height:112px; display:flex; align-items:flex-end; justify-content:center; padding-bottom:4px; overflow:hidden; background-size:640px 100%; background-position:calc(50% + 160px*2 - var(--x)*2px) 0; image-rendering:pixelated; }
+.stagebox .face { width:66px; height:96px; }
+.picks li { display:flex; align-items:center; gap:12px; } .picks + h4 { margin-top:14px; }
+.order { padding-left:32px; columns:2; } .order li { padding:3px 0; }
+
 /* ── PLAYER PAGE ── */
 #player { margin:auto; width:min(460px,calc(100vw - 24px)); max-height:min(720px,calc(100vh - 24px)); overflow-y:auto; background:var(--card); color:var(--ink); border:0; padding:18px 20px 22px; }
 #player::backdrop { background:rgba(0,0,0,.7); }
@@ -242,7 +269,7 @@ details dd { color:var(--text); max-width:75ch; }
   body { padding-bottom:54px; }
   #league { padding:0 12px; min-height:48px; gap:12px; }
   #nav { position:fixed; inset:auto 0 0; z-index:20; height:54px; background:var(--card); border-top:1px solid var(--edge); }
-  #nav button { flex:1 1 auto; padding:0 2px; font-size:12px; }
+  #nav button { flex:1 1 auto; padding:0 1px; font-size:12px; }
   #nav button[aria-current] { border-bottom-color:transparent; border-top-color:var(--ink); background:var(--raise); }
   #news { padding:6px 12px; }
   #live { display:flex; flex-direction:column; gap:8px; padding:8px 8px 0; }
@@ -256,8 +283,8 @@ details dd { color:var(--text); max-width:75ch; }
   #rosters { flex:1; min-height:0; padding:10px 12px; margin-top:-8px; }
   #panel-hdr { padding:8px 10px; } #panel-hdr button { padding-inline:8px; }
   #replay { padding-inline:10px; }
-  #spot { height:72px; margin:0 10px; gap:10px; }
-  #spot .frame { width:44px; height:64px; } #spot .face { width:44px; height:64px; }
+  #spot { height:84px; margin:0 10px; gap:10px; }
+  #spot .frame { --s:1.5px; width:120px; background-position:calc(60px - var(--x)*var(--s)) 0; } #spot .face { width:44px; height:64px; }
   #spot .spot-name { font-size:15px; }
   #feed { padding:6px 10px 12px; } #upnext { padding:4px 12px 16px; }
   .ev { grid-template-columns:38px minmax(0,1fr) auto; }
@@ -281,7 +308,7 @@ details dd { color:var(--text); max-width:75ch; }
 <header id="league">
   <h1>BITBALL</h1>
   <nav id="nav" aria-label="Main menu">
-    <button type="button" data-go="live">Live</button><button type="button" data-go="table">Standings</button><button type="button" data-go="results">Results</button><button type="button" data-go="teams">Teams</button><button type="button" data-go="records">Records</button>
+    <button type="button" data-go="live">Live</button><button type="button" data-go="map">Map</button><button type="button" data-go="table">Standings</button><button type="button" data-go="results">Results</button><button type="button" data-go="teams">Teams</button><button type="button" data-go="records">Records</button>
   </nav>
   <div class="when"><div id="lg-l">—</div><div id="lg-r"></div></div>
   <button id="mode" type="button"></button>
@@ -405,7 +432,6 @@ const CAPTAINS = {
   'Intramural Champs': 'Shiva Moss'
 };
 const TEAMS = Object.keys(CAPTAINS);
-function sn(t){ return t; }
 
 
 // ═══════════════════════════════════════════
@@ -463,10 +489,8 @@ function snapshot(){
 function vary(...ways){ G.turn = (G.turn||0)+1; return ways[G.turn%ways.length]; }
 function ev(msg, cls=''){ if(G.log) G.log.push({msg, cls, s:snapshot(), act:G.act}); }
 // Remember who made the latest action, for the spotlight box. Never rolls dice, so results are unaffected.
-const STATS = ['pts','goals','saves','tackles','ints','fouls','cards','coups'];
 function stat(p, key, n=1){ const o = G.stats[p.name] || (G.stats[p.name] = {}); o[key] = (o[key]||0)+n; }
 function act(p, what){ if(G.log) G.act = { name:p.name, side:p.team===G.T1?'a':'b', what }; }
-function evSync(){}
 
 const COUPS_STICK_FROM = 5;   // from this season, a halftime coup changes the captain for good
 function loadTeam(tname, caps = LG.caps){
@@ -474,7 +498,6 @@ function loadTeam(tname, caps = LG.caps){
   return LG.rosters[tname].map(name=>ROW[name]).map(row=>({
     name:   row.n,
     team:   tname,
-    refnum: row.r,
     keeper: row.n===LG.goal[tname].p,
     captain:row.n===cap,
     STR: row.S, DEX: row.D, WIS: row.W,
@@ -580,7 +603,7 @@ function disappointPlayer(p){
 // Fight — local swingcount, no global leakage
 function doFight(f1, f2, isTipoff){
   if(isTipoff) ev('The two team captains struggle for control of the ball.','system');
-  else ev(`⚡ A fight has broken out in the BitBall Pit between ${dn(f1)} and ${dn(f2)}!`,'fight');
+  else ev(`⚡ A fight has broken out in ${G.host?pitOf(G.host):'the BitBall Pit'} between ${dn(f1)} and ${dn(f2)}!`,'fight');
 
   const hpBefore1 = f1.HP, hpBefore2 = f2.HP;
   let swings = 0;
@@ -639,7 +662,10 @@ function doLoot(p){
 }
 
 // Shot on ring — DEX based (from play)
-function tryShot(shooter, scoringTeam, keeperTeam, isEarlyShot=false){
+function tryShot(shooter, scoringTeam, keeperTeam, isEarlyShot=false, skill=null){
+  const trick = everySkill() && skill===null && shooter.MAG>shooter.DEX;
+  const aim = skill ?? (trick ? shooter.MAG+1 : shooter.DEX);
+  if(trick) ev(`${dn(shooter)} puts a little magic on it. ✨`,'');
   const kp = keeper(keeperTeam);
   let pts=0, scored=false;
   // Early shot (2 passes): thresholds raised by 4 — harder to score
@@ -648,15 +674,15 @@ function tryShot(shooter, scoringTeam, keeperTeam, isEarlyShot=false){
   const t3 = isEarlyShot ? 16 : 12;
   const t4 = isEarlyShot ? 14 : 10;
   if(!kp || kp.playingField){
-    ev(`The ${keeperTeam==='A'?sn(G.T1):sn(G.T2)} ring is unattended!`,'system');
-    const shootRoll = shooter.DEX + roll(20);
+    ev(`The ${keeperTeam==='A'?G.T1:G.T2} ring is unattended!`,'system');
+    const shootRoll = aim + roll(20);
     if(shootRoll>=t1){pts=4;scored=true;}
     else if(shootRoll>=t2){pts=3;scored=true;}
     else if(shootRoll>=t3){pts=2;scored=true;}
     else if(shootRoll>=t4){pts=1;scored=true;}
     else{ act(shooter,'misses an open ring'); ev(`${dn(shooter)} somehow misses an open ring.`,'system'); if(roll(6)===1) disappointPlayer(shooter); }
   } else {
-  const shootRoll = shooter.DEX + roll(20);
+  const shootRoll = aim + roll(20);
   const keepRoll  = kp.GK + roll(20);
   ev(`${dn(kp)} braces for the shot.`,'system');
   if(keepRoll>shootRoll){ act(kp,`saves ${shooter.tag}'s shot`); stat(kp,'saves'); ev(`🧤 ${dn(kp)} saves!`,'system'); }
@@ -668,14 +694,14 @@ function tryShot(shooter, scoringTeam, keeperTeam, isEarlyShot=false){
   }
   if(scored){
     if(scoringTeam==='A') G.scoreA+=pts; else G.scoreB+=pts;
-    act(shooter,`scores ${pts}!`); stat(shooter,'pts',pts); stat(shooter,'goals'); ev(`🧿 ${dn(shooter)} scores ${pts} for the ${scoringTeam==='A'?sn(G.T1):sn(G.T2)}!`,'score');
-    ev(`${dn(shooter,"'s")} name echoes through the Pit.`,'system');
+    act(shooter,`scores ${pts}!`); stat(shooter,'pts',pts); stat(shooter,'goals'); ev(`🧿 ${dn(shooter)} scores ${pts} for the ${scoringTeam==='A'?G.T1:G.T2}!`,'score');
+    ev(`${dn(shooter,"'s")} name echoes through ${pitOf(G.host)}.`,'system');
     hypePlayer(shooter);
-    if(roll(6)===6) hypeTeam(scoringTeam==='A'?G.pA:G.pB);
+    if(roll(6) + (everySkill() ? Math.max(-3, Math.min(3, shooter.CHA)) : 0) >= 6) hypeTeam(scoringTeam==='A'?G.pA:G.pB);
     // Possession flips to defending team after a score
     G.pos = scoringTeam==='A' ? 'B' : 'A';
     G.passA=0; G.passB=0;
-    evSync();
+
   }
 }
 
@@ -683,7 +709,7 @@ function tryShot(shooter, scoringTeam, keeperTeam, isEarlyShot=false){
 function tryPenalty(shooter, scoringTeam){
   const shootRoll = shooter.MAG + roll(20);
   let pts=0, scored=false;
-  const oppName = scoringTeam==='A'?sn(G.T2):sn(G.T1);
+  const oppName = scoringTeam==='A'?G.T2:G.T1;
   act(shooter,'takes a penalty shot'); ev(`${dn(shooter)} approaches the center diamond for a penalty shot.`,'system');
   ev(`${dn(keeper(scoringTeam==='A'?'B':'A'))} clears the ${oppName} Ring.`,'system');
   ev('The sound of grinding metal fills the air.','system');
@@ -702,7 +728,7 @@ function tryPenalty(shooter, scoringTeam){
   // After penalty, possession resets to opposing team
   G.pos = scoringTeam==='A' ? 'B' : 'A';
   G.passA=0; G.passB=0;
-  evSync();
+
 }
 
 // Tipoff / struggle
@@ -712,14 +738,13 @@ function doStruggle(){
   const cA = captain('A'), cB = captain('B');
   doFight(cA, cB, true);
   if(cA.HP > cB.HP){
-    act(cA,'wins the struggle'); ev(`${dn(cA)} wins the struggle and ${sn(G.T1)} have the ball.`,'system');
+    act(cA,'wins the struggle'); ev(`${dn(cA)} wins the struggle and ${G.T1} have the ball.`,'system');
     G.pos = 'A';
   } else {
-    act(cB,'wins the struggle'); ev(`${dn(cB)} wins the struggle and ${sn(G.T2)} have the ball.`,'system');
+    act(cB,'wins the struggle'); ev(`${dn(cB)} wins the struggle and ${G.T2} have the ball.`,'system');
     G.pos = 'B';
   }
-  evSync();
-  G.tipoff = false;
+
 }
 
 // ─── COUP MECHANIC ───────────────────────────────────────
@@ -771,6 +796,32 @@ function checkCoup(players, teamName){
 // From Season 5: fouls are harder to commit, but referees remember every opponent a player has fouled all game,
 // not just the last one, so ejections stay about as common. A player who shrugs off a near-foul plays on.
 const FEWER_FOULS_FROM = 5, FOUL_MARGIN = 5;
+// From Season 12 every skill has a job (until then, dexterity decided nearly everything):
+//   Strength: breaking away for a solo run      Dexterity: shooting, chasing        Wisdom: catching passes, staying on your feet
+//   Charisma: captains' speeches, lifting the team after a goal    Magic: trick shots, penalties    Dark magic: tackling, and stopping breakaways
+const SKILLS_FROM = 12, BREAKAWAY = 13, SPEECH = 17;
+const everySkill = () => LG.n>=SKILLS_FROM;
+function breakaway(p1, p2){
+  const A = p1.team===G.T1, them = A ? G.T2 : G.T1;
+  act(p1,'breaks away'); ev(`${dn(p1)} positions themselves for a shot on the ${them} Ring!`,'');
+  ev(vary(`The ${them} look worried.`,`${them} need to make a play to stop ${dn(p1)}!`),'system');
+  if(p2.DMAG + p2.DEX/2 + roll(20) > p1.STR + roll(20) + 4){
+    act(p2,`runs down ${p1.tag}`); stat(p2,'tackles'); ev(`${dn(p2)} runs them down just in time!`,'foul');
+    G.pos = A ? 'B' : 'A'; G.passA = G.passB = 0; return;
+  }
+  act(p1,'goes for the goal'); stat(p1,'runs'); ev(`${dn(p1)} takes the ball and goes for the goal!`,'');
+  tryShot(p1, A?'A':'B', A?'B':'A', false, p1.STR);
+}
+function speeches(){                       // twice a half, captains dispense Knowledge
+  ev('It appears our captains are dispensing Knowledge to their teams. 📚','system');
+  for(const t of ['A','B']){
+    const c = captain(t), team = (t==='A'?G.pA:G.pB).filter(p=>!p.graveyard && !p.suspended);
+    if(!c || c.graveyard || c.suspended || !team.length) continue;
+    act(c,'gives a speech');
+    if(c.CHA*3 + roll(20) >= SPEECH){ ev(`${dn(c)} finds exactly the right words.`,'boost'); hypePlayer(team[Math.floor(rng()*team.length)]); hypePlayer(team[Math.floor(rng()*team.length)]); }
+    else ev(`${dn(c)} loses the thread halfway through.`,'system');
+  }
+}
 function step(){
   const ordered = getOrdered();
   if(ordered.length < 2){ ev('Only one player remains standing.','system'); wipeout(); return; }
@@ -787,7 +838,7 @@ function step(){
         despKp.playingField = true;
         despKp.keeper = false; // temporarily off the line
         act(despKp,'abandons the ring'); ev(`${dn(despKp)} abandons the goal ring and takes the field!`,'fight');
-        ev(`The ${sn(despKp.team)} ring is unattended.`,'system');
+        ev(`The ${despKp.team} ring is unattended.`,'system');
       }
       p2 = despKp;
     } else {
@@ -807,11 +858,17 @@ function step(){
     doLoot(p1);
   }
 
+  if(everySkill() && G.pos===(p1.team===G.T1?'A':'B') && p2.keeper===false && p1.STR + roll(20) > p2.STR + roll(20) + BREAKAWAY){
+    breakaway(p1, p2);
+    [p1,p2].forEach(p=>{ if(!G.newlist.includes(p.name)) G.newlist.push(p.name); });
+    return;
+  }
+
   // ── TACKLE ────────────────────────────────
-  let actionTaken = false, rough = 0; const calm = LG.n>=FEWER_FOULS_FROM;
-  const chaseWon = p2.DEX + roll(20) > p1.DEX + roll(20);
-  if((G.runA === 0 && G.runB === 0) && chaseWon && p2.DMAG + roll(20) > p1.WIS + roll(20)){
-    actionTaken = true;
+  let rough = 0; const calm = LG.n>=FEWER_FOULS_FROM;
+  const chase = everySkill() ? .5 : 1, dirty = everySkill() ? 1.5 : 1;
+  const chaseWon = p2.DEX*chase + roll(20) > p1.DEX*chase + roll(20);
+  if(chaseWon && p2.DMAG*dirty + roll(20) > p1.WIS*dirty + roll(20)){
     act(p2,`tackles ${p1.tag}`); stat(p2,'tackles'); ev(`${dn(p1)} gets tackled by ${dn(p2)}`, 'foul');
     takeDmg(p1);
     // Item transfer
@@ -846,13 +903,12 @@ function step(){
     if(roll(8)===8) doFight(p1,p2,false);
     G.pos = p2.team===G.T1 ? 'A' : 'B';
     G.passA=0; G.passB=0;
-    ev(`${sn(G.pos==='A'?G.T1:G.T2)} have the ball!`,'system');
-    evSync();
+    ev(`${(G.pos==='A'?G.T1:G.T2)} have the ball!`,'system');
+
   }
 
   // ── FOUL / SMASH ──────────────────────────
   else if((G.elapsed - p2.lastFoulTick) > 30 && (rough = p2.STR + roll(20) - (p1.WIS + roll(20))) > (calm ? FOUL_MARGIN : 0)){
-    actionTaken = true;
     p2.lastFoulTick = G.elapsed;
     act(p2,`fouls ${p1.tag}`); stat(p2,'fouls'); ev(`* S M A S H *`,'fight');
     ev(`Some obvious roughing from ${dn(p2)} results in a foul.`,'foul');
@@ -880,23 +936,22 @@ function step(){
     const foulingTeamA = p2.team===G.T1;
     if(foulingTeamA){
       G.foulA++;
-      ev(`🚩 ${sn(G.T1)} Fouls: ${G.foulA}`,'foul');
-      evSync();
-      if(G.foulA>=3){ tryPenalty(p1, p1.team===G.T1?'A':'B'); G.foulA=0; evSync(); }
+      ev(`🚩 ${G.T1} Fouls: ${G.foulA}`,'foul');
+
+      if(G.foulA>=3){ tryPenalty(p1, p1.team===G.T1?'A':'B'); G.foulA=0; }
     } else {
       G.foulB++;
-      ev(`🚩 ${sn(G.T2)} Fouls: ${G.foulB}`,'foul');
-      evSync();
-      if(G.foulB>=3){ tryPenalty(p1, p1.team===G.T2?'B':'A'); G.foulB=0; evSync(); }
+      ev(`🚩 ${G.T2} Fouls: ${G.foulB}`,'foul');
+
+      if(G.foulB>=3){ tryPenalty(p1, p1.team===G.T2?'B':'A'); G.foulB=0; }
     }
   }
 
   // ── PASS / SHOT ───────────────────────────
   else if((calm && rough>0) || p1.STR + roll(20) >= p2.STR + roll(20)){   // shrugging off a near-foul means play on
-    actionTaken = true;
     act(p1,'launches the ball'); ev(`${dn(p1)} gets the ball and launches it.`,'');
 
-    if(p3.DEX + roll(20) >= 10){
+    if((everySkill() ? p3.WIS*1.5-1 : p3.DEX) + roll(20) >= 10){
       const isSame = p3.team===p1.team;
       const scoringTeam = p1.team===G.T1 ? 'A' : 'B'; // scoring team is always the passer's team
       if(isSame){ act(p3,'receives the pass'); ev(`${dn(p3)} receives!`,''); }
@@ -905,21 +960,21 @@ function step(){
       if(isSame){
         if(scoringTeam==='A'){
           G.passA++;
-          evSync();
-          if(G.passA>=3){ G.passA=0; act(p3,'shoots'); ev(`${dn(p3)} makes a quick play!`,''); tryShot(p3,'A','B'); evSync(); }
-          else if(G.passA===2){ act(p3,'takes an early shot'); ev(`${dn(p3)} winds up — looking for an opening!`,''); tryShot(p3,'A','B',true); evSync(); }
+
+          if(G.passA>=3){ G.passA=0; act(p3,'shoots'); ev(`${dn(p3)} makes a quick play!`,''); tryShot(p3,'A','B'); }
+          else if(G.passA===2){ act(p3,'takes an early shot'); ev(`${dn(p3)} winds up — looking for an opening!`,''); tryShot(p3,'A','B',true); }
         } else {
           G.passB++;
-          evSync();
-          if(G.passB>=3){ G.passB=0; act(p3,'shoots'); ev(`${dn(p3)} sends it!`,''); tryShot(p3,'B','A'); evSync(); }
-          else if(G.passB===2){ act(p3,'takes an early shot'); ev(`${dn(p3)} winds up — looking for an opening!`,''); tryShot(p3,'B','A',true); evSync(); }
+
+          if(G.passB>=3){ G.passB=0; act(p3,'shoots'); ev(`${dn(p3)} sends it!`,''); tryShot(p3,'B','A'); }
+          else if(G.passB===2){ act(p3,'takes an early shot'); ev(`${dn(p3)} winds up — looking for an opening!`,''); tryShot(p3,'B','A',true); }
         }
       } else {
         // Interception — new team gets 1 pass credit, passer's team resets
         const newPoss = p3.team===G.T1 ? 'A' : 'B';        G.pos = newPoss;
         if(newPoss==='A'){ G.passB=0; G.passA=1; }
         else             { G.passA=0; G.passB=1; }
-        evSync();
+
       }
     } else {
       // Fumble — loose ball, either team can grab it, but NOT the fumbler
@@ -931,7 +986,7 @@ function step(){
       act(p4,'grabs the live ball'); ev(`${dn(p4)} grabs the live ball!`,'');
       G.pos = p4.team===G.T1 ? 'A' : 'B';
       G.passA=0; G.passB=0;
-      evSync();
+
     }
 
     // Mark as acted
@@ -941,7 +996,6 @@ function step(){
   // ── SILENCE / CAPTAIN KNOWLEDGE ───────────
   // Only fires when play is genuinely stalled (no possession or possession stalled)
   else {
-    actionTaken = true;
     if(G.pos === null){
       G.silence++;
       if(G.silence===4) ev('A peculiar silence falls over the crowd.','system');
@@ -955,38 +1009,11 @@ function step(){
         const giftedB = aliveB[Math.floor(rng()*aliveB.length)];
         if(giftedA) hypePlayer(giftedA);
         if(giftedB) hypePlayer(giftedB);
-        ev('The Players take to the Pit!','system');
+        ev(`The Players take to ${pitOf(G.host)}!`,'system');
       }
     }
   }
 
-
-  // ── RUN MECHANIC ─────────────────────────
-  // Only fires if no other action happened this tick, and only for possession team
-  if(!actionTaken){
-  const _rA = ordered.filter(p=>!p.keeper && p.team===G.T1);
-  const _rB = ordered.filter(p=>!p.keeper && p.team===G.T2);
-  const _runTeamA = G.pos==='A' && _rA.length>=2 && ordered.filter(p=>!p.keeper).slice(0,2).every(p=>p.team===G.T1);
-  const _runTeamB = G.pos==='B' && _rB.length>=2 && ordered.filter(p=>!p.keeper).slice(0,2).every(p=>p.team===G.T2);
-  if(_runTeamA){
-    const rp1=_rA[0], rp2=_rA[1];
-    if(G.runA===0)      { act(rp1,'lines up a shot'); ev(`${dn(rp1)} positions themselves for a shot on the ${sn(G.T2)} Ring!`,''); }
-    else if(G.runA===1) ev(`The ${sn(G.T2)} look worried.`,'system');
-    else if(G.runA===2) ev(`${sn(G.T2)} need to make a play to stop ${dn(rp1)}!`,'system');
-    else { act(rp2,'goes for the goal'); ev(`${dn(rp2)} takes the ball and goes for the goal!`,''); tryShot(rp2,'A','B'); G.runA=0; G.runB=0; }
-    G.runA++;
-  } else if(_runTeamB){
-    const rp1=_rB[0], rp2=_rB[1];
-    if(G.runB===0)      { act(rp1,'lines up a shot'); ev(`${dn(rp1)} positions themselves for a shot on the ${sn(G.T1)} Ring!`,''); }
-    else if(G.runB===1) ev(`The ${sn(G.T1)} look worried.`,'system');
-    else if(G.runB===2) ev(`${sn(G.T1)} need to make a play to stop ${dn(rp1)}!`,'system');
-    else { act(rp2,'goes for the goal'); ev(`${dn(rp2)} takes the ball and goes for the goal!`,''); tryShot(rp2,'B','A'); G.runA=0; G.runB=0; }
-    G.runB++;
-  } else {
-    if(G.runA>0) G.runA=0;
-    if(G.runB>0) G.runB=0;
-  }
-  } // end !actionTaken
 
   // Mark p1/p2 as acted this round
   if(!G.newlist.includes(p1.name)) G.newlist.push(p1.name);
@@ -995,8 +1022,8 @@ function step(){
 
 function wipeout(){
   const a = G.pA.filter(p=>!p.graveyard).length, b = G.pB.filter(p=>!p.graveyard).length;
-  if(a && !b){ G.scoreA+=a; ev(`${sn(G.T1)} earn +${a} for their dominant display!`,'boost'); }
-  if(b && !a){ G.scoreB+=b; ev(`${sn(G.T2)} earn +${b} for their dominant display!`,'boost'); }
+  if(a && !b){ G.scoreA+=a; ev(`${G.T1} earn +${a} for their dominant display!`,'boost'); }
+  if(b && !a){ G.scoreB+=b; ev(`${G.T2} earn +${b} for their dominant display!`,'boost'); }
   G.over = true;
 }
 
@@ -1004,20 +1031,23 @@ function playHalf(){
   G.elapsed = 0;
   while(!G.over){
     G.elapsed += 10;
-    if(G.half===2 && !G.warned2min && G.elapsed>=HALF-120){ G.warned2min=true; ev('Two minutes left in the Pit.','system'); }
+    if(everySkill() && (G.elapsed===200 || G.elapsed===440)) speeches();
+    if(G.elapsed===300) ev(GROUNDS[G.host||'pit'].mid[G.half-1],'system');   // a glimpse of the place, once a half
+    if(G.half===2 && !G.warned2min && G.elapsed>=HALF-120){ G.warned2min=true; ev(`Two minutes left in ${pitOf(G.host)}.`,'system'); }
     if(G.half===2 && !G.warned1min && G.elapsed>=HALF-60){ G.warned1min=true; ev('One minute remaining!','system'); }
     if(G.elapsed>=HALF) return;
     step();
   }
 }
 
-function simulate(T1, T2, seed, playoff, record, caps = LG.caps){
+function simulate(T1, T2, seed, playoff, record, caps = LG.caps, host = null){
   rng = seeded(seed);
   G = { T1, T2, pA:loadTeam(T1, caps), pB:loadTeam(T2, caps), scoreA:0, scoreB:0, foulA:0, foulB:0, passA:0, passB:0,
-        runA:0, runB:0, silence:0, pos:null, elapsed:0, over:false, half:1, newlist:[], cards:[], ousted:[], took:{}, stats:{}, log:record?[]:null, act:null };
-  ev(`${sn(T1).toUpperCase()} vs ${sn(T2).toUpperCase()}`,'ht');
+        silence:0, pos:null, elapsed:0, over:false, half:1, newlist:[], cards:[], ousted:[], took:{}, host, stats:{}, log:record?[]:null, act:null };
+  ev(`${T1.toUpperCase()} vs ${T2.toUpperCase()}`,'ht');
+  ev(GROUNDS[host||'pit'].open,'system');
   ev(`Your captains are: ${dn(captain('A'))} and ${dn(captain('B'))}`,'system');
-  ev(`${sn(T1)} keeper: ${dn(keeper('A'))} · ${sn(T2)} keeper: ${dn(keeper('B'))}`,'system');
+  ev(`${T1} keeper: ${dn(keeper('A'))} · ${T2} keeper: ${dn(keeper('B'))}`,'system');
   doStruggle();
   playHalf();
   if(!G.over){
@@ -1025,27 +1055,27 @@ function simulate(T1, T2, seed, playoff, record, caps = LG.caps){
     [...G.pA,...G.pB].forEach(p=>{ p.suspended=false; if(LG.n<FEWER_FOULS_FROM) p.lastFouledTarget=null; p.lastFoulTick=-99; });
     ev('— — — HALF TIME — — —','ht');
     ev('Teams regroup in the locker rooms.','system');
-    checkCoup(G.pA, sn(T1)); checkCoup(G.pB, sn(T2));
+    checkCoup(G.pA, T1); checkCoup(G.pB, T2);
     doStruggle(); G.pos = null;
     ev('— — — 2ND HALF UNDERWAY — — —','ht');
     playHalf();
   }
   if(!G.over){
     for(const [t,key,name] of [[G.pA,'scoreA',T1],[G.pB,'scoreB',T2]])
-      if(t.every(p=>!p.graveyard)){ G[key]++; ev(`${sn(name)} awarded +1 for determination!`,'boost'); }
+      if(t.every(p=>!p.graveyard)){ G[key]++; ev(`${name} awarded +1 for determination!`,'boost'); }
   }
   if(playoff && G.scoreA===G.scoreB){
     ev('SUDDEN DEATH','ht');
     G.over = false;
     for(let i=0; i<200 && G.scoreA===G.scoreB && !G.over; i++){ G.elapsed += 10; step(); }
     // last resort: the higher seed (listed first) goes through
-    if(G.scoreA===G.scoreB){ G.scoreA++; ev(`The referee awards it to the higher seed, ${sn(T1)}.`,'system'); }
+    if(G.scoreA===G.scoreB){ G.scoreA++; ev(`The referee awards it to the higher seed, ${T1}.`,'system'); }
   }
   G.over = true; G.elapsed = HALF; G.half = 2;
   const winner = G.scoreA>G.scoreB ? T1 : G.scoreB>G.scoreA ? T2 : null;
-  ev('The final whistle echoes through the Pit.','system');
-  ev(`${sn(T1)}  ${G.scoreA}  —  ${G.scoreB}  ${sn(T2)}`,'win');
-  ev(winner ? `${sn(winner).toUpperCase()} WIN THE GAME.` : 'THE GAME ENDS IN A TIE.','win');
+  ev(`The final whistle echoes through ${pitOf(G.host)}.`,'system');
+  ev(`${T1}  ${G.scoreA}  —  ${G.scoreB}  ${T2}`,'win');
+  ev(winner ? `${winner.toUpperCase()} WIN THE GAME.` : 'THE GAME ENDS IN A TIE.','win');
   return { T1, T2, caps:{ [T1]:caps[T1], [T2]:caps[T2] }, took:G.took, a:G.scoreA, b:G.scoreB, winner, seed, playoff, cards:G.cards, ousted:G.ousted, stats:G.stats, log:G.log };
 }
 
@@ -1055,6 +1085,30 @@ function simulate(T1, T2, seed, playoff, record, caps = LG.caps){
 const cache = {};
 // new captains from this game's coups; the keeper can win one on the day but never keeps the job
 const lasting = m => Object.fromEntries(Object.entries(m.took).filter(([t,p])=>LG.goal[t].p!==p));
+// HOME GAMES (for show only: no advantage, and no dice rolled). Every team hosts four or five of its nine games.
+// The playoffs are held in the Pit, so they have no host.
+function hosts(season){
+  const home = Object.fromEntries(TEAMS.map(t=>[t,0])), games = schedule(season);
+  const H = games.map(g=>g.map(([a,b])=>{ const h = home[b]<home[a] ? b : a; home[h]++; return h; }));
+  for(let again=true; again;){ again = false;
+    games.forEach((g,r)=>g.forEach(([a,b],i)=>{ const h = H[r][i], o = h===a ? b : a; if(home[h]-home[o]>1){ H[r][i] = o; home[h]--; home[o]++; again = true; } }));
+  }
+  return H;
+}
+const pitOf = host => host ? `the ${TOWNS[host].town} pit` : 'the Pit';
+const GROUNDS = {      // open: before tip off; mid: once in each half
+  'Swan Lakers':{open:'Welcome to Sumter. The swans have been asked to stay off the center diamond. Two have agreed.', mid:['A swan crosses the pit. Nobody is brave enough to hurry it.','All eight species of swan are now watching. It is a lot of eye contact.']},
+  'Stand-Ins':{open:'Welcome to Nagoro. The stands are full, and very quiet.', mid:['The crowd has not blinked once.','Someone turns to apologize for blocking the view. It is a doll. They apologize anyway.']},
+  'Double Takes':{open:'Welcome to Kodinhi. Tickets were sold in pairs.', mid:['The same fan cheers from both ends of the pit.','The referee counts the players again, just to be sure.']},
+  'Unlocked Doors':{open:'Welcome to Churchill. The car doors around the pit are unlocked. Please remember where the nearest one is.', mid:['Play slows as a large white shape strolls past the parking lot.','The northern lights come out over Churchill. Half the crowd looks up.']},
+  'Downstairs Neighbors':{open:'Welcome to Coober Pedy. This pit is even further down than usual.', mid:['Someone upstairs drops something. Nobody down here says a word.','A tackle knocks loose a small opal. Play continues around it.']},
+  'Cheese Chasers':{open:'Welcome to Brockworth. The pit is flat. The locals find this suspicious.', mid:['A wheel of cheese rolls past. Several fans leave at speed.','The fans who left after the cheese return, muddy and delighted.']},
+  'Dog Mayors':{open:'Welcome to Rabbit Hash. The mayor will throw out the first ball, then fetch it.', mid:['The mayor barks at the referee. It is entered into the record.','The mayor falls asleep in the front row.']},
+  'Overhangs':{open:'Welcome to Setenil. There is a great deal of rock above the pit. Best not to think about it.', mid:['A pebble drops from the ledge. Everyone pretends not to notice.','The noise bounces off the rock and arrives twice.']},
+  'Tide Apologizers':{open:'Welcome to Gristlewick. Tip off was moved slightly, so everyone could apologize first.', mid:['The crowd turns to the sea and says sorry.','The tide comes in a little further than expected. Someone apologizes again.']},
+  'Intramural Champs':{open:'Welcome to Gumbry Falls. Please rise for the 1987 banner.', mid:['The home crowd starts a chant about 1987.','A fan explains the forfeit to a visitor. It takes a while.']},
+  pit:{open:'Welcome to the Pit. No home crowd tonight, just everyone.', mid:['The lights drop, and the center diamond glows.','The rings hum overhead. The whole Pit holds its breath.']},
+};
 function schedule(season){           // round robin (circle method), shuffled each season
   const r = seeded('draw-'+season), t = [...TEAMS];
   for(let i=t.length-1;i>0;i--){ const j=Math.floor(r()*(i+1)); [t[i],t[j]]=[t[j],t[i]]; }
@@ -1075,9 +1129,10 @@ function table(rounds, upTo){
 }
 function getSeason(n){
   if(cache[n]) return cache[n];
-  const caps = {...LG.caps};
+  const caps = {...LG.caps}, home = hosts(n);
   const play = (pairs, round, po) => pairs.map(([x,y],i)=>{
     const m = simulate(x,y,`s${n}-r${round}-m${i}`,po,false,caps);
+    m.host = po ? null : home[round][i];
     if(n>=COUPS_STICK_FROM) Object.assign(caps, lasting(m));
     return m;
   });
@@ -1089,7 +1144,7 @@ function getSeason(n){
   return cache[n] = { rounds, champion: rounds[10][0].winner };
 }
 const logs = {};
-function getLog(m){ return logs[m.seed] || (logs[m.seed] = simulate(m.T1,m.T2,m.seed,m.playoff,true,m.caps).log); }
+function getLog(m){ return logs[m.seed] || (logs[m.seed] = simulate(m.T1,m.T2,m.seed,m.playoff,true,m.caps,m.host).log); }
 // who is captain after this many finished rounds of the current season
 function capsAt(finished){
   const caps = {...LG.caps};
@@ -1179,6 +1234,32 @@ function loyaltyAt(finished){
 }
 
 // the overnight window: up to two one-for-one trades, then everyone sleeps on it
+// DRAFT NIGHT: once a week (every seventh season), in place of that night's trades.
+// Each team keeps its captain and keeper. Everyone else goes back in the pool, and the worst record picks first.
+const DRAFT_FIRST = 11, DRAFT_EVERY = 7, REFUSE_TO_LEAVE = 90;
+const isDraft = n => n>=DRAFT_FIRST && (n-DRAFT_FIRST)%DRAFT_EVERY===0;
+const nextDraft = n => n<=DRAFT_FIRST ? DRAFT_FIRST : DRAFT_FIRST+Math.ceil((n-DRAFT_FIRST)/DRAFT_EVERY)*DRAFT_EVERY;
+const LIKES = {          // teams weigh every skill, but each town has a soft spot
+  'Swan Lakers':['C','grace'], 'Stand-Ins':['W','stillness'], 'Double Takes':['M','a second look'], 'Unlocked Doors':['S','strength'], 'Downstairs Neighbors':['W','quiet types'],
+  'Cheese Chasers':['D','speed'], 'Dog Mayors':['C','a good boy'], 'Overhangs':['S','sturdiness'], 'Tide Apologizers':['M','mystery'], 'Intramural Champs':['K','winning at any cost'],
+};
+function runDraft(n, L, rosters, caps, goal, home){
+  const keep = Object.fromEntries(TEAMS.map(t=>[t, [goal[t].p, caps[t]]])), stays = [];
+  TEAMS.forEach(t=>{                                     // one devoted player per team may refuse to leave
+    const p = rosters[t].filter(x=>!keep[t].includes(x) && (SWORN[x] || L[x]>=REFUSE_TO_LEAVE)).sort((a,b)=>L[b]-L[a] || a.localeCompare(b))[0];
+    if(p){ keep[t].push(p); stays.push([t, p]); }
+  });
+  const order = table(getSeason(n).rounds, 9).map(x=>x.t).reverse(), pool = new Set(Object.keys(home).filter(p=>!keep[home[p]].includes(p))), picks = [], got = Object.fromEntries(TEAMS.map(t=>[t,[]]));
+  const worth = (t, p) => (ROW[p].S*3 + ROW[p].D*3 + ROW[p].W*3 + ROW[p].K*2 + ROW[p].M*2)/4 + .5*ROW[p][LIKES[t][0]] + 1.5*seeded(`draft-${n}-${t}-${p}`)();
+  for(let round=1; round<=3; round++) for(const t of order){
+    if(round > 5-keep[t].length) continue;               // a player who stayed uses up the last pick
+    const willing = [...pool].filter(p=>home[p]!==t || L[p]>=LOYAL.ask), from = willing.length ? willing : [...pool];
+    const p = from.map(x=>[worth(t,x),x]).sort((a,b)=>b[0]-a[0] || a[1].localeCompare(b[1]))[0][1];
+    pool.delete(p); got[t].push(p); picks.push({ t, p, from:home[p], round, loy:L[p] });
+  }
+  TEAMS.forEach(t=>{ const fresh = [...got[t]]; rosters[t] = rosters[t].map(p=>keep[t].includes(p) ? p : fresh.shift()); });
+  return { order, stays, keep:Object.fromEntries(TEAMS.map(t=>[t, keep[t].slice(0,2)])), picks };
+}
 function closeSeason(){
   if(closed && closed.n===LG.n) return closed;
   const n = LG.n, L = loyaltyAt(ROUNDS), dice = seeded('trades-'+n);
@@ -1186,10 +1267,11 @@ function closeSeason(){
   const goal = Object.fromEntries(TEAMS.map(t=>[t, {...LG.goal[t], seasons:LG.goal[t].seasons+1}])), newKeepers = [];
   const intoGoal = (t, leaving, arriving) => { if(goal[t].p===leaving){ goal[t] = { p:arriving, seasons:0 }; newKeepers.push([t, arriving]); } };
   const home = {}; TEAMS.forEach(t=>rosters[t].forEach(p=>home[p]=t));
-  const moved = new Set(), trades = [];
+  const moved = new Set(), trades = [], draft = isDraft(n) ? runDraft(n, L, rosters, caps, goal, home) : null;
+  if(draft) draft.picks.forEach(x=>{ if(x.t!==x.from) moved.add(x.p); });
   // sworn players never move, and newcomers give it at least one more season
   const pool = Object.keys(home).filter(p=>!SWORN[p] && LG.ten[p]>0).sort((a,b)=>L[a]-L[b] || a.localeCompare(b));
-  for(const limit of [LOYAL.ask, LOYAL.askSecond]){
+  if(!draft) for(const limit of [LOYAL.ask, LOYAL.askSecond]){
     const a = pool.find(p=>!moved.has(p)); if(!a || L[a]>=limit) break;
     const others = pool.filter(p=>!moved.has(p) && home[p]!==home[a]).slice(0,3);
     if(!others.length) break;
@@ -1211,9 +1293,10 @@ function closeSeason(){
   }
   const path = {...LG.path}, books = allBooks(ROUNDS), top = seasonBooks(ROUNDS).rec.seasonPts;
   trades.forEach(x=>{ path[x.a] = [...path[x.a], [n+1, x.to]]; path[x.b] = [...path[x.b], [n+1, x.from]]; });
-  const hist = {...LG.hist, [n]:{ champion:getSeason(n).champion, top, trades, newCaps, newKeepers }};
+  if(draft) draft.picks.forEach(x=>{ if(x.t!==x.from) path[x.p] = [...path[x.p], [n+1, x.t]]; });
+  const hist = {...LG.hist, [n]:{ champion:getSeason(n).champion, top, trades, newCaps, newKeepers, draft }};
   delete hist[n-12];
-  return closed = { n, trades, newCaps, newKeepers, next:{ n:n+1, rosters, caps, goal, loy, ten, hist, path, books } };
+  return closed = { n, trades, newCaps, newKeepers, draft, next:{ n:n+1, rosters, caps, goal, loy, ten, hist, path, books } };
 }
 function toSeason(n){                 // play the league forward to season n
   if(LG.n > n){ LG = freshLeague(); closed = null; bookMemo = {}; for(const k in cache) delete cache[k]; }
@@ -1247,7 +1330,7 @@ const until = ms => { const s=Math.ceil(ms/1000), h=Math.floor(s/3600), m=Math.f
 const roundName = r => r<9 ? `Round ${r+1} of 9` : r===9 ? 'Semifinals' : 'Championship';
 const store = { get:k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } }, set:(k,v)=>{ try{ localStorage.setItem(k,v); }catch(e){} } };
 // remember where the league is, so return visits only replay what is new (raise the version if the rules change)
-const SAVE = 'bitball-league-v4';
+const SAVE = 'bitball-league-v5';
 try{ const saved = JSON.parse(store.get(SAVE)); if(saved && saved.n<=where().n && saved.books && TEAMS.every(t=>saved.rosters[t].length===5)) LG = saved; }catch(e){}
 let fav = store.get('bitball-fav') || '', lastRound = '';
 const ICONS = {"Swan Lakers":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAnUlEQVR42q1TsQ3DMAyjizxAL926Z8xjfaA3dMljvaE5wBxygDsZUFylrpsKMCDLIEVQFnAwglckmUsuKXQxksw2LFkXuM73MCcLft7OWO/j74aQzOV4ijzMYC/dhvX4UatsjjGlBACIMW7ebF1SGFpKCqA5hb/8xNrpve5F/oaAZL5cH193XuYJkoKrwBIt8wSv9qagtUyHFuxTvADs/XSJf/cZHgAAAABJRU5ErkJggg==","Stand-Ins":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAoklEQVR42mNgoBAw4pIQFBT8j8x///49VrUsuDR7avGiiG2/xvAfmyFMhGwmJMdIyGZ0sP3aZxTvMOKy5fqKShRxzYh2rGGB4QWYApgGfJpRXIDuP1wuQLeIEaa50lMK1eQ3W1H4/0W8Ufjt258xvH//nhGnC6pMz6NoaDttiNUFLNgSCq6oJCodUDUpw8IF5l9s6ih2AV4gKCj4H1/SpgoAAEPSS2blI2noAAAAAElFTkSuQmCC","Double Takes":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAr0lEQVR42q2TvQ3CMBCF31ks4DIVdVKRbSIkWnbIBCnp06ZhClagpKZK+UYwldGZxOak5DVn+3v3o5MMbJToi/c+xDNJEztoQ1UddU6IxhLLGQAA8/wGAOQYSflO8LidF6a6G/4yt/YYo4UlBV73PokW5uJWfyvX3QCSUmLJEp/Xy6JrO04AgBwjKZJLtqgdJziSEjutGUqMpDjsJe99aJpT0NHC9ptAfxjdwcI26QMjFGj13HXoQgAAAABJRU5ErkJggg==","Unlocked Doors":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAb0lEQVR42mNgoBAwInMEBQX/E9Lw/v17FD0syJorPaUI2ti+neE/siEs6AoWXGDF0HR1BT8DAwMDQ3fHGww5JkI2wjTjAkyUBuIQMEDI/hJlBrw7qDfUw0A74iNxeYHYpAxJzs/geYLkzIQtQ1EEAFm8ITetmDJhAAAAAElFTkSuQmCC","Downstairs Neighbors":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAA2klEQVR42mNgoBAwYhMUFBT8j038/fv3jHgNgGnsnDwXq23luckYBjEia0bWeODgIRTNDvZ2KAbBDGFE1wyzBQYqPaUYGBgYGNq3P2NAdh3MECZ0J75//54RhrGFAboFeANOUFDwf1eU9v+uKO3/yPLIbCZ8IYwLIKtlQrcRVxTiAkzImvMOv2PIO/yOgRRDmJA1N2hDBN95NxFtCIoXGq4yMDR0TCEpKbPAAmWSrdD/d95NDAwMDAxCW+sY3r9/z0iMK1iQQ1Zoa91/9FC+8PAzZbmNnJghCQAAHc9p1cHu4wYAAAAASUVORK5CYII=","Cheese Chasers":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAeElEQVR42mNgGFJAUFDwv6Cg4H9kMUZiNTIwMDC8O6jHwMDAwCBkf4nh/fv3jAwMDAwspGjEBljI1YjVAFI0YhggKCj4nxSNWF3weddLkg1gojRqsRqQsf4bZQbMCOTCaig2gyn2AguxCrG5CiMpo6dzXACWjKkCACYmJGZSh0QqAAAAAElFTkSuQmCC","Dog Mayors":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAA30lEQVR42mNgoBYQFBT8Lygo+J9UdSwwQU8tXgYGBgaG7dcY8BqCrO79+/eMLOgKKj2l8LrgwsPPKHwmSr2O1YD27c+IEoOHwfv37xlhfjeQ52Wo9JRiiIuPR1O6EOp3iBfev3/PiOICmAADAwNcs2ZEO4NmRDuKGLpaRmzRdH1FJVbnaka0o2jGG88vdnb9v2Ek9f+GkdT/Fzu7/uNKJ4zomnFFo9+N9wwMDAwMlve/Y/cCLs0wjZs0BFFiBGYICy6vwDSqL1Bl6O54g9PLLARtxKMZaxgQk/oIxgQpAACSU2UexJXQigAAAABJRU5ErkJggg==","Overhangs":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAr0lEQVR42mNgoBAwogsICgr+x6fh/fv3jFgNgGnsnDwXr43luckoBjHCNBPSiM2g9+/fMzKSoxnZECZ0wQMHDzEcOHiItEAUFBT87xkSj1ehg70dVi+wwAJk+5qF/9+9e4dVs5CQEE7DMLxg0PAQK3v7moVYDccw4EKDPFY21JWEDWBgYGDojtZh6I7WISoQmYhJffjUMAoKCv5nzAwnKx38n74SEY3kGICeLwYGAACR3ETsfPla2wAAAABJRU5ErkJggg==","Tide Apologizers":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAvklEQVR42qVTwRHDIAwTXBawBwgrNJvkkzUyQ2bIYukKzQBmBPopnOEo0KteYJ9kSxzAnzCtJhEFfffemyFVIgpEFEqUggAw1cgiAgB4HK+sJyJg5qA3MTVySdR4Hg7MnOxMPfJ9Lml6TTizUCPHScwcPhayMG2cPu9XM1jvvSnJSeAb5v3KnlKTY932njSKREI8iwiIKJiR9XUmOsz7XPoblNuUQVsAWDeHdXNZY7T2k4WaJVP7NKMY/lwtvAEhyXmDwPexYAAAAABJRU5ErkJggg==","Intramural Champs":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAqUlEQVR42mNgoBAwInMEBQX/w9jv378nSo4FWUHmFn64huk+DP9hCvHJYdiCqvAjAwMDAwO6GLILGNH9hG4IMkDXzMDAwMCEruj9+/eMMJsJacbpgncH9bC6QMj+En4X4NPMwMDA8O6gHkpsoBiATfPnXS8ZPu96idcQJly2oWvEBXAawOsmTpkByC7A5xpGUgIRW0wwoacBIftLRGvGmg7QMw66BQzUBgAHeWPv74BrIQAAAABJRU5ErkJggg=="};
@@ -1330,6 +1413,40 @@ function standings(season, finished){
     `</tbody></table><p class="note">The top 4 make the playoffs.</p>`;
 }
 const plink = p => `<button type="button" class="link" data-player="${p}">${p}</button>`;
+// how far tonight's draft has got, or the most recent one. Picks come out one at a time, starting an hour after the championship tips off
+const DRAFT_AT = 60*60*1000, PICK_MS = 2*60*1000;
+function draftState(w){
+  if(isDraft(w.n) && w.round===ROUNDS-1 && w.into > MATCH_MS+20000){
+    const d = closeSeason().draft, t = w.into-DRAFT_AT, count = Math.max(0, Math.min(d.picks.length, Math.floor(t/PICK_MS)));
+    return { n:w.n, d, count, tonight:true, phase:t<0 ? 'soon' : count<d.picks.length ? 'live' : 'done', wait:t<0 ? -t : PICK_MS-(t%PICK_MS) };
+  }
+  const n = Object.keys(LG.hist).map(Number).filter(k=>LG.hist[k].draft).sort((a,b)=>b-a)[0];
+  return n ? { n, d:LG.hist[n].draft, count:LG.hist[n].draft.picks.length, tonight:false, phase:'done', wait:0 } : null;
+}
+const draftWhen = w => { const k = nextDraft(w.n)-w.n; return k===0 ? 'tonight' : k===1 ? 'tomorrow night' : `in ${k} days`; };
+function pickLine(x, k){
+  const best = Object.entries({ strength:ROW[x.p].S, speed:ROW[x.p].D, wisdom:ROW[x.p].W, charm:ROW[x.p].C, magic:ROW[x.p].M, 'dark magic':ROW[x.p].K }).sort((a,b)=>b[1]-a[1])[0][0];
+  return x.t===x.from ? (x.loy<LOYAL.ask ? 'Back where they started. Nobody looks thrilled.' : `The ${x.t} bring them home.`)
+    : [`Picked for their ${best}.`, `The ${x.t} wanted ${best}, and they got it.`, `${TOWNS[x.t].town} needed some ${best}.`, `A fan of ${LIKES[x.t][1]}, that ${TOWNS[x.t].town}.`][k%4];
+}
+function draftPage(w){
+  const D = draftState(w), title = '<h2 class="title" id="draft" tabindex="-1">Draft Night</h2>';
+  const rules = `<section class="card"><h3>How it works</h3><p>Once a week, after the championship, each team keeps its captain and keeper and lets everyone else go. The free agents are drafted in three rounds, with the worst record picking first.</p>
+    <p style="margin-top:8px">One devoted player per team, with loyalty of ${REFUSE_TO_LEAVE} or more, can refuse to leave. That costs the team its last pick. Players with loyalty under ${LOYAL.ask} won't go back to their old team if anyone else will have them.</p></section>`;
+  if(!D) return `${title}<p>The first draft is ${draftWhen(w)}, after the Season ${DRAFT_FIRST} championship.</p>${rules}`;
+  const { d, count } = D, shown = d.picks.slice(0, count), on = d.picks[count], last = shown.at(-1), taken = new Set(shown.map(x=>x.p));
+  const pic = (p, t) => face(p, t, d.keep[t][0]===p);
+  const intro = D.phase==='soon' ? `Season ${D.n}. The first pick is in ${until(D.wait+PICK_MS)}.` : D.phase==='live' ? `Season ${D.n}. Pick ${count+1} of ${d.picks.length}.` : `Season ${D.n}. ${D.tonight ? `The new teams debut in ${until(w.wait)}.` : `The next draft is ${draftWhen(w)}.`}`;
+  const hero = `<section class="card clock w5" aria-label="Draft status">${on ? `<h3>${D.phase==='soon' ? 'First to pick' : 'On the clock'}</h3><div class="champ" style="color:${colorOf(on.t)}">${label(on.t)}</div><p>${D.phase==='soon' ? `Starts in <b>${until(D.wait)}</b>` : `Pick in <b>${until(D.wait)}</b>`}</p>` : '<h3>The draft is done</h3><p>Every team is back to five.</p>'}
+    ${last ? `<h4>${on ? 'Latest pick' : 'Last pick'}</h4><div class="stagebox"><div class="ground" style="${stageOf(last.t)}">${pic(last.p, last.t)}</div></div><p>${plink(last.p)} joins the <b style="color:${colorOf(last.t)}">${last.t}</b>. ${pickLine(last, count-1)}</p>` : ''}</section>`;
+  const list = `<section class="card w7"><h3>Picks</h3>${shown.length ? [1,2,3].map(q=>{ const rows = shown.filter(x=>x.round===q); return rows.length ? `<h4>Round ${q}</h4><ul class="facts picks">${rows.map(x=>{ const k = d.picks.indexOf(x); return `<li>${pic(x.p, x.t)}<div><span class="sub">${k+1}.</span> ${plink(x.p)} to the <b style="color:${colorOf(x.t)}">${x.t}</b><div class="sub">${x.t===x.from ? pickLine(x, k) : `from the ${x.from}`}</div></div></li>`; }).join('')}</ul>` : ''; }).join('') : `<p>Picks show up here one at a time, every ${PICK_MS/60000} minutes.</p><h4 style="margin-top:14px">Order</h4><ol class="order">${d.order.map(t=>`<li>${label(t)}${t===fav?deco(' ★')+vh(' (your team)'):''}</li>`).join('')}</ol>`}</section>`;
+  const free = d.picks.filter(x=>!taken.has(x.p)).sort((a,b)=>a.p.localeCompare(b.p));
+  const agents = free.length ? `<section class="card"><h3>Free agents (${free.length})</h3><ul class="squad" style="margin-top:0;padding-top:0;border:0">${free.map(x=>`<li>${pic(x.p, x.from)}<div>${plink(x.p)}<div class="tag">${x.from}</div></div></li>`).join('')}</ul></section>` : '';
+  const teams = d.order.map(t=>{ const stay = d.stays.find(x=>x[0]===t)?.[1], mine = shown.filter(x=>x.t===t), row = (p, note, c='') => `<li>${pic(p, t)}<div>${plink(p)}<div class="tag ${c}">${note}</div></div></li>`;
+    const open = 5-2-(stay?1:0)-mine.length;
+    return `<section class="card team w6" style="border-color:${colorOf(t)}"><h3 style="color:${colorOf(t)}">${label(t)}${t===fav?deco(' ★'):''}</h3><ul class="squad">${row(d.keep[t][0], 'Keeper')}${row(d.keep[t][1], 'Captain', 'cap')}${stay ? row(stay, 'Refused to leave') : ''}${mine.map(x=>row(x.p, x.t===x.from ? 'Back again' : `Round ${x.round} pick`)).join('')}</ul>${open ? `<p class="note">${open} spot${open>1?'s':''} open</p>` : ''}</section>`; }).join('');
+  return `${title}<p>${intro}</p>${hero}${list}${agents}${teams}${rules}`;
+}
 const teamOf = p => TEAMS.find(t=>LG.rosters[t].includes(p));
 const portrait = p => { const t = teamOf(p); return face(p, t, LG.goal[t].p===p); };
 const roundShort = r => r<9 ? `Round ${r+1}` : r===9 ? 'Semifinals' : 'Championship';
@@ -1368,7 +1485,7 @@ function recap(season, {r:k, i}){
     LG.rosters[t].map(p=>{ const x = m.stats[p]||{}; return `<tr><th scope="row" class="l">${plink(p)}</th><td>${x.pts||0}</td><td>${x.saves||0}</td><td>${x.tackles||0}</td><td>${x.fouls||0}</td></tr>`; }).join('')}</tbody></table></section>`;
   const big = (t, x) => `<div class="side-${x}"><div class="sub">${TOWNS[t].town}</div><div class="team-name">${label(t)}</div></div>`;
   return `<div><button type="button" data-back>${deco('← ')}All results</button></div>
-    <h2 class="title" id="recap" tabindex="-1">${m.winner ? `${m.winner} beat ${m.winner===m.T1?m.T2:m.T1}` : `${m.T1} and ${m.T2} tie`}</h2><p>Season ${LG.n}, ${roundShort(k)}</p>
+    <h2 class="title" id="recap" tabindex="-1">${m.winner ? `${m.winner} beat ${m.winner===m.T1?m.T2:m.T1}` : `${m.T1} and ${m.T2} tie`}</h2><p>Season ${LG.n}, ${roundShort(k)}, ${venue(m)}</p>
     <section class="match" aria-label="Final score" style="--a:${colorOf(m.T1)};--b:${colorOf(m.T2)}">${big(m.T1,'a')}<div class="mid"><div class="pts"><span class="pts-a">${m.a}</span><i aria-hidden="true">–</i><span class="pts-b">${m.b}</span></div>Final</div>${big(m.T2,'b')}</section>
     <section class="card"><h3>What happened</h3><ul class="facts">${facts.map(f=>`<li>${f}</li>`).join('')}</ul>
       <div class="bar" style="margin-bottom:0"><button type="button" data-watch="0">${deco('▶\uFE0E ')}Watch replay</button><button type="button" data-watch="1">Read full commentary</button></div></section>${box(m.T1)}${box(m.T2)}`;
@@ -1381,13 +1498,13 @@ function leaderBoard(finished){
 function playerPage(p, finished){
   const t = teamOf(p), keeper = LG.goal[t].p===p, one = seasonBooks(finished).players[p]||{}, all = allBooks(finished).players[p]||{}, row = ROW[p];
   const role = [capsAt(finished)[t]===p?'Captain':'', keeper?'Keeper':''].filter(Boolean).join(', ');
-  const moved = finished>=ROUNDS && closeSeason().trades.find(x=>x.a===p||x.b===p), next = moved && (moved.a===p ? moved.to : moved.from);
-  const lines = [['Games','games'],['Points','pts'],['Goals','goals'],['Saves','saves'],['Tackles','tackles'],['Interceptions','ints'],['Fouls','fouls'],['Orange cards','cards'],['Coups won','coups'],['Titles','titles']];
+  const moved = finished>=ROUNDS && closeSeason().trades.find(x=>x.a===p||x.b===p), D = draftState(where()), got = D?.tonight && D.d.picks.slice(0, D.count).find(x=>x.p===p && x.t!==x.from), next = moved ? (moved.a===p ? moved.to : moved.from) : got?.t;
+  const lines = [['Games','games'],['Points','pts'],['Goals','goals'],['Saves','saves'],['Tackles','tackles'],['Breakaways','runs'],['Interceptions','ints'],['Fouls','fouls'],['Orange cards','cards'],['Coups won','coups'],['Titles','titles']];
   const skill = { Strength:row.S, Dexterity:row.D, Wisdom:row.W, Charisma:row.C, Magic:row.M, 'Dark magic':row.K };
   if(keeper) skill.Goalkeeping = goalRating(LG.goal[t]);
   return `<div class="top">${face(p, t, keeper)}<div><h2 id="player-name">${p}</h2><div style="color:${colorOf(t)}">${label(t)}</div>${role?`<div class="sub">${role}</div>`:''}
       <div class="sub">Loyalty ${SWORN[p] ? '∞, sworn' : loyaltyAt(finished)[p]}</div></div><button type="button" class="close" data-close autofocus>Close</button></div>
-    ${next?`<p style="margin-top:10px">Traded to the ${next}, starting next season.</p>`:''}
+    ${next?`<p style="margin-top:10px">${got?'Drafted by':'Traded to'} the ${next}, starting next season.</p>`:''}
     <h3>Stats</h3><table><thead><tr><th scope="col" class="l">Finished games</th><th scope="col">Season ${LG.n}</th><th scope="col">All time</th></tr></thead><tbody>${
       lines.map(([n,k])=>`<tr><th scope="row" class="l">${n}</th><td>${one[k]||0}</td><td>${all[k]||0}</td></tr>`).join('')}</tbody></table>
     <h3>Skills</h3><dl class="skills">${Object.entries(skill).map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
@@ -1457,6 +1574,7 @@ const alertButton = () => !canAlert ? '' : `<button data-alerts>${
 function tradeAlerts(w){
   const over = w.round===ROUNDS-1 && w.into > MATCH_MS+20000;   // same moment the board appears
   const n = over ? w.n : w.n-1, news = over ? closeSeason() : LG.hist[n];
+  if(news?.draft) return draftAlert(w, n, news.draft, over);
   newsNow = news && news.trades.length && seen!==n ? n : null;
   $('news').hidden = !newsNow;
   if(!newsNow) return;
@@ -1466,13 +1584,26 @@ function tradeAlerts(w){
   const rest = news.trades.filter(x=>x!==mine).map(x=>`${x.a} ⇄ ${x.b}`).join(' · ');
   set('news', `<div class="txt"><b>${head}</b>${rest ? (mine?' · Also: ':': ')+rest : ''}</div><button data-news="see">See trades</button><button data-news="ok" aria-label="Dismiss trade news">✕</button>`);
   if(announced.news!==n){ announced.news = n; say(head+(rest?': '+rest:'')); }
-  if(over && alerted!==n){
-    alerted = n;
-    if(document.hidden && alertsOn()) try{
-      const note = new Notification('BITBALL: '+head, { body:rest || 'See the overnight board.', tag:'bitball-trades-'+n });
-      note.onclick = () => { window.focus(); showTrades(); note.close(); };
-    }catch(e){}
-  }
+  if(over) popUp(n, head, rest || 'See the overnight board.', showTrades);
+}
+function popUp(id, head, body, open){
+  if(alerted===id) return; alerted = id;
+  if(document.hidden && alertsOn()) try{
+    const note = new Notification('BITBALL: '+head, { body, tag:'bitball-'+id });
+    note.onclick = () => { window.focus(); open(); note.close(); };
+  }catch(e){}
+}
+// draft nights: one banner when it is coming or live, and another when it is over
+function draftAlert(w, n, d, over){
+  const D = draftState(w), done = D.phase==='done', id = done ? n+.5 : n;
+  newsNow = seen!==id && seen!==n+.5 && page!=='draft' ? id : null;
+  if(page==='draft' && seen!==id && seen!==n+.5){ seen = id; if(SPEED===1) store.set(SEEN, seen); }
+  const mine = d.picks.filter(x=>x.t===fav).map(x=>x.p);
+  const head = D.phase==='soon' ? `Draft Night starts in ${until(D.wait)}` : !done ? 'Draft Night is live' : fav && mine.length ? `★ Your ${fav} drafted ${mine.join(', ')}` : over ? 'Tonight\'s draft is done' : 'New teams, straight from last night\'s draft';
+  if(over) popUp(id+(D.phase==='live'?.2:0), D.phase==='soon' ? 'Draft Night is tonight' : head, 'See who is picking.', ()=>go('draft'));
+  $('news').hidden = !newsNow; if(!newsNow) return;
+  set('news', `<div class="txt"><b>${head}</b></div><button data-go="draft">See the draft</button><button data-news="ok" aria-label="Dismiss draft news">✕</button>`);
+  if(announced.news!==id){ announced.news = id; say(head); }
 }
 // spoken updates for screen readers: scores, half time and the result, not every line of commentary
 const announced = { key:'', score:'', news:0 };
@@ -1484,31 +1615,152 @@ function announceScore(m, s, done, live){
 }
 function newsSeen(){ if(newsNow){ seen = newsNow; if(SPEED===1) store.set(SEEN, seen); } }
 function showTrades(){ newsSeen(); go('teams'); $('trades')?.focus(); $('trades')?.scrollIntoView(); }
+// ═══════════════════════════════════════════
+// WORLD MAP (for show only, never changes a result)
+// ═══════════════════════════════════════════
+// geo: latitude and longitude (the two made-up towns have made-up spots); pin: where the icon sits on the 320 x 184 chart
+const PLACES = {
+  'Swan Lakers':{geo:[33.92,-80.34], pin:[100,108]},
+  'Stand-Ins':{geo:[33.85,134.02], pin:[288,52]},
+  'Double Takes':{geo:[11.03,75.92], pin:[226,122]},
+  'Unlocked Doors':{geo:[58.77,-94.17], pin:[36,26]},
+  'Downstairs Neighbors':{geo:[-29.01,134.75], pin:[270,150]},
+  'Cheese Chasers':{geo:[51.85,-2.15], pin:[134,30]},
+  'Dog Mayors':{geo:[38.94,-84.85], pin:[109,64]},
+  'Overhangs':{geo:[36.86,-5.18], pin:[158,112]},
+  'Tide Apologizers':{geo:[55.4,2.2], pin:[204,30]},
+  'Intramural Champs':{geo:[46.4,-94.2], pin:[37,74]},
+};
+const RAD = Math.PI/180;
+const spot = ([lat,lon]) => [(lon+155)*320/315, (120-Math.log(Math.tan(Math.PI/4+lat*RAD/2))/RAD)*320/315];
+function miles(a, b){                       // as the ball flies
+  const [p,x] = PLACES[a].geo, [q,y] = PLACES[b].geo;
+  const h = Math.sin((q-p)*RAD/2)**2 + Math.cos(p*RAD)*Math.cos(q*RAD)*Math.sin((y-x)*RAD/2)**2;
+  return (Math.round(2*3959*Math.asin(Math.sqrt(h))/10)*10).toLocaleString('en-US');
+}
+// coastlines from Natural Earth (public domain), as run lengths of sea and land for each pixel row
+const LAND = '13 5 2 4 3 5 5 3 u 15 28 7 s l o 6,12 7 1 4 3 1 1 3 5 4 4 4 n 13 27 6 r o o 8,12 c 5 3 2 2 1 d m 14 25 6 r p o 8 1 2,13 2 3 6 5 3 1 3 1 d m 13 25 5 r q p 7 2 4,16 4 e 2 2 c n 12 25 5 r p r 2 1 3 3 3,16 2 m 9 o 12 25 4 r p,v 4 1t 12 23 4 s o,v 7 n 3 10 10 25 3 t p,v 8 g 1 4 5 z 11 23 4 o w t 1,v 9 9 2 4 4 1 5 3 2 2 2 1 4 m z 24 4 n 13 5 4 d 3,v 8 1 1 8 2 4 3 2 4 3 3 1 4 1 4 l x 26 3 o 13 5 5 e 1,v 7 1 2 6 4 4 3 2 4 2 4 1 4 1 4 l x 25 4 d 2 9 1d,u 7 1 6 1 2 1 2 3 6 1 3 3 a 2 1 n x 24 3 e 3 2 1 5 1d c 3,u 6 1 a 1 3 3 5 1 2 4 9 2 3 m u 2 1 24 3 d 4 2 1 6 1c b 8,u 5 2 a 1 3 4 4 2 1 4 f k x 24 4 d 4 2 1 1 4 1 1c b b,u 5 1 b 1 3 5 3 1 2 4 g j x 24 4 d 4 2 1 1 1h b b,v 4 2 e 5 2 2 3 3 g 1 1 j w 23 4 c 4 2 2 1 1i 2 2 1 h,w 2 4 d 9 3 4 i j v 1e 1 q 3 a 6 1 1m 1 l,0 3 y f 8 4 3 j g 2 1 r 1 2 1b 6 o 4 9 6 2 2e,0 4 1 1 10 b 6 5 3 l e t 1e 8 10 6 2 2f,0 9 2 1 d 1 1 1 c e 5 5 6 i e x 18 9 12 5 2 2f,0 e 9 6 1 1 2 1 5 g 2 2 1 4 7 1 2 2 3 a d 3 1 s 17 c u 1 6 5 1 2g,0 g 4 b 1 3 4 e 3 4 1 4 6 3 5 a e 1 2 r 17 f s 3 3 6 1 2g,0 h 2 i 4 8 1 4 3 3 2 3 6 4 5 9 h p 18 j p 5 3 4 1 2g,0 15 1 4 3 1 c 3 1 2 2 5 5 8 h p 19 l g 1 6 6 2 5 1 2f,0 16 5 4 6 2 2 7 2 5 7 7 f p 19 n 5 1 7 2 2 4 1 7 1 5 1 2f,0 15 7 3 1 1 4 b 2 4 5 2 2 7 d m 1c p 4 3 4 n 1 2f,0 1a 1 l 1 6 4 2 2 9 b l 1c r 3 3 2 p 2 2e,0 23 4 2 3 8 b l 1c r 3 2 2 p 2 2f,0 22 9 b 9 k 1c s 4 1 2 p 2 2f,0 1y 1 2 a b 9 j j 1 t k 2 6 3 s 1 2h,0 1y c 6 2 4 9 i c 3 2 1 1 3 r m 4 1 2 3d,0 1z b 6 3 3 a f e a r a 3 a 5 3e,0 1x 1 2 6 b 3 1 b d i 8 q a 4 a 5 3e,0 1x 1 3 5 c e c h a q a 4 a 2 1 2 3e,0 1w 2 4 4 3 1 9 d c j 7 q b 3 b 2 3h,0 1u 4 5 8 8 e b j 6 q b 3 d 1 3h,0 1t 4 3 2 2 8 8 d b m 1 r c 2 3w,0 1t k 7 e 9 1e c 2 3x,0 1s 9 1 c 3 h 8 1e c 3 3x,0 1r 9 1 3 1 1 3 1 1 5 2 h 7 1d c 4 3x,0 1r d 1 1 6 n 7 1d c 4 3x,0 1q g 7 n 6 1d c 4 3u,0 3 1 1m g 9 n 4 1d c 4 3t,0 7 3 1f i 8 o 3 1d d 4 4 2 3l,0 2 1 3 8 1b i 8 4 1 1z d b 3j,0 1 2 1 c 19 h 9 4 2 1y d 6 3j 2 4,0 2 f 19 g a 2 3 1y 4 2 6 6 3d 9 2,0 1 h 19 f g 1m 2 a 2 3 5 8 3b i 1,1 2 i 16 g f 1m 2 f 5 8 3a h 3,0 2 k 16 g f 1k 4 c 1 2 4 5 2 1 39 i 3,m 19 d f 1k 4 b 2 2 4 5 3b i 4,n 19 b g 1l 3 b 2 2 4 5 3a j 4,n 1b 9 h 1k 4 a 1 2 3 7 39 j 5,o 1e 4 j 1h 1 1 4 a 1 2 1 9 38 k 5,p 1d 3 m 1e 3 2 3 9 2 6 2 2 3a k 4,m 2 1 1d 3 n 1c 3 3 3 9 5 1 3h 1 2 2 1 d 4,m 1 3 1c 3 o 1b 3 2 5 5 3u 1 1 d 4,n 1 2 1c 4 n 1b 3 2 6 3 3x d 2,s 1b 2 o 1b 2 3 6 3 3x d 2,s 1c 1 n 1g 7 2 3w 1 1 d 2,s 1y 1 2 1g 5 1 3x 2 1,r 2 1 1v 2 1 1g 2 5 3x 2 2,s 2 1 1m 3 1 6 2 1l 3y 2 2,u 1m 2 2 6 5 1h 40 2 1,v 1 1 1i 1 4 5 7 1d 43 2 1,v 1j 1 4 6 7 1e 41,v 1p 9 1 1 1 1f 15 1 2t 4 1,v 1q 2 1 1o x 1 3 3 2u,w 1p 1 2 1o w 3 2 3 2t,w 1l 3 3 1p e 1 1 1 f 3 3 1 2t 5 1,v 1l 2 2 1s e 3 e 9 2s 5 2,v 1j 4 1 1m 1 6 9 3 3 3 c c 2p 6 4,v 1j 1q d 7 4 3 b d 2k 1 1 7 4,v 1j 1q d 5 1 2 3 5 9 e 2i a 1 1 1,v 1j 1q c a 4 3 9 4 5 5 2h,v 1h 1t 9 8 1 5 3 2 5 2 1 2 2u b 1,v 1f 1u a 8 1 6 1 4 4 3 2m 2 6 d 2,w 1e 1u 9 9 1 7 1 3 3 3 2m 3 1 3 2 d 2,w 1d 1v 9 g 1 5 2 3 2l 7 4 b 2,x 1c 1w 8 d 3 6 2 4 2l 2 1 5 3 9 3,x 1b 1w 2 1 5 7 2 1 3 3 1 6 2 4 2p 4 3 7 5,y 1a 1z 1 6 a m 1 3 2e 6 3 7 4,z 19 1z 3 2 d c 3 7 1 2 2d 7 3 3 8,z 18 20 h q 2d 7 1 4 3 1 2,11 14 21 j o 2f a 1 1 2 1 1,12 13 1z m n 2f 9 2 1 1,13 10 21 p 5 4 b 2g 9 1,13 2 1 x 21 q 4 8 2 2 2 2h 9 1,14 1 2 o 1 1 1 5 21 3p,14 2 1 i 4 2 6 2 20 17 1 f 3 20,15 1 2 g d 3 1y 1p 2 20,15 2 2 e e 3 1w 1b 2 e 3 1y,16 2 2 d f 2 2 1 1t 1c 2 e 4 2 1 1t,17 1 2 d f 2 1v 1d 3 d 1 1 4 1 1 1r,18 1 2 b h 1 1u 1f 2 f 3 2 5 1 4 1h,18 2 2 a k 1 1r 1f 3 e 2 3 b 1g 2 1,19 1 3 9 2b 1h 3 k a 1d 4 1,1e 8 e 1 1 4 1r 1h 3 l a l 2 n,1e 8 k 1 1p 1j 2 l a i 5 g 1 3,1e 9 7 3 a 2 1o 1i 3 j e f 5 f 3 1,1f 8 6 3 f 3 1j 1i 4 h f d 9 c 3 2,1g 8 4 4 g 4 1h 1i 4 g h b a c 3 2,1i e 21 1k 3 e i a b d e 2,1k c 21 1k 4 b k 9 c d e 2,1n 1 2 5 22 1k 4 9 m 7 e 2 2 b b 2,1r a 1v 1n 2 8 o 6 i b b 2,1t 8 1v 1o 1 6 q 6 i b c 3,1x 4 1v 1s t 6 j 1 1 9 b 1,1x 3 c 1 1k 1o x 5 i 2 3 6 g 1,1y 2 a 3 1 2 1i 1o 4 3 p 5 j 1 3 6 d 2,1y 3 8 3 1 6 1 2 1 1 1b 1u q 3 q 2 c 1 3 1,20 2 2 2 2 g 1c 1t q 3 1 1 h 2 5 1 c 1 4 1 2 1,22 2 2 j 1b 1s s 1 1 2 i 1 n 4,23 1 2 k 1b 1r v 2 i 1 l 1 2 2,27 k 1b 1p w 1 j 2 f 1 7 1,27 p 18 9 6 18 1b 2 3 3 d 4,27 q 1m 1 2 14 1d 2 3 3 a 5,27 r 1p 12 1f 3 1 3 9 5,26 s 1p 11 1h 2 2 2 8 6,25 u 1o 10 1j 5 5 a 6 1 2 1,24 u 1p y 1l 4 6 9 2 2 1 2 3 1,24 w 1n x 1n 4 5 9 a 1 4 1,23 11 1j x 1o 4 5 7 3 3 9 3,24 10 1 1 1h v 1q 5 4 7 2 3 b 2 2 4,24 16 1e u 1r 4 9 2 3 3 4 1 5 b,23 18 1e s 1t 3 e 1 1 1 d a 6 1,23 1b 1c r 1u 2 e 1 i 8 2 1 1 2,24 1a 1c r 1w 3 u a 7 1,25 19 1d q 1x 6 q 9 b 1,25 19 1d q 24 2 2 1 1 3 3 2 d 3 3 2,26 17 1e r 2d 2 m 2,26 17 1e r 33 2,27 15 1f s 2v 1,27 14 1g s 8 1 2b 6 4 2,28 12 1g t 8 1 2a 6 5 2,28 12 1g t 7 2 26 1 2 6 6 3,29 11 1g t 6 4 23 b 6 4,2a 10 1f t 5 5 24 d 4 4,2c y 1f s 5 6 22 h 2 5,2d w 1g q 7 6 22 o,2e v 1h o 8 5 22 p,2e v 1i m a 4 21 s,2e u 1j m 9 5 1x x,2e u 1k l 8 5 1w z,2e t 1l m 7 5 1v 12,2e q 1o l 9 4 1v 12,2e o 1q l 9 4 1v 13,2e n 1r j c 1 1x 14,2e m 1t i 2b 13,2d n 1t i 2a 14,2d n 1t h 2b 14,2d n 1u g 2c 13,2d m 1w e 2d 13,2d l 1x d 2e 13,2d l 1y c 2f 12,2d j 20 b 2g c 6 j,2d j 20 a 2h 9 a i,2c j 21 5 1 2 2i 6 1 2 c 1 1 e,2c e 2 2 23 1 2p 3 h 1 1 e,2c f 5j c,2b h 5j b,2b h 5k a,2b g 5l 8,2b f 5p 1 1 2,2b b,2b b,2a c 5u 1 2 1,2a 9 5y 3,2a 1 1 9 5w 3,2a a 5x 2,2b 8,2a 9,2a 8,29 8,29 8,2a 9,29 a,29 9,29 8 3u 2,29 8,29 6,29 6,29 7 8 3';
+function pixels(w, h, draw){
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
+  draw((x,y,a,b,color)=>{ g.fillStyle = color; g.fillRect(Math.round(x),Math.round(y),Math.round(a),Math.round(b)); });
+  return `url(${c.toDataURL()})`;
+}
+const memo = f => { const kept = {}; return key => kept[key] || (kept[key] = f(key)); };
+const chart = memo(() => pixels(320, 184, R => {
+  ['#0d1626','#101c30','#13233b','#101c30','#0d1626'].forEach((c,i)=>{ R(0,i*37,320,37,c); if(i) for(let x=0;x<320;x+=2) R(x+i%2,i*37-1,1,1,c); });
+  const land = LAND.split(',').map(r=>{ const row = new Uint8Array(320); let x = 0, on = 0; if(r) for(const n of r.split(' ')){ const k = parseInt(n,36); if(on) row.fill(1,x,x+k); x += k; on ^= 1; } return row; });
+  const at = (x,y) => land[y]?.[x] ? 1 : 0, r = seeded('chart');
+  for(let y=0;y<184;y++) for(let x=0;x<320;x++){
+    if(at(x,y)) R(x,y,1,1, !at(x,y-1) ? '#5d7a72' : !at(x,y+1)||!at(x+1,y) ? '#2b4043' : r()<.06 ? '#48645f' : '#3c5552');
+    else if(at(x,y-1)) R(x,y,1,1,'#0a111d');
+  }
+}));
+// one 320 x 56 scene per town
+const scene = memo(t => pixels(320, 56, R => {
+  const r = seeded('scene-'+t), n = (a,b) => a+Math.floor(r()*(b-a+1)), any = l => l[n(0,l.length-1)];
+  const sky = cs => cs.forEach((c,i)=>{ const h = 48/cs.length; R(0,i*h,320,h+1,c); if(i) for(let x=i%2;x<320;x+=2) R(x,i*h-1,1,1,c); });
+  const hills = (base,amp,len,c,o=0) => { for(let x=0;x<320;x++){ const y = base-amp*Math.sin((x+o)/len)-amp*.5*Math.sin((x+o)/len*2.3); R(x,y,1,56-y,c); } };
+  const ground = (c,d) => { R(0,47,320,9,c); for(let i=0;i<90;i++) R(n(0,318),n(49,55),n(1,3),1,d); };
+  const orb = (x,y,s,c) => { for(let j=-s;j<=s;j++){ const w = Math.round(Math.sqrt(s*s+s-j*j)); R(x-w,y+j,w*2,1,c); } };
+  const pine = (x,y,h,c) => { for(let k=0;k<h;k++){ const w = (k%5)/1.3+k/5+1; R(x-w,y-h+k,w*2,1,c); } R(x-1,y,2,2,'#3a2a1c'); };
+  const house = (x,y,w,h,wall,roof,lit='#ffe08a') => { R(x,y-h,w,h,wall); for(let k=0;k<w/2+1;k++) R(x-1+k,y-h-1-k/1.6,w+2-2*k,1,roof); R(x+w/2-2,y-6,4,6,'#2a1c16'); R(x+2,y-h+2,3,3,lit); R(x+w-5,y-h+2,3,3,lit); };
+  if(t==='Swan Lakers'){ sky(['#f2c9a0','#f0dcb8','#cfe0d4','#a9cdd0']); hills(33,3,26,'#6d9a86'); R(0,36,320,20,'#4f8c9c'); for(let i=0;i<70;i++) R(n(0,316),n(38,55),n(2,7),1,any(['#7fb4bc','#3f7888']));
+    for(const x of [22,58,92,236,270,304]){ const h=n(28,34); R(x,44-h,3,h,'#5a4636'); R(x-2,40,7,5,'#5a4636'); for(let k=0;k<7;k++) R(x-n(5,11),44-h+k*2-6,n(14,22),2,any(['#4d7a4f','#3b6442'])); for(let k=0;k<4;k++) R(x+n(-8,8),46-h+n(4,8),1,n(3,8),'#9ab09a'); }
+    for(const [x,y,c,f] of [[128,42,'#fff',1],[160,46,'#fff',1],[194,41,'#2a2a30',-1]]){ R(x,y,14,4,c); R(x+1,y-1,11,1,c); R(x+(f>0?12:-1),y-8,3,9,c); R(x+(f>0?14:-3),y-8,3,2,c); R(x+(f>0?17:-5),y-7,2,1,'#e8762c'); R(x,y+4,14,1,'#ffffff60'); }
+    for(let x=0;x<320;x+=n(6,11)){ R(x,49,1,7,'#3f7a45'); R(x-1,47,3,2,any(['#7a4fc0','#a07ae0','#f0d060'])); } }
+  if(t==='Stand-Ins'){ sky(['#bcd4dc','#d6e4dc','#e8ecd8','#f2efd6']); hills(24,9,40,'#7fa79a'); hills(34,7,28,'#4f8468',30); hills(42,4,20,'#356b4c',70);
+    for(let i=0;i<16;i++) pine(n(0,319),n(36,42),n(8,13),any(['#2a5a40','#2f6648'])); for(const x of [40,232,278]){ R(x,34,26,13,'#cbb89a'); for(let k=0;k<8;k++) R(x-4+k,33-k,34-2*k,1,k%2?'#6b5a4a':'#5a4a3c'); R(x+4,38,7,6,'#f4ecd8'); R(x+15,38,7,6,'#f4ecd8'); } ground('#6c8a4c','#86a45e');
+    R(84,45,140,2,'#7a5c40'); for(let i=0;i<12;i++){ const x=88+i*11, c=['#c0503c','#4a6fb0','#8a5cb0','#d9a03c','#4f8a5a'][i%5]; R(x,38,7,8,c); R(x+1,32,5,6,'#f0dcc0'); R(x,30+i%2,7,3,['#5a3a28','#e8d48a','#333'][i%3]); R(x+2,35,1,1,'#111'); R(x+4,35,1,1,'#111'); R(x+1,46,2,3,'#3a3a44'); R(x+4,46,2,3,'#3a3a44'); } }
+  if(t==='Double Takes'){ sky(['#f0a868','#f6c888','#f8e0b0','#d8e8c8']); 
+    const twin = f => { f(x=>x,1); f(x=>319-x,-1); };       // everything here comes in pairs
+    twin((X,d)=>{ const P=(x,y,w,h,c)=>R(d>0?x:320-x-w,y,w,h,c); for(let x=0;x<160;x++){ const y=38-4*Math.sin(x/22); P(x,y,1,56-y,'#5f9a5a'); }
+      for(const [x,h] of [[18,34],[46,28],[128,32]]){ for(let k=0;k<h;k++) P(x+k/9,46-k,2,1,'#7a5636'); const tx=x+h/9, ty=46-h; for(const [a,b,l] of [[-11,2,11],[-8,-1,9],[1,-1,10],[2,2,11],[-7,5,5],[4,5,6]]) P(tx+a,ty+b,l,2,'#2f7a44'); P(tx-1,ty+3,3,2,'#8a5a30'); }
+      P(74,30,34,17,'#f0e4c8'); for(let k=0;k<9;k++) P(70+k*1.6,29-k,42-k*3.2,1,k%2?'#b8553c':'#a0452f'); P(88,37,7,10,'#5a3a28'); P(78,34,6,6,'#4a86a0'); P(99,34,6,6,'#4a86a0');
+      P(140,37,6,7,'#d0607a'); P(141,32,4,5,'#8a5a3c'); P(141,31,4,2,'#1c1614'); P(141,44,2,4,'#3a2a3a'); P(144,44,2,4,'#3a2a3a'); });
+    R(0,47,320,9,'#6fae52'); for(let y=49;y<56;y+=3) for(let x=y%2;x<320;x+=4) R(x,y,2,1,'#a8d47a'); }
+  if(t==='Unlocked Doors'){ sky(['#071326','#0c2038','#12304a','#1d4a5c']); for(let i=0;i<60;i++) R(n(0,319),n(0,30),1,1,'#fff'); for(let x=0;x<320;x++){ const y=11+6*Math.sin(x/26)+3*Math.sin(x/9); R(x,y,1,9+4*Math.sin(x/13),'#3fd09060'); R(x,y,1,3,'#a0ffd0b0'); }
+    hills(43,2,30,'#b8ccd8'); for(const x of [16,52,286]) house(x,46,22,12,any(['#8a3c34','#3c5a78']),'#e8f0f4'); ground('#e4eef2','#c2d4de');
+    for(const [x,c] of [[92,'#b84a3a'],[150,'#3a6ea0'],[242,'#c09a30']]){ R(x,41,30,7,c); R(x+6,36,16,5,c); R(x+8,37,5,4,'#bfe0ec'); R(x+15,37,5,4,'#bfe0ec'); R(x+12,41,8,7,'#ffe9a8'); R(x+20,38,3,11,c); R(x+4,47,5,4,'#15151a'); R(x+23,47,5,4,'#15151a'); }
+    R(196,37,26,9,'#f4f1e6'); R(217,33,10,7,'#f4f1e6'); R(219,31,2,2,'#f4f1e6'); R(226,36,3,3,'#f4f1e6'); R(228,36,2,1,'#15151a'); R(223,35,1,1,'#15151a'); for(const x of [197,203,212,218]) R(x,45,4,6,x%2?'#f4f1e6':'#dcd8c8'); }
+  if(t==='Downstairs Neighbors'){ sky(['#2f6fb0','#6fa8cc','#c8d4c0','#f0c890']); orb(262,9,6,'#fff2c0'); hills(30,3,40,'#d88a50'); R(0,33,320,23,'#c06a38'); for(let i=0;i<120;i++) R(n(0,316),n(34,55),n(2,5),1,any(['#d07a44','#a85a30']));
+    for(const x of [30,66,250,288]) for(let k=0;k<10;k++) R(x-k*1.5,24+k,k*3+2,1,k%3?'#f0d0a0':'#dcb480'); for(const x of [104,160,214]){ R(x,20,3,13,'#d8d8d8'); R(x-1,18,5,2,'#a8a8a8'); }
+    for(const [x,w] of [[24,54],[92,60],[166,56],[236,62]]){ R(x,39,w,13,'#5a2e1c'); R(x+1,40,w-2,11,'#7c4428'); R(x+4,43,5,8,'#2a160e'); R(x+w-14,41,8,5,'#ffd88a'); R(x+w/2-4,48,12,3,'#3c6ea0'); R(x+w/2-4,46,3,2,'#fff'); R(x+w/2-6,40,1,3,'#ffe9a8'); } for(let i=0;i<14;i++) R(n(0,318),n(53,55),2,1,any(['#7fe0e0','#ff9ad0','#b0ffb0'])); }
+  if(t==='Cheese Chasers'){ sky(['#8fb0c4','#aac6d0','#c8dad8','#dde6d6']); for(const [x,y] of [[210,7],[262,13],[150,5]]){ R(x,y,26,4,'#f4f6f4'); R(x+6,y-2,13,2,'#f4f6f4'); } hills(43,2,30,'#8fb47c');
+    for(let x=0;x<210;x++){ const y = 4+Math.pow(x/210,1.25)*44; R(x,y,1,56-y,'#4f9444'); R(x,y,1,2,'#7cc060'); if(x%7===0) R(x,y+n(5,16),2,1,'#3d7a36'); } R(0,47,320,9,'#4f9444'); for(let i=0;i<60;i++) R(n(0,318),n(49,55),2,1,'#7cc060');
+    const on = x => 4+Math.pow(x/210,1.25)*44; orb(150,on(150)-7,6,'#e8b030'); orb(150,on(150)-7,4,'#ffd860'); R(140,on(140)-10,4,1,'#fff'); R(136,on(136)-6,5,1,'#fff');
+    for(const [x,c] of [[116,'#d04a4a'],[92,'#4a6ad0'],[70,'#e8e0d0'],[40,'#9a4ab0']]){ const y=on(x); R(x,y-5,7,4,c); R(x+7,y-6,4,4,'#e8b890'); R(x-3,y-7,3,2,'#33405a'); R(x+4,y-9,2,4,c); } for(const x of [226,254,284]) house(x,47,20,11,'#d8c8a4','#8a5a40'); }
+  if(t==='Dog Mayors'){ sky(['#6a90b8','#94b4c8','#c8d4c4','#f0dcb0']); hills(30,6,30,'#5c8a54'); hills(36,3,17,'#4a7446',50); R(0,38,320,10,'#8a8468'); for(let i=0;i<50;i++) R(n(0,314),n(39,46),n(3,8),1,any(['#a8a284','#746e56'])); 
+    R(216,37,44,5,'#f0ece0'); R(222,32,32,5,'#f0ece0'); R(226,26,3,6,'#333'); R(236,26,3,6,'#333'); R(260,34,6,9,'#c0402c'); for(let x=219;x<256;x+=5) R(x,38,2,2,'#4a5a6a'); ground('#6a9a50','#84b464');
+    R(84,22,58,26,'#f4f0e4'); for(let y=24;y<48;y+=3) R(84,y,58,1,'#d8d2c2'); for(let k=0;k<8;k++) R(82+k*2,21-k,62-k*4,1,'#7a4a3c'); R(92,25,42,6,'#b83c2c'); for(let x=95;x<131;x+=5) R(x,27,3,2,'#fff'); R(80,33,66,2,'#7a4a3c'); for(const x of [82,102,122,142]) R(x,35,2,13,'#fff'); R(109,37,8,11,'#5a3428'); R(90,37,8,6,'#7aa0b0'); R(128,37,8,6,'#7aa0b0');
+    R(166,41,14,6,'#9a6434'); R(178,35,8,8,'#9a6434'); R(177,35,2,6,'#6a4020'); R(186,39,3,3,'#9a6434'); R(188,39,2,1,'#111'); R(183,37,1,1,'#111'); R(162,38,5,2,'#9a6434'); for(const x of [167,176]) R(x,46,3,4,'#7a4c26'); R(178,43,8,1,'#e0b030'); R(177,32,10,2,'#222'); R(179,27,6,5,'#222'); }
+  if(t==='Overhangs'){ sky(['#4a90c8','#78b0d4','#a8cce0','#d0e0e0']); R(0,47,320,9,'#c8b490'); for(let i=0;i<60;i++) R(n(0,317),n(49,55),n(2,4),1,'#ac9670');
+    for(let x=4;x<316;x+=22){ const h=n(18,24); R(x,47-h,21,h,any(['#fbf8ee','#f2eee0','#fffdf4'])); R(x,46,21,1,'#d0c8b0'); R(x+8,38,5,9,any(['#6a4428','#3c6a8a','#4a7a4a'])); R(x+2,31,4,5,'#3a4a5a'); R(x+15,31,4,5,'#3a4a5a'); R(x+1,36,6,1,'#7a4a2a'); R(x+14,36,6,1,'#7a4a2a'); for(let k=0;k<3;k++) R(x+15+k*1.5,35,1,1,'#e04a6a'); }
+    for(let x=0;x<320;x++){ const y = 23+4*Math.sin(x/19)+2*Math.sin(x/7); R(x,3+2*Math.sin(x/33),1,y-3,'#b08a5c'); R(x,y-3,1,3,'#6a4c30'); R(x,y,1,2,'#3c2c2050'); } for(let i=0;i<110;i++) R(n(0,314),n(7,19),n(3,10),1,any(['#c8a070','#94704a'])); for(let i=0;i<14;i++) R(n(0,314),n(2,5),n(3,7),2,'#5c8a4a'); }
+  if(t==='Tide Apologizers'){ sky(['#4c5864','#66747e','#84929a','#a8b2b4']); for(let i=0;i<12;i++) R(n(-20,300),n(3,24),n(30,70),2,'#b8c0c03c'); R(0,34,320,22,'#3c5a68'); for(let i=0;i<80;i++) R(n(0,314),n(36,55),n(3,9),1,any(['#5a7c8a','#2e4854','#c8d8dc80']));
+    R(0,38,96,18,'#5a5a50'); R(0,38,96,1,'#7c7c6c'); for(const x of [6,30,54]) house(x,39,20,11,any(['#8a8478','#70707a','#7a6a60']),'#3a3a42'); R(80,14,9,24,'#e4e0d4'); R(80,20,9,4,'#b04438'); R(80,29,9,4,'#b04438'); R(79,9,11,5,'#333'); R(81,10,7,3,'#ffe9a0'); for(let k=0;k<50;k++) R(90+k,11-k/16,1,1+k/7,'#ffe9a030');
+    R(96,41,122,2,'#5c4838'); for(let x=100;x<218;x+=13) R(x,42,2,12,'#42342a'); for(const [x,c] of [[132,'#c89a30'],[156,'#4a6a8a'],[180,'#8a4a4a'],[202,'#c89a30']]){ R(x+1,34,5,7,c); R(x+4,30,4,4,'#e0b898'); R(x+3,29,5,2,c); R(x+6,35,3,1,'#e0b898'); } }
+  if(t==='Intramural Champs'){ sky(['#7ab0d0','#a0c8d8','#c8dcd8','#ece8cc']); hills(26,4,30,'#6a9a74'); for(let i=0;i<30;i++) pine(n(0,319),n(30,38),n(9,15),any(['#2c5c40','#356a4a','#28523a']));
+    R(24,14,54,34,'#6a645c'); for(let i=0;i<20;i++) R(n(24,70),n(15,46),n(3,7),1,'#857e74'); R(38,14,24,34,'#d4ecf4'); for(let x=39;x<62;x+=3) R(x,n(14,22),1,n(14,24),'#fff'); R(32,45,38,3,'#fff'); ground('#5a9048','#74aa5c'); R(20,48,60,5,'#7ab8d0');
+    for(const [x,c] of [[108,'#b8604a'],[136,'#d0b890'],[204,'#7a8aa0'],[234,'#c08a5a'],[268,'#a85048']]){ R(x,28,26,19,c); R(x-1,26,28,2,'#4a3c34'); R(x+3,31,5,5,'#ffe9b0'); R(x+17,31,5,5,'#ffe9b0'); R(x+3,39,20,2,'#f0ece0'); R(x+10,41,6,6,'#33261e'); }
+    R(165,18,1,29,'#5a4a3c'); R(201,18,1,29,'#5a4a3c'); R(166,20,35,10,'#f0c430'); R(166,29,35,1,'#a07c14'); for(const [x,y,w,h] of [[172,22,1,6],[176,22,3,3],[176,22,1,3],[178,22,1,6],[182,22,3,6],[188,22,4,1],[191,22,1,3],[189,25,1,3]]) R(x,y,w,h,'#7a1c1c'); R(183,24,1,1,'#f0c430'); R(183,26,1,1,'#f0c430'); }
+  if(t==='pit'){ sky(['#0a0a14','#141428','#20203c','#2c2c50']); for(let y=14;y<44;y+=4) for(let x=(y%8)/2;x<320;x+=4) if(r()<.85) R(x,y,2,2,any(['#5a4a7a','#7a5a5a','#4a6a7a','#8a7a5a','#3a3a5a'])); 
+    for(const x of [30,110,206,286]){ R(x-1,0,3,3,'#fff'); for(let k=0;k<44;k+=2) R(x-k/3,3+k,k/1.5+1,1,'#fff6c81c'); } R(0,42,320,5,'#3a3a4a'); R(0,42,320,1,'#8a8a9c');
+    for(const x of [58,262]){ R(x-1,30,3,18,'#7a7a8a'); for(let a=0;a<40;a++){ const q=a*Math.PI/20; R(x+11*Math.cos(q),19+11*Math.sin(q),2,2,'#f0c430'); } } ground('#4a4458','#5c566c'); for(let k=0;k<4;k++){ R(160-k*7,48+k,k*14+2,1,'#7fd4ff'); R(160-k*7,55-k,k*14+2,1,'#7fd4ff'); } }
+}));
+const FOCUS = { 'Swan Lakers':142, 'Stand-Ins':150, 'Double Takes':108, 'Unlocked Doors':186, 'Downstairs Neighbors':126, 'Cheese Chasers':134, 'Dog Mayors':146, 'Overhangs':150, 'Tide Apologizers':106, 'Intramural Champs':182, pit:160 };   // where the player stands in each scene
+const stageOf = host => { const k = host||'pit'; return `background-image:${scene(k)};--x:${FOCUS[k]}`; };
+const venue = m => m.host ? `at ${TOWNS[m.host].town}` : 'at the Pit';
+let seat = null;                            // the town picked on the map
+function mapPage(w, season, finished){
+  const t = seat || fav || 'Swan Lakers', done = finished>w.round, k = done ? w.round+1 : w.round;
+  // never shows a pairing before it is settled
+  const trips = k<ROUNDS && (k<9 || finished>=k) ? season.rounds[k] : [], mine = trips.find(m=>m.T1===t||m.T2===t), foe = mine && (mine.T1===t ? mine.T2 : mine.T1);
+  const path = m => { const [a,b] = spot(PLACES[m.T1].geo), [c,d] = spot(PLACES[m.T2].geo), up = Math.min(b,d)-Math.min(34, Math.hypot(c-a,d-b)*.22);
+    return `<path d="M${a.toFixed(1)} ${b.toFixed(1)}Q${((a+c)/2).toFixed(1)} ${up.toFixed(1)} ${c.toFixed(1)} ${d.toFixed(1)}" class="${m===mine?'on':''}"></path>`; };
+  const tie = g => { const [a,b] = spot(PLACES[g].geo), [x,y] = PLACES[g].pin; return `<line x1="${a.toFixed(1)}" y1="${b.toFixed(1)}" x2="${x}" y2="${y}"></line>`; };
+  const dot = g => { const [a,b] = spot(PLACES[g].geo); return `<rect x="${(a-2).toFixed(1)}" y="${(b-2).toFixed(1)}" width="4" height="4" fill="${TOWNS[g].dark}"></rect>`; };
+  const pin = g => { const [x,y] = PLACES[g].pin; return `<button type="button" class="pin" data-seat="${g}" aria-pressed="${g===t}" style="left:${(x/3.2).toFixed(2)}%;top:${(y/1.84).toFixed(2)}%"><img src="${ICONS[g]}" alt=""><span>${TOWNS[g].town}</span></button>`; };
+  const rows = finished ? table(season.rounds, finished) : [], rank = rows.findIndex(r=>r.t===t), rec = rows[rank], many = (n, one, more) => `${n} ${n===1?one:more}`;
+  const news = mine ? `<b>${done ? `${roundShort(k)}:` : w.live ? 'Playing now:' : 'This round:'}</b> ${!mine.host ? `against the ${foe} in the Pit` : mine.host===t ? `hosting the ${foe}, who came ${miles(t,foe)} miles` : `visiting the ${foe} in ${TOWNS[foe].town}, ${miles(t,foe)} miles from home`}`
+    : k>=ROUNDS ? `The season is over. The next one starts in ${until(w.wait)}.` : 'Out of the playoffs this season.';
+  return `<h2 class="title">Map</h2><p>${trips.length ? `Lines join the towns that meet in ${k===10?'the championship':k===9?'the semifinals':roundShort(k)}${k>=9?', held in the Pit':''}. ` : ''}Choose a town to visit.</p>
+    <section class="card chart w8" aria-label="World map"><div class="sheet" style="background-image:${chart('world')}"><svg viewBox="0 0 320 184" aria-hidden="true">${TEAMS.map(tie).join('')}${trips.filter(m=>m!==mine).map(path).join('')}${mine?path(mine):''}${TEAMS.map(dot).join('')}</svg>${TEAMS.map(pin).join('')}</div></section>
+    <section class="card town w4" aria-label="Chosen town"><div class="view" style="background-image:${scene(t)}" aria-hidden="true"></div>
+      <h3>${TOWNS[t].town}</h3><div class="sub">${TOWNS[t].where}</div><div class="home" style="color:${colorOf(t)}">Home of the ${label(t)}</div><p>${TOWNS[t].lore}</p>
+      <ul class="facts"><li>${news}</li>${rec?`<li><b>This season:</b> ${many(rec.w,'win','wins')}, ${many(rec.l,'loss','losses')}, ${many(rec.d,'tie','ties')} (place ${rank+1})</li>`:''}</ul>
+      <div class="bar" style="margin-bottom:0"><button type="button" data-visit="${t}">Meet the team</button><button type="button" data-fav="${t}" aria-pressed="${fav===t}">${deco(fav===t?'★ ':'☆ ')}Follow${vh(' '+t)}</button></div></section>`;
+}
 function tablePage(season, finished){
   const league = `<section class="card w7"><h3>League table</h3>${standings(season, finished)}</section>`;
   const playoffs = `<section class="card w5"><h3>Playoffs</h3>${bracket(season, finished)}</section>`;
   return `<h2 class="title">Standings</h2><p>Season ${LG.n}, ${finished ? `after ${finished>=ROUNDS?'the championship':finished===10?'the semifinals':`Round ${finished}`}` : 'before the first round'}</p>${finished>=9 ? playoffs+league : league+playoffs}${leaderBoard(finished)}`;
 }
 function teamsPage(w, finished){
-  const news = finished>=ROUNDS ? tradeNews("Tonight's trades", closeSeason()) : LG.hist[w.n-1] ? tradeNews("Last night's trades", LG.hist[w.n-1]) : '';
+  const D = draftState(w), tonight = D?.tonight, fresh = tonight || LG.hist[w.n-1]?.draft;
+  const draft = `<section class="card"><h3>Draft Night</h3><p>${tonight ? (D.phase==='soon' ? `Starts in ${until(D.wait)}.` : D.phase==='live' ? `Pick ${D.count+1} of ${D.d.picks.length} is coming up.` : 'The draft is done, and the new teams debut next season.') : LG.hist[w.n-1]?.draft ? 'New teams today, straight from the draft.' : `Every seventh season, teams start over. The next draft is ${draftWhen(w)}.`}</p><div class="bar" style="margin-bottom:0"><button type="button" data-go="draft">${tonight ? 'Go to the draft' : D ? 'See the last draft' : 'How the draft works'}</button></div></section>`;
+  const news = draft + (fresh ? '' : finished>=ROUNDS ? tradeNews("Tonight's trades", closeSeason()) : LG.hist[w.n-1] ? tradeNews("Last night's trades", LG.hist[w.n-1]) : '');
   const caps = capsAt(finished);
   return `<h2 class="title">Teams</h2><p>Follow a team to open its game first each round.</p>${news}`+
-    TEAMS.map(t=>`<section class="card team w6" style="border-color:${colorOf(t)}"><div class="top"><h3 style="color:${colorOf(t)}">${label(t)}</h3><button type="button" data-fav="${t}" aria-pressed="${fav===t}">${deco(fav===t?'★ ':'☆ ')}Follow${vh(' '+t)}</button></div><div class="sub">${TOWNS[t].town}, ${TOWNS[t].where}</div><p>${TOWNS[t].lore}</p><ul class="squad">${loadTeam(t, caps).map(p=>`<li>${face(p.name, p.team, p.keeper)}<div>${plink(p.name)}${p.keeper||p.captain?`<div class="tag${p.captain?' cap':''}">${[p.captain?'Captain':'',p.keeper?'Keeper':''].filter(Boolean).join(', ')}</div>`:''}</div></li>`).join('')}</ul></section>`).join('')+
+    TEAMS.map(t=>`<section class="card team w6" id="team-${TEAMS.indexOf(t)}" tabindex="-1" style="border-color:${colorOf(t)}"><div class="top"><h3 style="color:${colorOf(t)}">${label(t)}</h3><button type="button" data-fav="${t}" aria-pressed="${fav===t}">${deco(fav===t?'★ ':'☆ ')}Follow${vh(' '+t)}</button></div><div class="sub">${TOWNS[t].town}, ${TOWNS[t].where}</div><p>${TOWNS[t].lore}</p><ul class="squad">${loadTeam(t, caps).map(p=>`<li>${face(p.name, p.team, p.keeper)}<div>${plink(p.name)}${p.keeper||p.captain?`<div class="tag${p.captain?' cap':''}">${[p.captain?'Captain':'',p.keeper?'Keeper':''].filter(Boolean).join(', ')}</div>`:''}</div></li>`).join('')}</ul></section>`).join('')+
     `<section class="card"><details><summary>How the league works</summary><dl>
         <dt>Schedule</dt><dd>A round starts every hour, on the hour. Games last ${MATCH_MS/60000} minutes. Each day is one season of ${ROUNDS} rounds. Everyone sees the same games.</dd>
-        <dt>Playoffs</dt><dd>After 9 rounds, the top 4 teams play the semifinals, then the championship.</dd>
+        <dt>Home games</dt><dd>Every team hosts four or five of its nine games. Playing at home gives no advantage.</dd>
+        <dt>Playoffs</dt><dd>After 9 rounds, the top 4 teams play the semifinals, then the championship, all in the Pit.</dd>
         <dt>Coups</dt><dd>At half time, a more charismatic teammate may challenge the captain. From Season ${COUPS_STICK_FROM}, whoever wins stays captain after the game.</dd>
         <dt>Loyalty</dt><dd>Wins and captaincy raise it. Losing streaks, orange cards and coups wear it down.</dd>
         <dt>Trades</dt><dd>After the championship, the least loyal players may ask out. Up to two trades happen each night.</dd>
+        <dt>Draft Night</dt><dd>Every seventh season, teams keep their captain and keeper and draft the rest. It replaces that night's trades.</dd>
         <dt>Keepers</dt><dd>New keepers start at 0 and improve the longer they guard one town's ring, up to their personal best.</dd>
+        <dt>Skills</dt><dd>From Season ${SKILLS_FROM}, every skill has a job. Strength: breaking away for a solo run. Dexterity: shooting and chasing. Wisdom: catching passes and staying on your feet. Magic: trick shots and penalties. Dark magic: tackles. Charisma: captains' speeches, and lifting the team after a goal.</dd>
         <dt>Warned</dt><dd>A warned player has fouled someone. Fouling the same opponent again means an orange card: out until half time, or out for good in the second half.</dd>
       </dl></details><div class="opts">${alertButton()}${installHelp()}</div></section>`;
 }
 function upNext(w, season){
   if(w.round===ROUNDS-1) return `<h3>${deco('🏆 ')}The ${season.champion} win Season ${w.n}</h3><p>Season ${w.n+1} starts in <b>${until(w.wait)}</b>.</p>
-    <div class="bar"><button type="button" data-go="table">See the final bracket</button><button type="button" data-news="see">See tonight's trades</button></div>`;
-  const rows = table(season.rounds, w.round+1), rec = t => { const x = rows.find(r=>r.t===t); return `<div>${label(t)}${t===fav?deco(' ★'):''}<div class="sub">${x.w}-${x.l}-${x.d}${vh(' wins, losses, ties')}</div></div>`; };
-  return `<h3>${roundShort(w.round+1)} ${w.round===8?'start':'starts'} in <span style="white-space:nowrap">${until(w.wait)}</span></h3>${season.rounds[w.round+1].map(g=>`<div class="fix">${rec(g.T1)}<span class="sub">v</span>${rec(g.T2)}</div>`).join('')}`;
+    ${isDraft(w.n) ? (D=>`<p style="margin-top:8px"><b>Draft Night</b> ${D.phase==='soon' ? `starts in ${until(D.wait)}.` : D.phase==='live' ? `is live. Pick ${D.count+1} of ${D.d.picks.length} is next.` : 'is done.'}</p>`)(draftState(w) || { phase:'soon', wait:DRAFT_AT-w.into }) : ''}
+    <div class="bar"><button type="button" data-go="table">See the final bracket</button>${isDraft(w.n) ? '<button type="button" data-go="draft">Go to the draft</button>' : '<button type="button" data-news="see">See tonight\'s trades</button>'}</div>`;
+  const rows = table(season.rounds, w.round+1), rec = (t, g) => { const x = rows.find(r=>r.t===t); return `<div>${label(t)}${t===fav?deco(' ★'):''}<div class="sub">${x.w}-${x.l}-${x.d}${vh(' wins, losses, ties')}${g.host===t?', home':''}</div></div>`; };
+  return `<h3>${roundShort(w.round+1)} ${w.round===8?'start':'starts'} in <span style="white-space:nowrap">${until(w.wait)}</span></h3>${w.round>=8?'<p>Held in the Pit.</p>':''}${season.rounds[w.round+1].map(g=>`<div class="fix">${rec(g.T1, g)}<span class="sub">v</span>${rec(g.T2, g)}</div>`).join('')}`;
 }
 function render(){
   const w = where();
@@ -1547,15 +1799,15 @@ function render(){
   document.title = `${rep?'Replay: ':''}${newsNow?'⇄ ':''}${s.sa}–${s.sb} ${m.T1} v ${m.T2} · BITBALL`;
   const rosters = [loadTeam(m.T1), loadTeam(m.T2)];
   rosters.forEach((team,side)=>team.forEach((p,k)=>{ p.captain = s.r[side*5+k][4]; }));
-  const team = (t, x, fouls, passes) => `<div class="side-${x}"><div class="sub">${TOWNS[t].town}</div><div class="team-name">${label(t)}</div>${over?'':
+  const team = (t, x, fouls, passes) => `<div class="side-${x}"><div class="sub">${TOWNS[t].town}${m.host===t?' (home)':''}</div><div class="team-name">${label(t)}</div>${over?'':
     `<div class="sub ball${s.pos===x.toUpperCase()?'':' no'}">Has the ball</div><div class="meter">${pips('Fouls', fouls,'foul')}${pips('Passes', passes, x)}</div>`}</div>`;
   set('match', `${team(m.T1,'a',s.fa,s.pa)}<div class="mid"><div class="pts"><span class="pts-a">${s.sa}</span><i aria-hidden="true">–</i><span class="pts-b">${s.sb}</span></div>${
-    over ? 'Final' : clockAt(log, progress)}${over && !rep ? `<br><button type="button" style="margin-top:6px" data-recap="${w.round}-${pick}">Recap</button>` : ''}</div>${team(m.T2,'b',s.fb,s.pb)}`);
+    over ? 'Final' : clockAt(log, progress)}${m.host?'':'<div class="sub">At the Pit</div>'}${over && !rep ? `<br><button type="button" style="margin-top:6px" data-recap="${w.round}-${pick}">Recap</button>` : ''}</div>${team(m.T2,'b',s.fb,s.pb)}`);
   announceScore(m, s, over, rep ? rep.speed===1 : w.live);
   // spotlight: portrait of whoever made the latest action
   const x = log[i].act;
-  if(!paused || rep || shown.key!==m.seed) set('spot', x ? `<div class="frame ${x.side}">${face(x.name, x.side==='a'?m.T1:m.T2, x.name===LG.goal[x.side==='a'?m.T1:m.T2].p)}</div><div class="who"><div class="sub">${x.side==='a'?m.T1:m.T2}</div><div class="spot-name t${x.side}">${plink(x.name)}</div><div class="spot-act">${x.what}</div></div>`
-    : `<div class="frame"></div><div class="who"><div class="spot-act">Waiting for tip off</div></div>`);
+  if(!paused || rep || shown.key!==m.seed) set('spot', x ? `<div class="frame ${x.side}" style="${stageOf(m.host)}">${face(x.name, x.side==='a'?m.T1:m.T2, x.name===LG.goal[x.side==='a'?m.T1:m.T2].p)}</div><div class="who"><div class="sub">${x.side==='a'?m.T1:m.T2}</div><div class="spot-name t${x.side}">${plink(x.name)}</div><div class="spot-act">${x.what}</div></div>`
+    : `<div class="frame" style="${stageOf(m.host)}"></div><div class="who"><div class="spot-act">Waiting for tip off</div></div>`);
 
   // feed: append what has happened since last frame (or backfill on join)
   const feed = $('feed');
@@ -1581,7 +1833,7 @@ function render(){
   let show = rep && sub!=='rosters' ? 'feed' : sub || (done && w.into > MATCH_MS+20000 ? 'next' : 'feed');
   if((show==='rosters' && !phone.matches) || (show==='next' && !done)) show = 'feed';
   $('live').hidden = page!=='live'; $('page').hidden = page==='live';
-  document.querySelectorAll('#nav button').forEach(b=>{ if(b.dataset.go===page) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); });
+  document.querySelectorAll('#nav button').forEach(b=>{ if(b.dataset.go===page || (page==='draft' && b.dataset.go==='teams')) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); });
   document.querySelectorAll('[data-sub]').forEach(b=>b.setAttribute('aria-pressed', b.dataset.sub===show));
   document.querySelector('[data-sub="next"]').hidden = !done || !!rep;
   // only offer a choice when there is one
@@ -1599,8 +1851,8 @@ function render(){
   const finished = w.round + (done?1:0);
   if(openPlayer) set('player', playerPage(openPlayer, finished));
   if(page!=='live'){
-    $('page').setAttribute('aria-label', { table:'Standings', results:'Results', teams:'Teams', records:'Records' }[page]);
-    set('page', `<div class="inner">${page==='table' ? tablePage(season, finished) : page==='results' ? results(w, season, finished) : page==='teams' ? teamsPage(w, finished) : recordBook(finished)}</div>`);
+    $('page').setAttribute('aria-label', { draft:'Draft Night', map:'Map', table:'Standings', results:'Results', teams:'Teams', records:'Records' }[page]);
+    set('page', `<div class="inner">${page==='draft' ? draftPage(w) : page==='map' ? mapPage(w, season, finished) : page==='table' ? tablePage(season, finished) : page==='results' ? results(w, season, finished) : page==='teams' ? teamsPage(w, finished) : recordBook(finished)}</div>`);
   } else {
     if(show==='next') set('upnext', upNext(w, season));
     const L = loyaltyAt(finished);
@@ -1635,7 +1887,9 @@ function go(to){ page = to; openGame = null; if(to==='live' && !rep) sub = null;
 $('games').addEventListener('click', e=>{ const b=e.target.closest('[data-game]'); if(b){ pick=+b.dataset.game; if(sub!=='rosters') sub='feed'; paused=false; rep=null; render(); b.scrollIntoView({block:'nearest',inline:'nearest'}); toEnd(); } });
 document.addEventListener('click', e=>{
   const b = e.target.closest('button'), d = b?.dataset; if(!b) return;
-  if(d.go) go(d.go);
+  if(d.go){ go(d.go); if(d.go==='draft') $('draft').focus({ preventScroll:true }); }
+  else if(d.seat){ seat = d.seat; render(); if(phone.matches) document.querySelector('.town').scrollIntoView({ block:'nearest' }); }
+  else if(d.visit){ go('teams'); const el = $('team-'+TEAMS.indexOf(d.visit)); el.focus({ preventScroll:true }); el.scrollIntoView(); }
   else if(d.sub){ sub = d.sub; render(); toEnd(); }
   else if(d.fav){ fav = fav===d.fav ? '' : d.fav; store.set('bitball-fav', fav); render(); }
   else if(d.recap){ const [k,i] = d.recap.split('-').map(Number); page = 'results'; openGame = { r:k, i }; render(); $('page').scrollTop = 0; $('recap').focus({ preventScroll:true }); }
@@ -1698,7 +1952,7 @@ async function start(){
   }
   render(); setInterval(render, 250);
 }
-try{ for(const old of ['v1','v2','v3']) localStorage.removeItem('bitball-league-'+old); }catch(e){}
+try{ for(const old of ['v1','v2','v3','v4']) localStorage.removeItem('bitball-league-'+old); }catch(e){}
 start();
 </script>
 </body>
