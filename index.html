@@ -817,6 +817,29 @@ function breakaway(p1, p2){
   act(p1,'goes for the goal'); stat(p1,'runs'); ev(`${dn(p1)} takes the ball and goes for the goal!`,'');
   tryShot(p1, A?'A':'B', A?'B':'A', false, p1.STR);
 }
+// From Season 5, aliens of the same type lift each other: with two or more on a team, each gets a boost to every skill.
+// It lasts while at least two of them are still in the game. Never rolls dice.
+const KIN_FROM = 5, KIN_BOOST = 1, KIN = {
+  Blort:["Tel'blort","Garel'blort","Tekkel'blort","Paro'blort","Sharn'blort","Gando'blort"],
+  Stalkeye:['Mogan Squip','Khil Metarot','Gwong Klopso'],
+  Ridgehead:['Gobro Gons','Goma Glib','Borjo Blozok'],
+};
+const kindOf = name => Object.keys(KIN).find(k=>KIN[k].includes(name));
+const kinIn = names => LG.n<KIN_FROM ? [] : Object.keys(KIN).map(kind=>({ kind, who:names.filter(n=>KIN[kind].includes(n)) })).filter(x=>x.who.length>1);
+const listed = a => a.length>2 ? `${a.slice(0,-1).join(', ')} and ${a.at(-1)}` : a.join(' and ');
+const both = who => who.length>2 ? 'all' : 'both';
+function lift(p, by){ for(const k of ['STR','DEX','WIS','CHA','MAG','DMAG']) p[k] += by; if(p.keeper) p.GK += by; p.kin = by>0; }
+function meetKin(team){
+  for(const { kind, who } of kinIn(team.map(p=>p.name))){
+    const kin = team.filter(p=>who.includes(p.name)); kin.forEach(p=>lift(p, KIN_BOOST));
+    ev(`🛸 ${listed(kin.map(p=>dn(p)))} are ${both(who)} ${kind}s. Together, they are better at everything.`,'boost');
+  }
+}
+function checkKin(team){
+  for(const p of team) if(p.kin && !p.graveyard && !team.some(q=>q!==p && !q.graveyard && kindOf(q.name)===kindOf(p.name))){
+    lift(p, -KIN_BOOST); ev(`🛸 ${dn(p)} is the last ${kindOf(p.name)} standing. The boost is gone.`,'drop');
+  }
+}
 function speeches(){                       // twice a half, captains dispense Knowledge
   ev('It appears our captains are dispensing Knowledge to their teams. 📚','system');
   for(const t of ['A','B']){
@@ -828,6 +851,7 @@ function speeches(){                       // twice a half, captains dispense Kn
   }
 }
 function step(){
+  checkKin(G.pA); checkKin(G.pB);
   const ordered = getOrdered();
   if(ordered.length < 2){ ev('Only one player remains standing.','system'); wipeout(); return; }
 
@@ -1053,6 +1077,7 @@ function simulate(T1, T2, seed, playoff, record, caps = LG.caps, host = null){
   ev(GROUNDS[host||'pit'].open,'system');
   ev(`Your captains are: ${dn(captain('A'))} and ${dn(captain('B'))}`,'system');
   ev(`${T1} keeper: ${dn(keeper('A'))} · ${T2} keeper: ${dn(keeper('B'))}`,'system');
+  meetKin(G.pA); meetKin(G.pB);
   doStruggle();
   playHalf();
   if(!G.over){
@@ -1335,7 +1360,7 @@ const until = ms => { const s=Math.ceil(ms/1000), h=Math.floor(s/3600), m=Math.f
 const roundName = r => r<9 ? `Round ${r+1} of 9` : r===9 ? 'Semifinals' : 'Championship';
 const store = { get:k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } }, set:(k,v)=>{ try{ localStorage.setItem(k,v); }catch(e){} } };
 // remember where the league is, so return visits only replay what is new (raise the version if the rules change)
-const SAVE = 'bitball-league-v13';
+const SAVE = 'bitball-league-v14';
 try{ const saved = JSON.parse(store.get(SAVE)); if(saved && saved.n<=where().n && saved.books && TEAMS.every(t=>saved.rosters[t].length===5)) LG = saved; }catch(e){}
 // teams were renamed for streets on Dec 27 and 28, 2026: carry each viewer's followed team over
 const RENAMED = {"Stand-Ins": "Understudies", "Double Takes": "Yard Sales", "Unlocked Doors": "Cruisers", "Cheese Chasers": "Waffle Houses", "Dog Mayors": "Long Goodbyes", "Overhangs": "Intramural Champs", "Downstairs Neighbors": "Night Trains", "Tide Apologizers": "Visitors", "Looking Glasses": "Yard Sales", "Know-It-Alls": "Long Goodbyes", "Free Rangers": "Long Goodbyes", "Daily Grinds": "Intramural Champs", "Drive-Thrus": "Waffle Houses"};
@@ -1510,12 +1535,13 @@ function playerPage(p, finished){
   const lines = [['Games','games'],['Points','pts'],['Goals','goals'],['Saves','saves'],['Tackles','tackles'],['Breakaways','runs'],['Interceptions','ints'],['Fouls','fouls'],['Orange cards','cards'],['Coups won','coups'],['Titles','titles']];
   const skill = { Strength:row.S, Dexterity:row.D, Wisdom:row.W, Charisma:row.C, Magic:row.M, 'Dark magic':row.K };
   if(keeper) skill.Goalkeeping = goalRating(LG.goal[t]);
+  const kind = kindOf(p), kin = kinIn(LG.rosters[t]).find(x=>x.kind===kind);
   return `<div class="top">${face(p, t, keeper)}<div><h2 id="player-name">${p}</h2><div style="color:${colorOf(t)}">${label(t)}</div>${role?`<div class="sub">${role}</div>`:''}
       <div class="sub">Loyalty ${SWORN[p] ? '∞, sworn' : loyaltyAt(finished)[p]}</div></div><button type="button" class="close" data-close autofocus>Close</button></div>
     ${next?`<p style="margin-top:10px">${got?'Drafted by':'Traded to'} the ${next}, starting next season.</p>`:''}
     <h3>Stats</h3><table><thead><tr><th scope="col" class="l">Finished games</th><th scope="col">Season ${LG.n}</th><th scope="col">All time</th></tr></thead><tbody>${
       lines.map(([n,k])=>`<tr><th scope="row" class="l">${n}</th><td>${one[k]||0}</td><td>${all[k]||0}</td></tr>`).join('')}</tbody></table>
-    <h3>Skills</h3><dl class="skills">${Object.entries(skill).map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
+    <h3>Skills</h3><dl class="skills">${Object.entries(skill).map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>${kind?`<p class="note">${deco('🛸 ')}Alien type: ${kind}. ${kin?`Playing alongside ${listed(kin.who.filter(x=>x!==p))} adds ${KIN_BOOST} to every skill.`:`With another ${kind} on the team, both would get +${KIN_BOOST} to every skill.`}</p>`:''}
     <h3>Teams</h3><ul class="facts">${LG.path[p].map(([n,x],i,a)=>`<li>${label(x)} <span class="sub">${a[i+1] ? (a[i+1][0]-1===n?`Season ${n}`:`Seasons ${n} to ${a[i+1][0]-1}`) : `since Season ${n}`}</span></li>`).join('')}</ul>`;
 }
 function recordBook(finished){
@@ -1772,7 +1798,7 @@ function teamsPage(w, finished){
   const news = draft + (fresh ? '' : finished>=ROUNDS ? tradeNews("Tonight's trades", closeSeason()) : LG.hist[w.n-1] ? tradeNews("Last night's trades", LG.hist[w.n-1]) : '');
   const caps = capsAt(finished);
   return `<h2 class="title">Teams</h2><p>Follow a team to open its game first each round.</p>${news}`+
-    TEAMS.map(t=>`<section class="card team w6" id="team-${TEAMS.indexOf(t)}" tabindex="-1" style="border-color:${colorOf(t)}"><div class="top"><h3 style="color:${colorOf(t)}">${label(t, full(t))}</h3><button type="button" data-fav="${t}" aria-pressed="${fav===t}">${deco(fav===t?'★ ':'☆ ')}Follow${vh(' '+t)}</button></div><div class="sub">${TOWNS[t].town}, ${CITY}</div><p>${TOWNS[t].lore}</p><ul class="squad">${loadTeam(t, caps).map(p=>`<li>${face(p.name, p.team, p.keeper)}<div>${plink(p.name)}${p.keeper||p.captain?`<div class="tag${p.captain?' cap':''}">${[p.captain?'Captain':'',p.keeper?'Keeper':''].filter(Boolean).join(', ')}</div>`:''}</div></li>`).join('')}</ul></section>`).join('')+
+    TEAMS.map(t=>`<section class="card team w6" id="team-${TEAMS.indexOf(t)}" tabindex="-1" style="border-color:${colorOf(t)}"><div class="top"><h3 style="color:${colorOf(t)}">${label(t, full(t))}</h3><button type="button" data-fav="${t}" aria-pressed="${fav===t}">${deco(fav===t?'★ ':'☆ ')}Follow${vh(' '+t)}</button></div><div class="sub">${TOWNS[t].town}, ${CITY}</div><p>${TOWNS[t].lore}</p>${kinIn(LG.rosters[t]).map(x=>`<p class="note">${deco('🛸 ')}${listed(x.who)} are ${both(x.who)} ${x.kind}s: +${KIN_BOOST} to every skill.</p>`).join('')}<ul class="squad">${loadTeam(t, caps).map(p=>`<li>${face(p.name, p.team, p.keeper)}<div>${plink(p.name)}${p.keeper||p.captain?`<div class="tag${p.captain?' cap':''}">${[p.captain?'Captain':'',p.keeper?'Keeper':''].filter(Boolean).join(', ')}</div>`:''}</div></li>`).join('')}</ul></section>`).join('')+
     `<section class="card"><details><summary>How the league works</summary><dl>
         <dt>Schedule</dt><dd>A round starts every hour, on the hour. Games last ${MATCH_MS/60000} minutes. Each day is one season of ${ROUNDS} rounds. Everyone sees the same games.</dd>
         <dt>Home games</dt><dd>Every team hosts four or five of its nine games. Playing at home gives no advantage.</dd>
@@ -1783,6 +1809,7 @@ function teamsPage(w, finished){
         <dt>Draft Night</dt><dd>Every seventh season, teams keep their captain and keeper and draft the rest. It replaces that night's trades.</dd>
         <dt>Keepers</dt><dd>New keepers start at 0 and improve the longer they guard one street's ring, up to their personal best.</dd>
         <dt>Skills</dt><dd>From Season ${SKILLS_FROM}, every skill has a job. Strength: breaking away for a solo run. Dexterity: shooting and chasing. Wisdom: catching passes and staying on your feet. Magic: trick shots and penalties. Dark magic: tackles. Charisma: captains' speeches, and lifting the team after a goal.</dd>
+        <dt>Aliens</dt><dd>There are three types: ${listed(Object.keys(KIN).map(k=>k+'s'))}. From Season ${KIN_FROM}, two or more of the same type on one team each get +${KIN_BOOST} to every skill, as long as at least two of them are still in the game.</dd>
         <dt>Warned</dt><dd>A warned player has fouled someone. Fouling the same opponent again means an orange card: out until half time, or out for good in the second half.</dd>
       </dl></details><div class="opts">${alertButton()}${installHelp()}</div></section>`;
 }
@@ -1983,7 +2010,7 @@ async function start(){
   }
   render(); setInterval(render, 250);
 }
-try{ for(const old of ['v1','v2','v3','v4','v5','v6','v7','v8','v9','v10','v11','v12']) localStorage.removeItem('bitball-league-'+old); }catch(e){}
+try{ for(const old of ['v1','v2','v3','v4','v5','v6','v7','v8','v9','v10','v11','v12','v13']) localStorage.removeItem('bitball-league-'+old); }catch(e){}
 start();
 </script>
 </body>
