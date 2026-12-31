@@ -65,7 +65,8 @@ ul { list-style:none; }
 .when { margin-left:auto; text-align:right; font-size:0.75rem; line-height:1.4; }
 .when #lg-l { color:var(--mid); }
 .live { color:var(--good); font-weight:500; }
-#league > button { min-width:36px; padding:2px 8px; font-size:.9375rem; line-height:1; } #help { margin-right:-16px; }
+#league > button { min-width:36px; padding:2px 8px; font-size:.9375rem; line-height:1; } #help, #share { margin-right:-16px; } #share svg, [data-share] svg { display:inline-block; width:16px; height:16px; vertical-align:-3px; }
+.short { display:none; }
 #help[aria-current] { background:var(--ink); border-color:var(--ink); color:var(--card); } #help[aria-current]:focus-visible { outline-color:var(--card); }
 #news { display:flex; align-items:center; gap:8px; padding:6px 20px; background:var(--card); color:var(--text); border-bottom:1px solid var(--rule); font-size:0.75rem; flex-shrink:0; }
 #news.loud { background:var(--gold); color:var(--on); border:0; }         /* only while a draft is on */
@@ -251,6 +252,23 @@ dt { font-weight:500; } dd + dt { margin-top:10px; }
 .picks li { display:flex; align-items:center; gap:12px; } .picks + h4 { margin-top:14px; }
 .order { padding-left:32px; columns:2; } .order li { padding:3px 0; }
 
+/* ── AFTER HOURS ── */
+#panel-hdr .seg { flex-wrap:wrap; max-width:100%; } .match { overflow-wrap:anywhere; } .match .mid { min-width:0; }
+.duel { display:grid; grid-template-columns:1fr 1fr; gap:4px 8px; } .duel + .duel { margin-top:14px; } .duel > .sub { grid-column:span 2; }
+.field { display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:8px; }
+.call { text-align:left; padding:8px 12px; min-height:44px; display:flex; flex-direction:column; justify-content:center; gap:2px; white-space:normal; overflow-wrap:anywhere; min-width:0; } .call .sub { color:var(--mid); } .call[aria-pressed="true"] .sub { color:inherit; }
+.calls li { display:flex; justify-content:space-between; align-items:center; gap:12px; } .calls .r { text-align:right; flex:none; max-width:45%; } .yes { color:var(--good); font-weight:500; } .no- { color:var(--warn); }
+.tonight { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr)); gap:12px; margin:16px 0; } .eve { background:var(--raise); padding:0 14px 14px; display:flex; flex-direction:column; align-items:flex-start; min-width:0; overflow-wrap:anywhere; }
+.eve .stagebox, .calls-art { align-self:stretch; margin:0 -14px 12px; } .eve .stagebox .ground, .calls-art { height:112px; } .calls-art { display:flex; justify-content:center; align-items:center; flex-wrap:wrap; gap:4px 14px; background:var(--card); border:2px solid var(--raise); overflow:hidden; } .calls-art span { display:flex; gap:4px; } .calls-art img { width:32px; height:32px; image-rendering:pixelated; } .calls-art .dim { opacity:.3; }
+.eve h4 { font-size:1.125rem; font-weight:500; line-height:1.35; margin:2px 0 6px; color:var(--ink); } .eve p { margin-bottom:12px; color:var(--text); } .eve .go { margin-top:auto; min-height:44px; padding-inline:16px; background:var(--ink); border-color:var(--ink); color:var(--card); font-weight:500; } .eve .go:focus-visible { outline-offset:2px; } .eve .go.done { background:none; color:var(--ink); }
+@media (max-width:820px) { .tonight { margin:12px 0; } .eve .stagebox, .calls-art { margin-bottom:10px; } .calls-art { height:52px; gap:4px 10px; } .calls-art img { width:24px; height:24px; } #upnext h3 { margin-bottom:6px; } .eve p { margin-bottom:10px; } }
+@media (max-width:370px) { .match { gap:6px; padding-inline:8px; } .match .team-name { font-size:.75rem; } .calls-art { gap:4px 6px; } .calls-art span { gap:1px; } }
+.fix.after { grid-template-columns:minmax(0,1fr) auto; } .bar + .fix.after { margin-top:16px; }
+.lead h3 { font-size:1.5rem; line-height:1.25; margin:12px 0 8px; } .lead p { max-width:70ch; } .lead .stagebox { margin:0; } .wide { grid-column:span 12 !important; }
+.tally { display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:8px; } .tally div { background:var(--raise); padding:8px 12px; display:flex; flex-direction:column-reverse; } .tally dt { font-size:0.75rem; font-weight:400; color:var(--mid); } .tally dd { font-size:1.25rem; margin:0; color:var(--ink); }
+
+.story { line-height:1.75rem; } .story .link { line-height:1.375rem; }
+
 /* ── PLAYER PAGE ── */
 #player { margin:auto; width:min(460px,calc(100vw - 24px)); max-height:min(720px,calc(100vh - 24px)); overflow-y:auto; background:var(--card); color:var(--ink); border:0; padding:18px 20px 22px; }
 #player::backdrop { background:rgba(0,0,0,.7); }
@@ -277,7 +295,7 @@ dt { font-weight:500; } dd + dt { margin-top:10px; }
   body { padding-bottom:54px; }
   .desk { display:none; }
   #league h1 { font-size:1.0625rem; gap:6px; letter-spacing:.04em; } #logo svg { width:22px; height:22px; } .when { flex:1 1 84px; min-width:0; letter-spacing:-.03em; }
-  #league { padding:0 10px; min-height:48px; gap:0 8px; flex-wrap:wrap; } #help { margin-right:-4px; }
+  #league { padding:0 10px; min-height:48px; gap:0 8px; flex-wrap:wrap; } #help, #share { margin-right:-4px; } .when .long { display:none; } .when .short { display:inline; }
   #nav { position:fixed; inset:auto 0 0; z-index:20; min-height:54px; overflow-x:auto; scrollbar-width:none; background:var(--card); border-top:1px solid var(--edge); }
   #nav button { flex:1 1 auto; padding:0 1px; font-size:0.75rem; }
   #nav button[aria-current] { border-bottom-color:transparent; border-top-color:var(--ink); background:var(--raise); }
@@ -304,15 +322,17 @@ dt { font-weight:500; } dd + dt { margin-top:10px; }
   .card { padding:14px 12px; }
 }
 @media (min-width:821px) { .phone { display:none !important; } }
-@media (min-width:821px) and (max-width:1000px) { #league { gap:0 14px; } #nav button { padding:0 9px; } #help { margin-right:-6px; } }
+@media (min-width:821px) and (max-width:1000px) { #league { gap:0 14px; } #nav button { padding:0 9px; } #help, #share { margin-right:-6px; } }
 /* short windows and high zoom: let the whole page scroll instead of squeezing the commentary */
 @media (max-height:600px) {
   html, body { height:auto; } body { overflow:auto; }
   #panel, #rosters { min-height:max(300px,80vh); max-height:max(300px,80vh); } #panel.slim { min-height:0; }
   #page { overflow:visible; }
 }
-@media (max-width:370px) { .when { line-height:1.2; font-size:.6875rem; } .match .pts { font-size:2.125rem; } }
+@media (max-width:370px) { #share { display:none; } .when { line-height:1.2; font-size:.6875rem; } .match .pts { font-size:2.125rem; } }
 @media (max-width:820px) and (orientation:portrait) { .curved body { padding-bottom:80px; } .curved #nav { min-height:80px; } .curved #nav button { padding-bottom:26px; } }
+#listen svg { display:inline-block; width:16px; height:16px; vertical-align:-3px; }
+@media (max-width:389px) { #panel-hdr { gap:4px; } #panel-hdr button { padding-inline:5px; } }
 /* fingers: small buttons and names get a bigger tap area without taking more room */
 @media (pointer:coarse) { button:not(.game,.pin)::after { content:''; position:absolute; inset:-6px 0; } #league > button::after { inset:-6px -4px; } .link::after { inset:-7px 0 !important; } }
 /* Windows high contrast and other forced colors: keep what is chosen, filled and hurt visible */
@@ -334,6 +354,7 @@ dt { font-weight:500; } dd + dt { margin-top:10px; }
     <button type="button" data-go="live">Live</button><button type="button" data-go="map">Map</button><button type="button" data-go="table">Standings</button><button type="button" data-go="results">Results</button><button type="button" data-go="teams">Teams</button><button type="button" data-go="records">Records</button>
   </nav>
   <div class="when"><div id="lg-l">—</div><div id="lg-r"></div></div>
+  <button id="share" type="button" data-share aria-label="Share Bitball" title="Share Bitball"></button>
   <button id="help" type="button" data-go="help" aria-label="How it works" title="How it works">?</button>
   <button id="mode" type="button"></button>
 </header>
@@ -353,6 +374,7 @@ dt { font-weight:500; } dd + dt { margin-top:10px; }
           <button type="button" data-sub="feed">Commentary</button>
           <button type="button" data-sub="rosters" class="phone">Rosters</button>
         </div>
+        <button type="button" id="listen" aria-pressed="false" aria-label="Listen" title="Read the commentary aloud" hidden><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1.75 6v4h2.75L8 13V3L4.5 6zM10.5 5.75a3.2 3.2 0 0 1 0 4.5M12.5 3.5a6.4 6.4 0 0 1 0 9"></path></svg><span class="desk"> Listen</span></button>
         <button type="button" id="only" aria-pressed="false">Every play</button>
         <button type="button" id="pause">Pause</button>
       </div>
@@ -475,7 +497,8 @@ const TOWNS = {          // each team plays for a street in Sunter, SC (the spel
 };
 const placeOf = t => `${TOWNS[t].town.endsWith('Park') ? 'at' : 'on'} ${TOWNS[t].town}`;     // on Wise Drive, at Dillon Park
 const CITY = 'Sunter, South Carolina';
-const full = t => t==='Swan Lakers' ? t : `${TOWNS[t].town} ${t}`;     // Guignard Drive Cruisers
+const STREET_NAMES = ['Understudies','Long Goodbyes','Intramural Champs','Visitors'];     // the rest go by nickname alone
+const full = t => STREET_NAMES.includes(t) ? `${TOWNS[t].town} ${t}` : t;     // Main Street Understudies, Cruisers
 
 // ═══════════════════════════════════════════
 // PORTRAITS (32px pixel art, from the stat sheet)
@@ -1358,9 +1381,10 @@ function closeSeason(){
   delete hist[n-12];
   return closed = { n, trades, newCaps, newKeepers, draft, next:{ n:n+1, rosters, caps, goal, loy, ten, hist, path, books, prev:{ n, rosters:LG.rosters, caps:LG.caps, goal:LG.goal, loy:LG.loy, ten:LG.ten } } };
 }
+let onClose = null;                   // told each season's number just before the league moves on
 function toSeason(n){                 // play the league forward to season n
   if(LG.n > n){ LG = freshLeague(); closed = null; bookMemo = {}; for(const k in cache) delete cache[k]; }
-  while(LG.n < n){ const next = closeSeason().next; delete cache[LG.n]; delete cache[LG.n-1]; LG = next; }
+  while(LG.n < n){ const next = closeSeason().next; onClose?.(LG.n); delete cache[LG.n]; delete cache[LG.n-1]; LG = next; }
 }
 
 // ═══════════════════════════════════════════
@@ -1420,7 +1444,7 @@ let installer = null;
 const installed = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone===true;
 const installHelp = () => installed() ? '' : installer ? '<button data-install>Install BITBALL as an app</button>'
   : onPhone && !/Android/i.test(navigator.userAgent) ? '<p>To add BITBALL to your home screen, open the Share menu and choose Add to Home Screen.</p>' : '';
-const PAGES = { live:'Live', map:'Map', table:'Standings', results:'Results', teams:'Teams', records:'Records', draft:'Draft Night', help:'How it works' };
+const PAGES = { live:'Live', map:'Map', table:'Standings', results:'Results', teams:'Teams', records:'Records', draft:'Draft Night', paper:'The Late Edition', picks:'Night picks', help:'How it works' };
 if(navigator.standalone===true && phone.matches && Math.max(screen.width,screen.height)/Math.min(screen.width,screen.height)>1.9) document.documentElement.classList.add('curved');
 let page = 'live', sub = null, paused = false;   // sub: which panel is open on the Live page (null = choose for me)
 let rep = null, openGame = null, openPlayer = '';   // replay in progress, recap being read, player page
@@ -1658,7 +1682,7 @@ function results(w, season, finished){
   const some = k => season.rounds[k].some((g,i)=>hasEnded(w, k, i)), any = some(0), last = LG.prev?.n, n = last && (look===last || (look===null && !any)) ? last : w.n;
   const tabs = last ? `<div class="seg" role="group" aria-label="Season">${[[w.n,'This season'],[last,'Last season']].map(([x,text])=>`<button type="button" data-look="${x}" aria-pressed="${n===x}">${text}</button>`).join('')}</div>` : '';
   const old = n===last ? seasonOf(last) : null, S = old || season;
-  let out = `<h2 class="title">Results</h2><p>${old ? `Season ${n}, won by the ${S.champion}. Choose a game for its recap and replay.` : any ? `Season ${n}. Choose a game for its recap and replay.` : `No Season ${n} games have finished yet. Results show up here as each game ends.`}</p>${tabs}`;
+  let out = `<h2 class="title">Results</h2><p>${old ? `Season ${n}, won by the ${S.champion}. Choose a game for its recap and replay.` : any ? `Season ${n}. Choose a game for its recap and replay.` : `No Season ${n} games have finished yet. Results show up here as each game ends.`}</p><div class="bar" style="margin:0">${paperOut(w) ? '<button type="button" data-go="paper">The Late Edition</button>' : ''}<button type="button" data-go="picks">Night picks</button></div>${tabs}`;
   for(let k = old ? ROUNDS-1 : w.round; k>=0; k--) if(old || some(k)) out += `<section class="card"><h3>${roundShort(k)}${!old && k>=finished ? ' <span class="sub">so far</span>' : ''}</h3>${resultCards(S, k, w, n)}</section>`;
   return out;
 }
@@ -1812,10 +1836,60 @@ $('logo').innerHTML = BALL;
 // spoken updates for screen readers: scores, half time and the result, not every line of commentary
 const announced = { key:'', score:'', news:0 };
 const say = text => { $('announce').textContent = text; };
+// ── LISTEN: reads the commentary aloud with the device's own voice. Off until someone turns it on. ──
+const radio = { on:false, id:'', q:[], now:null, until:0, quiet:0 }, voice = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window ? speechSynthesis : null;
+const sayScore = (m, s) => `${m.T1} ${s.sa}, ${m.T2} ${s.sb}.`;
+function aloud(msg){                        // words only: no emoji, no shouting, no symbols
+  let x = plain(msg).replace(/^(.+?)\s{2,}(\d+)\s+—\s+(\d+)\s+(.+)$/, 'Final score. $1 $2, $4 $3.').replace(/[\p{Extended_Pictographic}\uFE0F\u200D*]/gu, ' ');
+  x = x.replace(/\b(?:[A-Z] ){2,}[A-Z]\b/g, w=>w.replace(/ /g, '')).replace(/\bHP\b/g, 'health').replace(/\bvs\b/g, 'against').replace(/\b[A-Z0-9]*[A-Z]{2,}\b/g, w=>w.toLowerCase());
+  return x.replace(/\s*[—·]\s*(?=\S)/g, ', ').replace(/[—·]/g, ' ').replace(/\+(\d)/g, 'plus $1').replace(/\.{2,}/g, ',').replace(/\s+/g, ' ').replace(/\s+([,.!?])/g, '$1').replace(/^[\s,]+|[\s,]+$/g, '').replace(/^./, c=>c.toUpperCase());
+}
+function hush(){ radio.q = []; radio.now = null; if(voice && (voice.speaking || voice.pending)){ voice.cancel(); radio.quiet = Date.now()+100; } }
+function hear(text, big){                   // big: scores and results are never skipped; the rest is dropped when the voice falls behind
+  if(!radio.on || !text) return; radio.q.push({ text, big });
+  while(radio.q.length>4){ const k = radio.q.findIndex(x=>!x.big); radio.q.splice(k<0 ? 0 : k, 1); }
+  speakNext();
+}
+function speakNext(){
+  if(!radio.on || radio.now || !radio.q.length) return;
+  if(Date.now()<radio.quiet) return void setTimeout(speakNext, 120);
+  const { text } = radio.q.shift(), u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = radio.q.length>1 ? 1.25 : 1.05;
+  radio.now = u; radio.until = Date.now()+4000+text.length*130; u.onend = u.onerror = ()=>{ if(radio.now===u){ radio.now = null; speakNext(); } };
+  voice.speak(u);
+}
+let awake = null, leftAt = 0, triedAt = 0, film = null, screenNote = '';                // while listening the screen stays on, because a locked phone goes silent
+const iosAt = (navigator.userAgent.match(/(?:iPhone|iPad).*? OS (\d+)_(\d+)/)||[]).slice(1).map(Number), lockWorks = 'wakeLock' in navigator && !(navigator.standalone===true && iosAt.length && iosAt[0]+iosAt[1]/100<18.04);      // installed apps could not stay awake before iOS 18.4
+// the backup: phones also stay awake for a playing video, so play a tiny black silent one out of sight
+function playFilm(){
+  if(!film){ film = document.createElement('video'); film.setAttribute('playsinline',''); film.title = 'BITBALL'; film.disableRemotePlayback = true; film.src = 'data:video/mp4;base64,AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAAsWbW9vdgAAAGxtdmhkAAAAAAAAAAAAAAAAAAAD6AAAdTAAAQAAAQAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAzd0cmFrAAAAXHRraGQAAAADAAAAAAAAAAAAAAABAAAAAAAAdTAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAABAAAAAQAAAAAAAkZWR0cwAAABxlbHN0AAAAAAAAAAEAAHUwAAAAAAABAAAAAAKvbWRpYQAAACBtZGhkAAAAAAAAAAAAAAAAAABAAAAHgABVxAAAAAAALWhkbHIAAAAAAAAAAHZpZGUAAAAAAAAAAAAAAABWaWRlb0hhbmRsZXIAAAACWm1pbmYAAAAUdm1oZAAAAAEAAAAAAAAAAAAAACRkaW5mAAAAHGRyZWYAAAAAAAAAAQAAAAx1cmwgAAAAAQAAAhpzdGJsAAAAtnN0c2QAAAAAAAAAAQAAAKZhdmMxAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAABAAEABIAAAASAAAAAAAAAABFUxhdmM2MC4zMS4xMDIgbGlieDI2NAAAAAAAAAAAAAAAGP//AAAALGF2Y0MBQsAK/+EAFWdCwAraewEQAAADABAAAAMAIPEiagEABGjOPIAAAAAQcGFzcAAAAAEAAAABAAAAFGJ0cnQAAAAAAAAA9AAAAPQAAAAYc3R0cwAAAAAAAAABAAAAHgAAQAAAAAAUc3RzcwAAAAAAAAABAAAAAQAAABxzdHNjAAAAAAAAAAEAAAABAAAAAQAAAAEAAACMc3RzegAAAAAAAAAAAAAAHgAAAo8AAAAJAAAACQAAAAkAAAAJAAAACQAAAAkAAAAJAAAACQAAAAkAAAAJAAAACQAAAAkAAAAJAAAACQAAAAkAAAAJAAAACQAAAAkAAAAJAAAACQAAAAkAAAAJAAAACQAAAAkAAAAJAAAACQAAAAkAAAAJAAAACQAAAIhzdGNvAAAAAAAAAB4AAAtbAAAOCgAADjMAAA5cAAAOhQAADq4AAA7TAAAO/AAADyUAAA9OAAAPdwAAD5wAAA/FAAAP7gAAEBcAABBAAAAQZQAAEI4AABC3AAAQ8AAAEQkAABEyAAARVwAAEYAAABGpAAAR0gAAEfsAABIgAAASSQAAEnIAAAcJdHJhawAAAFx0a2hkAAAAAwAAAAAAAAAAAAAAAgAAAAAAAHUwAAAAAAAAAAAAAAABAQAAAAABAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAJGVkdHMAAAAcZWxzdAAAAAAAAAABAAB1MAAABAAAAQAAAAAGgW1kaWEAAAAgbWRoZAAAAAAAAAAAAAAAAAAAH0AAA62AVcQAAAAAAC1oZGxyAAAAAAAAAABzb3VuAAAAAAAAAAAAAAAAU291bmRIYW5kbGVyAAAABixtaW5mAAAAEHNtaGQAAAAAAAAAAAAAACRkaW5mAAAAHGRyZWYAAAAAAAAAAQAAAAx1cmwgAAAAAQAABfBzdGJsAAAAfnN0c2QAAAAAAAAAAQAAAG5tcDRhAAAAAAAAAAEAAAAAAAAAAAABABAAAAAAH0AAAAAAADZlc2RzAAAAAAOAgIAlAAIABICAgBdAFQAAAAAAH0AAAAD/BYCAgAUViFblAAaAgIABAgAAABRidHJ0AAAAAAAAH0AAAAD/AAAAIHN0dHMAAAAAAAAAAgAAAOsAAAQAAAAAAQAAAYAAAADEc3RzYwAAAAAAAAAPAAAAAQAAAAEAAAABAAAAAgAAAAgAAAABAAAABwAAAAcAAAABAAAACAAAAAgAAAABAAAADAAAAAcAAAABAAAADQAAAAgAAAABAAAAEQAAAAcAAAABAAAAEgAAAAgAAAABAAAAFAAAAAwAAAABAAAAFQAAAAQAAAABAAAAFgAAAAgAAAABAAAAFwAAAAcAAAABAAAAGAAAAAgAAAABAAAAHAAAAAcAAAABAAAAHQAAAAgAAAABAAADxHN0c3oAAAAAAAAAAAAAAOwAAAAVAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAAQAAAAEAAAABAAAAIxzdGNvAAAAAAAAAB8AAAtGAAAN6gAADhMAAA48AAAOZQAADo4AAA63AAAO3AAADwUAAA8uAAAPVwAAD4AAAA+lAAAPzgAAD/cAABAgAAAQSQAAEG4AABCXAAAQwAAAEPkAABESAAAROwAAEWAAABGJAAARsgAAEdsAABIEAAASKQAAElIAABJ7AAAAGnNncGQBAAAAcm9sbAAAAAIAAAAB//8AAAAcc2JncAAAAAByb2xsAAAAAQAAAOwAAAABAAAAYnVkdGEAAABabWV0YQAAAAAAAAAhaGRscgAAAAAAAAAAbWRpcmFwcGwAAAAAAAAAAAAAAAAtaWxzdAAAACWpdG9vAAAAHWRhdGEAAAABAAAAAExhdmY2MC4xNi4xMDAAAAAIZnJlZQAAB11tZGF03gIATGF2YzYwLjMxLjEwMgACMEAOAAACeQYF//913EXpvebZSLeWLNgg2SPu73gyNjQgLSBjb3JlIDE2NCByMzEwOCAzMWUxOWY5IC0gSC4yNjQvTVBFRy00IEFWQyBjb2RlYyAtIENvcHlsZWZ0IDIwMDMtMjAyMyAtIGh0dHA6Ly93d3cudmlkZW9sYW4ub3JnL3gyNjQuaHRtbCAtIG9wdGlvbnM6IGNhYmFjPTAgcmVmPTEgZGVibG9jaz0xOjA6MCBhbmFseXNlPTB4MToweDEgbWU9aGV4IHN1Ym1lPTIgcHN5PTEgcHN5X3JkPTEuMDA6MC4wMCBtaXhlZF9yZWY9MCBtZV9yYW5nZT0xNiBjaHJvbWFfbWU9MSB0cmVsbGlzPTAgOHg4ZGN0PTAgY3FtPTAgZGVhZHpvbmU9MjEsMTEgZmFzdF9wc2tpcD0xIGNocm9tYV9xcF9vZmZzZXQ9MCB0aHJlYWRzPTEgbG9va2FoZWFkX3RocmVhZHM9MSBzbGljZWRfdGhyZWFkcz0wIG5yPTAgZGVjaW1hdGU9MSBpbnRlcmxhY2VkPTAgYmx1cmF5X2NvbXBhdD0wIHN0aXRjaGFibGU9MSBjb25zdHJhaW5lZF9pbnRyYT0wIGJmcmFtZXM9MCB3ZWlnaHRwPTAga2V5aW50PTMwIGtleWludF9taW49MSBzY2VuZWN1dD00MCBpbnRyYV9yZWZyZXNoPTAgcmNfbG9va2FoZWFkPTEwIHJjPWNyZiBtYnRyZWU9MSBjcmY9MjMuMCBxY29tcD0wLjYwIHFwbWluPTAgcXBtYXg9NjkgcXBzdGVwPTQgaXBfcmF0aW89MS40MCBhcT0xOjEuMDAAgAAAAA5liIQGv///D0UAAVefgAEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAcBGCAHAAAABUGaIBr1ARggBwEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAcAAAAFQZpAGvUBGCAHARggBwEYIAcBGCAHARggBwEYIAcBGCAHARggBwAAAAVBmmAa9QEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAcBGCAHAAAABUGagBr1ARggBwEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAcAAAAFQZqgGvUBGCAHARggBwEYIAcBGCAHARggBwEYIAcBGCAHAAAABUGawBr1ARggBwEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAcAAAAFQZrgGvUBGCAHARggBwEYIAcBGCAHARggBwEYIAcBGCAHARggBwAAAAVBmwAa9QEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAcBGCAHAAAABUGbIBr1ARggBwEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAcAAAAFQZtAGvUBGCAHARggBwEYIAcBGCAHARggBwEYIAcBGCAHAAAABUGbYBr1ARggBwEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAcAAAAFQZuAGvUBGCAHARggBwEYIAcBGCAHARggBwEYIAcBGCAHARggBwAAAAVBm6Aa9QEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAcBGCAHAAAABUGbwBr1ARggBwEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAcAAAAFQZvgGvUBGCAHARggBwEYIAcBGCAHARggBwEYIAcBGCAHAAAABUGaABr1ARggBwEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAcAAAAFQZogGvUBGCAHARggBwEYIAcBGCAHARggBwEYIAcBGCAHARggBwAAAAVBmkAa9QEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAcBGCAHARggBwAAAAVBmmAa9QEYIAcBGCAHARggBwEYIAcAAAAFQZqAGvUBGCAHARggBwEYIAcBGCAHARggBwEYIAcBGCAHARggBwAAAAVBmqAa9QEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAcAAAAFQZrAGvUBGCAHARggBwEYIAcBGCAHARggBwEYIAcBGCAHARggBwAAAAVBmuAa9QEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAcBGCAHAAAABUGbABr1ARggBwEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAcAAAAFQZsgGvUBGCAHARggBwEYIAcBGCAHARggBwEYIAcBGCAHARggBwAAAAVBm0Aa9QEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAcAAAAFQZtgGvUBGCAHARggBwEYIAcBGCAHARggBwEYIAcBGCAHARggBwAAAAVBm4AZ9QEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAcBGCAHAAAABUGboBj1ARggBwEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAc=';
+    film.addEventListener('timeupdate', ()=>{ if(film.currentTime>25) film.currentTime = Math.random(); }); }      // rewound by hand: a looping video does not count
+  if(!film.paused) screenNote = 'kept on, using the backup';
+  else film.play().then(()=>{ if(radio.on) screenNote = 'kept on, using the backup'; else film.pause(); }).catch(e=>{ if(!awake) screenNote = `not kept on (${e.name})`; });
+}
+async function stayAwake(){
+  triedAt = Date.now();
+  if(!radio.on || document.hidden){ const a = awake; awake = null; a?.release?.().catch(()=>{}); film?.pause(); screenNote = ''; return; }
+  if(!lockWorks) return playFilm();
+  if(awake && !awake.released) return;
+  try { const a = await navigator.wakeLock.request('screen'); if(radio.on && !document.hidden && !(awake && !awake.released)){ awake = a; film?.pause(); screenNote = 'kept on'; } else a.release(); }
+  catch(e){ awake = null; screenNote = `not kept on (${e.name})`; if(radio.on && !document.hidden) playFilm(); }      // refused: use the backup
+}
+document.addEventListener('click', ()=>{ if(radio.on && (lockWorks ? !awake || awake.released : film?.paused)) stayAwake(); });      // some phones only agree right after a tap
+document.addEventListener('visibilitychange', ()=>{
+  if(document.hidden){ leftAt = Date.now(); stayAwake(); return; }
+  if(!radio.on) return; stayAwake(); voice.resume?.(); if(Date.now()-leftAt>8000){ hush(); radio.id = ''; }      // back after a while: start again from the score
+});
+function tune(m, s, pre, over, w){           // say which game this is when listening starts or the game changes
+  if(!radio.on) return; if(Date.now()-triedAt>10000 && (lockWorks ? !awake || awake.released : film?.paused)) stayAwake();
+  if(radio.now && Date.now()>radio.until){ const left = radio.q; hush(); radio.q = left; speakNext(); }      // some phones never report the end of a line
+  const id = m.seed+(rep ? '-replay' : ''), mins = ms => { const k = Math.round(ms/60000); return k<1 ? 'less than a minute' : `${k} minute${k===1?'':'s'}`; };
+  if(radio.id===id) return; hush(); radio.id = id;
+  hear(pre ? `Up next, ${m.T1} against ${m.T2}. Tip off in ${mins(tipIn(w, pick))}.` : over ? `Final score. ${sayScore(m, s)}` : `${rep ? 'Replay. ' : ''}${sayScore(m, s)} ${s.half===2?'Second':'First'} half, ${mins(s.clk*1000)} on the clock.`, true);
+}
 function announceScore(m, s, done, live){
   const score = `${m.T1} ${s.sa}, ${m.T2} ${s.sb}`, now = `${done?'Final':s.half===2?'Second half':'First half'}. ${score}`;
-  if(announced.key===m.seed && announced.score!==now && (live||done)) say(now);
-  if(announced.key && announced.key!==m.seed && page==='live' && !rep && auto) say(`Now showing ${m.T1} against ${m.T2}`);
+  if(announced.key===m.seed && announced.score!==now && (live||done) && !radio.on) say(now);
+  if(announced.key && announced.key!==m.seed && page==='live' && !rep && auto && !radio.on) say(`Now showing ${m.T1} against ${m.T2}`);
   announced.key = m.seed; announced.score = now;
 }
 function newsSeen(){ if(newsNow){ seen = newsNow; if(SPEED===1) store.set(SEEN, seen); } }
@@ -1962,14 +2036,27 @@ function teamsPage(w, finished){
   return `<h2 class="title">Teams</h2><p>Follow a team to open its game first each round.</p>${news}`+
     TEAMS.map(t=>`<section class="card team w6" id="team-${TEAMS.indexOf(t)}" tabindex="-1" style="border-color:${colorOf(t)}"><div class="top"><h3 style="color:${colorOf(t)}">${label(t, full(t))}</h3><button type="button" data-fav="${t}" aria-pressed="${fav===t}">${deco(fav===t?'★ ':'☆ ')}Follow${vh(' '+t)}</button></div><div class="sub">${TOWNS[t].town}, ${CITY}</div><p>${TOWNS[t].lore}</p>${kinIn(LG.rosters[t]).map(x=>`<p class="note">${deco('🛸 ')}${listed(x.who)} are ${both(x.who)} ${x.kind}s: +${KIN_BOOST} to every skill.</p>`).join('')}<ul class="squad">${loadTeam(t, caps).map(p=>`<li>${face(p.name, p.team, p.keeper)}<div>${plink(p.name)}${p.keeper||p.captain?`<div class="tag${p.captain?' cap':''}">${[p.captain?'Captain':'',p.keeper?'Keeper':''].filter(Boolean).join(', ')}</div>`:''}</div></li>`).join('')}</ul></section>`).join('');
 }
+const SHARE = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 10V1.5M5 4.5l3-3 3 3M5 7H2.75v7.5h10.5V7H11"></path></svg>';
+$('share').innerHTML = SHARE;
+// the phone's own share menu where there is one, otherwise copy the link; never says how a game is going
+const shareBitball = b => sendOut(b, 'BITBALL', 'BITBALL: a never-ending league of rival streets in Sunter, SC. Games every hour, on the hour.', true);
+async function sendOut(b, title, text, linkOnly){
+  const url = location.origin+location.pathname.replace(/index\.html$/,'');
+  if(navigator.share){ try { await navigator.share({ title, text, url }); return; } catch(e){ if(e.name==='AbortError') return; } }
+  const done = linkOnly ? 'Link copied' : 'Score copied', all = linkOnly ? url : `${text}\n${url}`;
+  try { await navigator.clipboard.writeText(all); } catch(e){ prompt('Copy this to share it:', all); return; }
+  const old = b.innerHTML; say(''); setTimeout(()=>say(done), 50); if(b.dataset.busy) return; b.dataset.busy = 1; b.innerHTML = b.id ? deco('✓') : done; setTimeout(()=>{ b.innerHTML = old; delete b.dataset.busy; }, 2000);
+}
+document.addEventListener('click', e=>{ const b = e.target.closest('[data-share]'); if(b) shareBitball(b); });
 function helpPage(){
   const device = alertButton()+installHelp();
-  return `<h2 class="title" id="help-title" tabindex="-1">How it works</h2><p>Bitball plays itself. Ten teams, one ball, a ring at each end of the pit, and a new season every day.</p>
+  return `<h2 class="title" id="help-title" tabindex="-1">How it works</h2><p>Bitball plays itself. Ten teams, one ball, a ring at each end of the pit, and a new season every day.</p><div class="bar"><button type="button" data-share>${SHARE} Share Bitball</button></div>
     <section class="card w5"><h3>Watching a game</h3><dl>
         <dt>Scoring</dt><dd>A shot through the ring scores 1 to 4 points, depending on how good it is.</dd>
         <dt>Passes</dt><dd>Three passes set up a good shot. A team can also risk a harder one after two. The dots on the scoreboard keep count.</dd>
         <dt>Fouls</dt><dd>Three team fouls hand the other side a penalty shot.</dd>
         <dt>Commentary</dt><dd>You get the key plays. Turn on Every play for all of it.</dd>
+        <dt>Listen</dt><dd>Tap the speaker above the commentary and your device reads the game aloud, always with the score. It keeps going on other pages. The screen stays on while you listen, because the voice stops if your phone locks. Unlock it and you get the score, then the game carries on.${screenNote ? ` Your screen right now: ${screenNote}.` : ''} If you hear nothing, check the volume and the silent switch.</dd>
         <dt>Your team</dt><dd>Follow a team on the Teams page, and its game opens first when it plays.</dd></dl></section>
     <section class="card w7"><h3>The league</h3><dl>
         <dt>Schedule</dt><dd>A round starts every hour, on the hour. Its games tip off one after another, and each lasts ${MATCH_MS/60000} minutes. Results come in as each game ends and stay up through the next season, and the standings update when the round does. Each day is one season of ${ROUNDS} rounds. Everyone sees the same games.</dd>
@@ -1979,6 +2066,8 @@ function helpPage(){
         <dt>Loyalty</dt><dd>Wins and captaincy raise it. Losing streaks, orange cards and coups wear it down.</dd>
         <dt>Trades</dt><dd>After the championship, the least loyal players may ask out. Up to two trades happen each night.</dd>
         <dt>Draft Night</dt><dd>Every seventh season, teams keep their captain and keeper and draft the rest. It replaces that night's trades.</dd>
+        <dt>The Late Edition</dt><dd>After the championship, the paper prints the strangest stories of the day. It stays up until the next one comes out.</dd>
+        <dt>Night picks</dt><dd>Between the championship and the first tip off, call five games, the champion and one question about the next day. A perfect night is 10 points. Your picks stay on this device and change nothing in the league.</dd>
         <dt>Keepers</dt><dd>New keepers start at 0 and improve the longer they guard one street's ring, up to their personal best.</dd>
         <dt>Skills</dt><dd>From Season ${SKILLS_FROM}, every skill has a job. Strength: breaking away for a solo run. Dexterity: shooting and chasing. Wisdom: catching passes and staying on your feet. Magic: trick shots and penalties. Dark magic: tackles. Charisma: captains' speeches, and lifting the team after a goal.</dd>
         <dt>Changing skills</dt><dd>Skills move during a game. Loot, speeches, a teammate's cheers and matching aliens can raise them, and some of those can backfire. Rosters show each skill as it stands, with ▲ or ▼ for how far it has moved since tip off.</dd>
@@ -1986,12 +2075,196 @@ function helpPage(){
         <dt>Warned</dt><dd>A warned player has fouled someone. Fouling the same opponent again means an orange card: out until half time, or out for good in the second half.</dd>
       </dl></section>${device ? `<section class="card"><h3>On this device</h3><div class="opts">${device}</div></section>` : ''}`;
 }
+// ═══════════════════════════════════════════
+// AFTER HOURS: the Late Edition and night picks. They only read the league, and never change it.
+// ═══════════════════════════════════════════
+const seasonOver = w => w.round===ROUNDS-1 && w.progress>=1;
+const clockTime = (n, r) => new Date(EPOCH+(n-1)*SEASON_MS+r*SLOT_MS).toLocaleTimeString([], { hour:'numeric' });
+const OPENING = (n, r) => `${roundShort(r)}, from ${clockTime(n, r)}`;
+
+// ── NIGHT PICKS ── one game for every team, spread over the day; a champion; and one question
+const QUESTIONS = [        // asked in turn, each close to a coin flip, and answered from the final scores
+  ['Will any team be held to zero points in a game?', S=>S.rounds.flat().some(m=>!m.a || !m.b)],
+  ['Will a player score 15 or more points in one game?', S=>S.rounds.flat().some(m=>Object.values(m.stats).some(x=>x.pts>=15))],
+  ['Will the team that finishes first go on to win the championship?', S=>table(S.rounds, 9)[0].t===S.champion],
+  ['Will there be a coup in any locker room?', S=>S.rounds.flat().some(m=>Object.keys(m.took).length)],
+  ['Will somebody win by 20 or more points?', S=>S.rounds.flat().some(m=>Math.abs(m.a-m.b)>=20)],
+  ['Will there be three or more ties?', S=>S.rounds.flat().filter(m=>!m.winner).length>=3],
+  ['Will the championship be decided by 5 points or fewer?', S=>Math.abs(S.rounds[10][0].a-S.rounds[10][0].b)<=5],
+  ['Will a keeper make 10 or more saves in one game?', S=>S.rounds.flat().some(m=>Object.values(m.stats).some(x=>x.saves>=10))],
+  ['Will any game reach 35 points in total?', S=>S.rounds.flat().some(m=>m.a+m.b>=35)],
+];
+const questionFor = n => QUESTIONS[n%QUESTIONS.length];
+const cardFor = memo(n => {
+  const games = schedule(+n), dice = seeded('card-'+n), mix = a => { for(let i=a.length-1;i>0;i--){ const j = Math.floor(dice()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; };
+  const rounds = mix([0,1,2,3,4,5,6,7,8]);
+  const find = (k, got, used) => { if(got.length===5) return got; if(9-k < 5-got.length) return null;
+    for(const i of mix([0,1,2,3,4])){ const [a,b] = games[rounds[k]][i]; if(!used.has(a) && !used.has(b)){ const x = find(k+1, [...got, { r:rounds[k], i, a, b }], new Set([...used, a, b])); if(x) return x; } }
+    return find(k+1, got, used); };
+  return (find(0, [], new Set()) || games[0].map(([a,b],i)=>({ r:0, i, a, b }))).sort((x,y)=>x.r-y.r);
+});
+const PICKS = 'bitball-picks';
+let picks = {}; try{ picks = JSON.parse(store.get(PICKS)) || {}; }catch(e){}
+const savePicks = () => { if(SPEED===1) store.set(PICKS, JSON.stringify(picks)); };
+// how each pick stands: true, false, or null while it is still to be played (or was never made)
+function marks(n, over, ended){
+  const P = picks[n], S = seasonOf(n);
+  return { g:cardFor(n).map((x,k)=>P.g[k] && (over || ended(x.r, x.i)) ? S.rounds[x.r][x.i].winner===P.g[k] : null), c:over && P.c ? S.champion===P.c : null, q:over && P.q!==undefined ? questionFor(n)[1](S)===!!P.q : null };
+}
+const pointsIn = M => M.g.filter(Boolean).length + (M.c ? 3 : 0) + (M.q ? 2 : 0);
+function settle(n){           // once a season is over, write the score down for good
+  const P = picks[n]; if(!P || P.s!==undefined) return;
+  const M = marks(n, true); P.s = pointsIn(M); P.m = [...M.g, M.c, M.q].map(x=>x===null ? 0 : x ? 1 : 2).join(''); savePicks();
+}
+onClose = settle;
+const myPick = (n, r, i) => { const k = picks[n] ? cardFor(n).findIndex(x=>x.r===r && x.i===i) : -1; return k<0 ? null : picks[n].g[k]; };
+const made = P => P ? P.g.filter(Boolean).length+(P.c?1:0)+(P.q!==undefined?1:0) : 0;
+const markText = x => x===null ? '' : x ? `<b class="yes">${deco('✓ ')}Right</b>` : `<span class="no-">${deco('✕ ')}Wrong</span>`;
+function picksReport(n, w){         // the picks for a season that is under way, or over for the night
+  const P = picks[n], over = n<w.n || seasonOver(w), M = marks(n, over, (r,i)=>hasEnded(w, r, i)), all = [...M.g, M.c, M.q].filter(x=>x!==null).length;
+  const row = (name, pick, worth, m, wait) => `<li><div><div class="sub">${name}</div>${pick || '<span class="sub">No pick</span>'}</div><div class="r">${!pick ? '' : m===null ? `<span class="sub">${wait}</span>` : markText(m)+(m ? `<div class="sub">+${worth}</div>` : '')}</div></li>`;
+  return `<section class="card"><h3>Season ${n} picks</h3><p class="champ">${over ? `You scored <b>${pointsIn(M)} of 10</b>.` : all ? `<b>${pointsIn(M)}</b> point${pointsIn(M)===1?'':'s'} so far.` : 'Locked in. Nothing has finished yet.'}</p><ul class="facts calls">${
+    cardFor(n).map((x,k)=>row(`${x.a} v ${x.b}`, P.g[k] && label(P.g[k]), 1, M.g[k], OPENING(n, x.r))).join('')}${row('Champion', P.c && label(P.c), 3, M.c, `Tonight, from ${clockTime(n, 10)}`)}${row(questionFor(n)[0], P.q===undefined ? '' : P.q ? 'Yes' : 'No', 2, M.q, 'After the championship')}</ul>${
+    over ? `<div class="bar"><button type="button" data-brag="${n}">${SHARE} Share my score</button></div>` : ''}</section>`;
+}
+function picksForm(w){
+  const n = w.n+1, P = picks[n] || { g:[] }, rows = table(getSeason(w.n).rounds, 9), place = ['1st','2nd','3rd','4th','5th','6th','7th','8th','9th','10th'], left = 7-made(picks[n]);
+  const form = t => { const k = rows.findIndex(x=>x.t===t), x = rows[k]; return `${place[k]} today, ${x.w}-${x.l}-${x.d}${vh(' wins, losses, ties')}`; };
+  const side = (k, t) => `<button type="button" class="call" data-call="${k}" data-to="${t}" aria-pressed="${P.g[k]===t}"><span>${label(t)}</span><span class="sub">${form(t)}</span></button>`;
+  return `<section class="card"><h3>Five games, 1 point each</h3><p class="note" style="margin:0 0 10px">Every team plays once. If a game ends in a tie, nobody gets the point.</p>${
+    cardFor(n).map((x,k)=>`<div class="duel" role="group" aria-labelledby="duel-${k}"><div class="sub" id="duel-${k}">${OPENING(n, x.r)}</div>${side(k, x.a)}${side(k, x.b)}</div>`).join('')}</section>
+    <section class="card w7"><h3 id="who-wins">Who wins it all? 3 points</h3><div class="field" role="group" aria-labelledby="who-wins">${rows.map(x=>`<button type="button" class="call" data-call="c" data-to="${x.t}" aria-pressed="${P.c===x.t}"><span>${label(x.t)}</span></button>`).join('')}</div></section>
+    <section class="card w5"><h3>One question, 2 points</h3><p id="ask">${questionFor(n)[0]}</p><div class="duel" role="group" aria-labelledby="ask" style="margin-top:12px">${[[1,'Yes'],[0,'No']].map(([v,text])=>`<button type="button" class="call" data-call="q" data-to="${v}" aria-pressed="${P.q===v}">${text}</button>`).join('')}</div></section>
+    <section class="card"><p role="status">${left===7 ? 'Tap a team to pick it. Your picks save as you go.' : left ? `Saved. ${left} still to pick.` : `<b>All seven picks are in.</b> You can change them until ${clockTime(n, 0)}.`}</p></section>`;
+}
+function picksRecord(){
+  const done = Object.keys(picks).map(Number).filter(n=>picks[n].s!==undefined).sort((a,b)=>b-a); if(!done.length) return '';
+  let run = 1; while(done[run]===done[0]-run) run++;
+  const sum = done.reduce((t,n)=>t+picks[n].s, 0);
+  return `<section class="card"><h3>Your record</h3><ul class="facts"><li><b>Nights played:</b> ${done.length}${run>1 ? `, ${run} in a row` : ''}</li><li><b>Average:</b> ${(sum/done.length).toFixed(1)} of 10</li><li><b>Best:</b> ${Math.max(...done.map(n=>picks[n].s))} of 10</li></ul>${
+    done.length>1 ? `<table style="margin-top:10px"><thead><tr><th scope="col" class="l">Season</th><th scope="col">Score</th></tr></thead><tbody>${done.slice(0,7).map(n=>`<tr><th scope="row" class="l">${n}</th><td>${picks[n].s} of 10</td></tr>`).join('')}</tbody></table>` : ''}<p class="note">Kept on this device only.</p></section>`;
+}
+function picksPage(w){
+  const open = seasonOver(w), now_ = picks[w.n];
+  return `<h2 class="title" id="picks" tabindex="-1">Night picks</h2><p>${open ? `Call Season ${w.n+1} before it starts. Picks lock in ${until(w.wait)}.${isDraft(w.n) ? ' Teams change at tonight\'s draft, so you may want to look again afterward.' : ''}` : 'Every night, call the next day\'s games. The most you can score is 10.'}</p>${
+    now_ ? picksReport(w.n, w) : ''}${open ? picksForm(w) : `<section class="card">${now_ ? '' : `<h3>No picks for today</h3>`}<p>Picks for Season ${w.n+1} open tonight after the championship, around ${new Date(EPOCH+(w.n-1)*SEASON_MS+10*SLOT_MS+MATCH_MS).toLocaleTimeString([], { hour:'numeric', minute:'2-digit' })}, and lock at ${clockTime(w.n+1, 0)}.</p></section>`}${picksRecord()}
+    ${paperOut(w) ? '<div class="bar"><button type="button" data-go="paper">Read the Late Edition</button></div>' : ''}`;
+}
+function brag(n){ const m = picks[n].m.split('').map(x=>['⬛','🟩','🟥'][x]); return `BITBALL night picks, Season ${n}: ${picks[n].s} of 10\n${m.slice(0,5).join('')} 🏆${m[5]} ❓${m[6]}`; }
+document.addEventListener('click', e=>{
+  const b = e.target.closest('[data-call],[data-brag]'); if(!b) return;
+  if(b.dataset.brag) return void sendOut(b, 'BITBALL night picks', brag(b.dataset.brag));
+  const w = where(); if(!seasonOver(w)){ render(); return; }           // too late: the season has started
+  const P = picks[w.n+1] || (picks[w.n+1] = { g:[null,null,null,null,null] }), { call, to } = b.dataset;
+  if(call==='c') P.c = P.c===to ? undefined : to; else if(call==='q') P.q = P.q===+to ? undefined : +to; else P.g[call] = P.g[call]===to ? null : to;
+  if(!made(P)) delete picks[w.n+1]; savePicks(); render();
+});
+
+// ── THE LATE EDITION ── reads every play of a finished season and prints the strangest things that happened
+const paperOut = w => seasonOver(w) ? w.n : LG.prev ? w.n-1 : 0;
+const press = {};
+async function printPaper(n){
+  if(press[n]) return; press[n] = { ready:false };
+  for(const k in press) if(k<n-1) delete press[k];
+  const N = { points:0, saves:0, cards:0, alone:0, cursed:0 }, games = [], fights = {}, misses = {};
+  for(let r=0; r<ROUNDS; r++){
+    await new Promise(go=>setTimeout(go));
+    if(!known(n)){ delete press[n]; return; }
+    seasonOf(n).rounds[r].forEach((m,i)=>{
+      const had = logs[m.seed], L = getLog(m); if(!had) delete logs[m.seed];
+      const g = { m, r, i, down:0, lone:null, sudden:false, last:false }, up = m.winner===m.T2 ? -1 : 1; let out = null, shooter = '';
+      L.forEach(e=>{
+        const x = plain(e.msg), s = e.s; if(m.winner) g.down = Math.max(g.down, (s.sb-s.sa)*up);
+        if(/abandons the goal ring/.test(x)){ N.alone++; out = { p:e.act.name, t:e.act.side==='a' ? m.T1 : m.T2, clk:s.clk, half:s.half, pts:0 }; if(!g.lone) g.lone = out; }
+        else if(e.cls==='score' && e.act){ const v = +(x.match(/scores (\d+)/)||[])[1]||0; if(out && e.act.name===out.p){ out.pts += v; if(out.pts>g.lone.pts) g.lone = out; } }
+        else if(x==='SUDDEN DEATH') g.sudden = true;
+        else if(/^Only one player/.test(x)) g.last = true;
+        else if(/didn't like what they found/.test(x)) N.cursed++;
+        else if(/approaches the center diamond for a penalty/.test(x)) shooter = namesIn(e.msg).map(plain)[0];
+        else if(/^An unfortunate miss/.test(x) && shooter){ misses[shooter] = (misses[shooter]||0)+1; shooter = ''; }
+        else if(x.startsWith('⚡')){ const k = namesIn(e.msg).map(plain).slice(0,2).sort().join('|'); if(k.includes('|')) fights[k] = (fights[k]||0)+1; }
+      });
+      N.points += m.a+m.b; N.cards += m.cards.length; for(const p in m.stats) N.saves += m.stats[p].saves||0;
+      games.push(g);
+    });
+  }
+  if(known(n)) press[n] = { ready:true, N, stories:during(n, ()=>writeUp(n, seasonOf(n), games, fights, misses)) }; else delete press[n];
+  render();
+}
+function writeUp(n, S, games, fights, misses){
+  const say_ = (a, k=0) => a[(n+k)%a.length], most = (a, f) => a.reduce((x,y)=>f(y)>f(x) ? y : x), out = [], rows = table(S.rounds, 9);
+  const add = (w, g, star, head, text) => out.push({ w, g:g && `${n}-${g.r}-${g.i}`, m:g?.m, star, team:star && TEAMS.find(t=>LG.rosters[t].includes(star)), head, text });
+  const hi = m => Math.max(m.a, m.b), lo = m => Math.min(m.a, m.b), sc = m => `${hi(m)}–${lo(m)}`, won = m => m.winner, lost = m => m.winner===m.T1 ? m.T2 : m.T1, at = g => g.r===10 ? 'in the championship' : g.r===9 ? 'in the semifinals' : `in Round ${g.r+1}`;
+  const best = (m, key, t) => (t ? LG.rosters[t] : [...LG.rosters[m.T1], ...LG.rosters[m.T2]]).reduce((x,p)=>(m.stats[p]?.[key]||0)>(m.stats[x]?.[key]||0) ? p : x);
+  const left = x => `${mmss(x.clk*1000)} left in the ${x.half===1?'first':'second'} half`, times = k => k===2 ? 'twice' : `${k} times`, pt = v => `${v} point${v===1?'':'s'}`;
+  const wins = games.filter(g=>g.m.winner), an = v => v===8 || v===11 || v===18 ? 'an' : 'a';
+
+  // the champions always make the paper
+  { const g = games.at(-1), m = g.m, k = rows.findIndex(x=>x.t===S.champion), p = best(m, 'pts', S.champion);
+    add(60 + (g.sudden ? 30 : 0) + (k===3 ? 12 : 0), g, p, say_([`${S.champion} win Season ${n}`,`It's the ${S.champion}, by ${hi(m)-lo(m)}`,`${S.champion} take the title`]),
+      `The ${full(S.champion)} beat the ${lost(m)} ${sc(m)} in the Pit${g.sudden ? ', and it took sudden death to do it' : ''}. ${k===0 ? 'They finished first and never gave it back.' : k===3 ? 'They only just made the playoffs, in fourth place.' : `They came in as the number ${k+1} team.`} ${m.stats[p]?.pts ? `${p} led the way with ${m.stats[p].pts}.` : ''}`); out[0].champ = true; }
+  // a keeper left all alone
+  { const c = games.filter(g=>g.lone), f = g => g.lone.pts*10 + (won(g.m)===g.lone.t ? 25 : 0) + (g.r>8 ? 10 : 0) + g.m.a/100;
+    if(c.length){ const g = most(c, f), x = g.lone, m = g.m, us = m.T1===x.t ? m.a : m.b, them = m.a+m.b-us, opp = m.T1===x.t ? m.T2 : m.T1, W = won(m)===x.t;
+      add(Math.min(96, 52+x.pts*5+(W ? 14 : 0)), g, x.p, x.pts ? say_([`Left alone, ${x.p} scores ${x.pts}`,`${x.p} leaves the ring and finds ${pt(x.pts)}`,`Keeper turns scorer: ${pt(x.pts)} for ${x.p}`]) : say_([`Nobody left, so ${x.p} goes`,`${x.p} leaves the ring, has no choice`,`Keeper takes the field alone`]),
+        `With no ${x.t} teammates left to play beside, keeper ${x.p} walked off the goal line with ${left(x)} and took on the ${opp}. ${x.pts ? `${x.p} scored ${x.pts}.` : 'It was brave.'} ${W ? `The ${x.t} won ${us}–${them}, and people will be talking about it for a while.` : won(m) ? `The ${x.t} lost ${us}–${them}. ${x.pts ? `Nobody is blaming ${x.p}.` : 'It was also not enough.'}` : `It ended ${us}–${them}, a tie.`}`); } }
+  { const g = games.find(g=>g.last); if(g) add(97, g, best(g.m,'pts'), 'One player left standing', `The ${g.m.T1} and the ${g.m.T2} ran out of people ${at(g)}. By the end, only one player was still on their feet. ${won(g.m) ? `The ${won(g.m)} are listed as the winners, ${sc(g.m)}.` : 'It goes in the books as a tie.'}`); }
+  { const c = games.filter(g=>Object.keys(g.m.took).length); if(c.length){ const g = c.at(-1), [t,p] = Object.entries(g.m.took)[0], W = won(g.m)===t, old = g.m.caps[t];
+    add(84+c.length*3, g, p, say_([`Coup at half time: ${p} takes over`,`${t} have a new captain`,`${old} out, ${p} in`]), `The ${t} went into the locker room behind ${old} and came out behind ${p} ${at(g)}. ${won(g.m) ? (W ? `They won, ${sc(g.m)}, so nobody is asking questions.` : `They lost, ${sc(g.m)}, so everybody is asking questions.`) : 'The game ended in a tie, which settles nothing.'}${c.length>1 ? ` It was one of ${c.length} coups today.` : ''}`); } }
+  { const g = most(wins, g=>Math.abs(g.m.a-g.m.b)), m = g.m, d = hi(m)-lo(m); add(Math.min(95, 42+(d-17)*4), g, best(m,'pts',won(m)), say_([`${won(m)} by ${d}`,`Not close: ${won(m)} ${sc(m)}`,`${lost(m)} would rather not discuss it`]), `The ${won(m)} beat the ${lost(m)} ${sc(m)} ${at(g)}, the widest gap of the day. ${say_(['Some fans left early. Some of them were on the team.','The scorekeeper asked for a break.','The ride home was quiet.'],1)}`); }
+  { const g = most(games, g=>g.m.a+g.m.b), m = g.m, T = m.a+m.b; add(Math.min(92, 44+(T-34)*4), g, best(m,'pts'), say_([`${T} points in one game`,`Nobody bothered with defense`,`${m.T1} and ${m.T2} run up the numbers`]), `${won(m) ? `The ${won(m)} outscored the ${lost(m)} ${sc(m)}` : `The ${m.T1} and the ${m.T2} tied at ${m.a}`} ${at(g)}. No other game today had more points. ${best(m,'pts')} had ${m.stats[best(m,'pts')].pts} of them.`); }
+  { const g = most(wins, g=>g.down), m = g.m; if(g.down>=6) add(Math.min(96, 50+(g.down-7)*9), g, best(m,'pts',won(m)), say_([`Down ${g.down}, ${won(m)} win anyway`,`${won(m)} come all the way back`,`${lost(m)} led by ${g.down}, then didn't`]), `The ${won(m)} trailed the ${lost(m)} by ${g.down} ${at(g)} and still won, ${sc(m)}. ${say_(['It was the biggest comeback of the day.','Nobody came back from further behind today.','The other bench is still working out how.'],2)}`); }
+  { const all = games.flatMap(g=>Object.keys(g.m.stats).map(p=>({ g, p, v:g.m.stats[p].pts||0, s:g.m.stats[p].saves||0 }))), a = most(all, x=>x.v), b = most(all, x=>x.s);
+    const T = p => TEAMS.find(t=>LG.rosters[t].includes(p)), res = (m, t) => won(m) ? (won(m)===t ? `${an(hi(m))} ${sc(m)} win over the ${lost(m)}`   : `${an(lo(m))} ${lo(m)}–${hi(m)} loss to the ${won(m)}`) : `${an(m.a)} ${m.a}–${m.b} tie`;
+    add(Math.min(94, 48+(a.v-14)*6), a.g, a.p, say_([`${a.p} scores ${a.v}`,`${a.v} for ${a.p}`,`Somebody guard ${a.p}`]), `${a.p} put up ${a.v} points for the ${T(a.p)} ${at(a.g)}, in ${res(a.g.m, T(a.p))}. Nobody scored more in a game today.`);
+    add(Math.min(94, 44+(b.s-9)*8), b.g, b.p, say_([`${b.p} stops ${b.s}`,`Nothing gets past ${b.p}`,`${b.s} saves for ${b.p}`]), `${b.p} made ${b.s} saves for the ${T(b.p)} ${at(b.g)}, in ${res(b.g.m, T(b.p))}. ${say_(['No keeper had a better day.','The ring has asked for an autograph.','It was the most by anyone today.'],1)}`); }
+  { const c = wins.filter(g=>!lo(g.m)); if(c.length){ const g = most(c, g=>hi(g.m)), m = g.m, t = won(m), k = LG.goal[t].p; add(50+c.length*8, g, k, say_([`${lost(m)} shut out`,`Zero. That's the whole story.`,`${t} give up nothing`]), `The ${lost(m)} did not score a single point against the ${t} ${at(g)}. It finished ${sc(m)}.${m.stats[k]?.saves ? ` ${k} made ${m.stats[k].saves} save${m.stats[k].saves===1?'':'s'}.` : ''}${c.length>1 ? ` It was one of ${c.length} shutouts today.` : ''}`); } }
+  { const g = games.find(g=>g.sudden && g.r<10); if(g) add(82, g, best(g.m,'pts',won(g.m)), say_(['Semifinal goes to sudden death','One semifinal was not enough']), `The ${won(g.m)} and the ${lost(g.m)} were still level when time ran out, so they kept going. The ${won(g.m)} got there first, ${sc(g.m)}, and went on to the championship.`); }
+  if(rows[0].w===9) add(98, null, LG.caps[rows[0].t], `${rows[0].t} win all nine`, `Nine games, nine wins. The ${rows[0].t} went through the whole round robin without a loss or a tie. ${S.champion===rows[0].t ? 'Then they won the title too.' : `It did not help: the ${S.champion} won the title.`}`);
+  if(!rows[9].w) add(90, null, LG.caps[rows[9].t], `${rows[9].t} go winless`, `The ${rows[9].t} played nine games and won none of them${rows[9].d ? `, though they did tie ${rows[9].d===1 ? 'one' : rows[9].d}` : ''}. They get to try again tomorrow at ${clockTime(n+1, 0)}.`);
+  { const g = wins.find(g=>g.r<9 && won(g.m)===rows[9].t && lost(g.m)===rows[0].t); if(g) add(88, g, best(g.m,'pts',rows[9].t), 'Last place beats first place', `The ${rows[9].t} finished at the bottom of the table today. The ${rows[0].t} finished at the top. When they met ${at(g)}, the ${rows[9].t} won ${sc(g.m)}. Nobody can explain it.`); }
+  { const k = Object.keys(fights).sort((x,y)=>fights[y]-fights[x] || x.localeCompare(y))[0]; if(k && fights[k]>1){ const [a,b] = k.split('|'); add(38+fights[k]*4, null, a, say_([`${a} and ${b} still not friends`,`The feud of the day`,`${a} v ${b}, again`]), `${a} and ${b} fought ${times(fights[k])} today. ${say_(['Neither would say what it is about.','Both say the other one started it.','They have been asked to sit at separate tables.'],1)}`); } }
+  { const p = Object.keys(misses).sort((x,y)=>misses[y]-misses[x] || x.localeCompare(y))[0]; if(p && misses[p]>4) add(34+misses[p]*2, null, p, say_([`${p} and the penalty shot: a rough day`,`${p} misses ${misses[p]} penalties`]), `${p} stepped up to the center diamond and missed ${misses[p]} penalty shots over the day. The diamond has not commented.`); }
+
+  // the strangest story leads, the champions come next, and no game is told twice
+  out.sort((a,b)=>b.w-a.w); const page = [], seen = new Set(), stars = new Set();
+  for(const x of out){ if(page.length>=6 && !x.champ) continue; if(!x.champ && ((x.g && seen.has(x.g)) || stars.has(x.star))) continue; if(x.g) seen.add(x.g); stars.add(x.star); page.push(x); }
+  const c = page.findIndex(x=>x.champ); if(c>1) page.splice(1, 0, ...page.splice(c, 1));
+  return page.slice(0, 6);
+}
+const CLASSIFIEDS = ['FOR SALE: One goal ring, lightly abandoned. Pinewood Road. Everything else is also for sale.','LOST: One swan, Liberty Street. Answers to nothing. Do not approach.','WANTED: Understudy for an understudy. Main Street. Must be ready to never go on.','FREE: Leftovers, Wise Drive. You will have to come in and say hello. Allow three hours.','NOTICE: The 7:15 on McCray\'s Mill Road will be the 7:40. It has always been the 7:40.','FOR SALE: 1987 commemorative mug, Dillon Park. Not actually for sale. Just wanted to mention it.','LOST: Sense of smell, Lafayette Drive. No reward. Do not return.','HELP WANTED: Third shift, Broad Street. Must know what scattered, smothered and covered means, emotionally.','FOUND: Eleven visitors, Sierra Street. Please come and get them.','FOR SALE: Car, Guignard Drive. Only driven back and forth.','WANTED: Whoever keeps leaving cursed objects in the pit. We just want to talk.','CORRECTION: Yesterday\'s paper said the ball was round. We regret any confusion.','LESSONS: Learn to pounce on a loose ball. Weekends. Bring your own ball. Expect to lose it.','NOTICE: The center diamond is not a real diamond. Please stop asking.'];
+function paperPage(w){
+  const n = paperOut(w), P = press[n], top = `<h2 class="title" id="paper" tabindex="-1">The Late Edition</h2>`;
+  if(!n) return `${top}<p>The first paper comes out after tonight's championship.</p>`;
+  if(!P?.ready){ if(!P) printPaper(n); return `${top}<p role="status">The presses are rolling for Season ${n}.</p>`; }
+  const date = new Date(EPOCH+(n-1)*SEASON_MS).toLocaleDateString([], { weekday:'long', month:'long', day:'numeric' }), [lead, ...rest] = P.stories, trades = n===LG.n ? closeSeason().trades : LG.hist[n]?.trades || [];
+  const more = x => x.g ? `<div class="bar"><button type="button" data-recap="${x.g}">See the game${vh(`: ${x.m.T1} v ${x.m.T2}`)}</button></div>` : '';
+  const name = x => x.star ? x.text.split(x.star).join(plink(x.star)) : x.text;
+  const tile = ([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`;
+  return `${top}<p>Season ${n}, ${date}. Sunter's only evening paper.</p>
+    <section class="card lead"><div class="stagebox"><div class="ground" style="${stageOf(lead.m?.host)}">${during(n, ()=>face(lead.star, lead.team, LG.goal[lead.team].p===lead.star))}</div></div><h3>${lead.head}</h3><p class="story">${name(lead)}</p>${more(lead)}</section>
+    ${rest.map((x,k)=>`<section class="card w6${rest.length%2 && k===rest.length-1 ? ' wide' : ''}"><h3>${x.head}</h3><p class="story">${name(x)}</p>${more(x)}</section>`).join('')}
+    <section class="card"><h3>The day in numbers</h3><dl class="tally">${[['Points',P.N.points],['Saves',P.N.saves],['Orange cards',P.N.cards],['Keepers left alone',P.N.alone],['Cursed objects',P.N.cursed]].map(tile).join('')}</dl></section>
+    <section class="card w6"><h3>${isDraft(n) ? 'Draft Night' : 'Moving on'}</h3><p class="story">${isDraft(n) ? 'Teams start over tonight. Follow every pick from the draft page.' : trades.length ? trades.map(x=>`${plink(x.a)} goes from the ${x.from} to the ${x.to}, and ${plink(x.b)} goes the other way.`).join(' ') : 'No trades. Everyone is staying where they are, for now.'}</p>${isDraft(n) ? '<div class="bar"><button type="button" data-go="draft">Go to the draft</button></div>' : ''}</section>
+    <section class="card w6"><h3>Classifieds</h3><p>${CLASSIFIEDS[n%CLASSIFIEDS.length]}</p></section>
+    <section class="card"><h3>Tomorrow's paper needs you</h3><p>${seasonOver(w) ? (made(picks[w.n+1])===7 ? 'Your night picks are in. Come back tomorrow to see how you did.' : `Season ${w.n+1} starts at ${clockTime(w.n+1, 0)}. Think you know how it goes?`) : 'Night picks open after tonight\'s championship.'}</p><div class="bar"><button type="button" data-go="picks">${seasonOver(w) && !made(picks[w.n+1]) ? 'Make your night picks' : 'See your night picks'}</button></div></section>`;
+}
+// the after-hours block on the Live page once the day is done, and one line about your picks before then
+function afterHours(w){
+  const P = picks[w.n], next = picks[w.n+1], k = made(next);
+  if(!seasonOver(w)){ if(!P) return ''; const M = marks(w.n, false, (r,i)=>hasEnded(w, r, i)), all = M.g.filter(x=>x!==null).length; return `<div class="fix after"><div>Night picks<div class="sub">${all ? `${M.g.filter(Boolean).length} right out of ${all} so far` : 'Nothing has finished yet'}</div></div><button type="button" data-go="picks">See picks</button></div>`; }
+  const S = press[w.n]; if(!S) printPaper(w.n); const lead = S?.ready ? S.stories[0] : null;
+  return `<div class="tonight"><section class="eve"><div class="stagebox"><div class="ground" style="${stageOf(lead?.m?.host)}">${lead ? face(lead.star, lead.team, LG.goal[lead.team].p===lead.star) : ''}</div></div>
+      <div class="sub">The Late Edition</div><h4>${lead ? lead.head : 'The presses are rolling'}</h4><p>${lead ? `And ${S.stories.length-1} more stories from Season ${w.n}.` : 'Tonight\'s paper is almost ready.'}</p><button type="button" class="go" data-go="paper">Read the paper</button></section>
+    <section class="eve"><div class="calls-art" aria-hidden="true">${cardFor(w.n+1).map((x,i)=>[x.a, x.b].map(t=>`<img src="${ICONS[t]}" alt=""${next?.g[i] && next.g[i]!==t ? ' class="dim"' : ''}>`).join('')).map(x=>`<span>${x}</span>`).join('')}</div>
+      <div class="sub">Night picks</div><h4>${k===7 ? 'Your picks are in' : k ? `${7-k} left to pick` : `Call Season ${w.n+1}`}</h4><p>${P?.s!==undefined ? `You scored <b>${P.s} of 10</b> today. ` : ''}${k===7 ? 'You can change them for' : 'Picks lock in'} <b>${until(w.wait)}</b>.</p><button type="button" class="go${k===7 ? ' done' : ''}" data-go="picks">${k===7 ? 'See your picks' : k ? 'Finish your picks' : 'Make your picks'}</button></section></div>`;
+}
 function upNext(w, season){
-  if(w.round===ROUNDS-1) return `<h3>${deco('🏆 ')}The ${full(season.champion)} win Season ${w.n}</h3><p>Season ${w.n+1} starts in <b>${until(w.wait)}</b>.</p>
+  if(w.round===ROUNDS-1) return `<h3>${deco('🏆 ')}The ${full(season.champion)} win Season ${w.n}</h3><p>${(m=>`They beat the ${m.winner===m.T1?m.T2:m.T1} ${Math.max(m.a,m.b)}–${Math.min(m.a,m.b)}.`)(season.rounds[10][0])} Season ${w.n+1} starts in <b>${until(w.wait)}</b>.</p>${afterHours(w)}
     ${isDraft(w.n) ? (D=>`<p style="margin-top:8px"><b>Draft Night</b> ${D.phase==='soon' ? `starts in ${until(D.wait)}.` : D.phase==='live' ? `is live. Pick ${D.count+1} of ${D.d.picks.length} is next.` : 'is done.'}</p>`)(draftState(w) || { phase:'soon', wait:DRAFT_AT-w.into }) : ''}
-    <div class="bar"><button type="button" data-go="table">See the final bracket</button>${isDraft(w.n) ? '<button type="button" data-go="draft">Go to the draft</button>' : '<button type="button" data-news="see">See tonight\'s trades</button>'}</div>`;
-  const rows = table(season.rounds, w.round+1), rec = (t, g) => { const x = rows.find(r=>r.t===t); return `<div>${label(t)}${t===fav?deco(' ★'):''}<div class="sub">${x.w}-${x.l}-${x.d}${vh(' wins, losses, ties')}${g.host===t?', home':''}</div></div>`; };
-  return `<h3>${roundShort(w.round+1)} ${w.round===8?'start':'starts'} in <span style="white-space:nowrap">${until(w.wait)}</span></h3>${w.round>=8?'<p>Held in the Pit.</p>':''}${season.rounds[w.round+1].map(g=>`<div class="fix">${rec(g.T1, g)}<span class="sub">v</span>${rec(g.T2, g)}</div>`).join('')}`;
+    <div class="bar"><button type="button" class="phone" data-recap="${w.n}-10-0">Championship recap</button><button type="button" data-go="table">See the final bracket</button>${isDraft(w.n) ? '<button type="button" data-go="draft">Go to the draft</button>' : '<button type="button" data-news="see">See tonight\'s trades</button>'}</div>`;
+  const rows = table(season.rounds, w.round+1), rec = (t, g) => { const x = rows.find(r=>r.t===t); return `<div>${label(t)}${t===fav?deco(' ★'):''}<div class="sub">${x.w}-${x.l}-${x.d}${vh(' wins, losses, ties')}${g.host===t?', home':''}${myPick(w.n, w.round+1, season.rounds[w.round+1].indexOf(g))===t?', your pick':''}</div></div>`; };
+  return `<h3>${roundShort(w.round+1)} ${w.round===8?'start':'starts'} in <span style="white-space:nowrap">${until(w.wait)}</span></h3>${w.round>=8?'<p>Held in the Pit.</p>':''}${season.rounds[w.round+1].map(g=>`<div class="fix">${rec(g.T1, g)}<span class="sub">v</span>${rec(g.T2, g)}</div>`).join('')}${afterHours(w)}`;
 }
 // something to read while a game waits to tip off (finished rounds only, so no spoilers)
 function preview(m, w){
@@ -2015,6 +2288,7 @@ function render(){
   if(!auto && !stay && !rep && !paused && ended > 30000) auto = true;      // the chosen game is over: move on to the next
   if(auto && !rep && !paused && sub!=='rosters' && !(ended>0 && ended<20000)) pick = bestGame(w, games);
   const root = document.documentElement.style;
+  if(seasonOver(w)) settle(w.n);
   // keep only this round's scripts, so a tab left open for days stays light
   const keep = new Set(games.map(g=>g.seed));
   if(rep) keep.add(rep.m.seed); if(openGame) keep.add(seasonOf(openGame.n).rounds[openGame.r][openGame.i].seed);
@@ -2027,9 +2301,9 @@ function render(){
   const done = w.progress >= 1, over = progress >= 1;     // this round is done / the game on screen is over
   root.setProperty('--a', colorOf(m.T1)); root.setProperty('--b', colorOf(m.T2));
 
-  set('lg-l', `Season ${w.n} · ${roundName(w.round)}`);
+  set('lg-l', `<span class="long">Season ${w.n}</span><span class="short">${deco('S'+w.n)}${vh('Season '+w.n)}</span> · ${roundName(w.round)}`);
   set('lg-r', now()<EPOCH ? `Opens in ${until(w.wait)}` : w.live ? `<span class="live">${deco('● ')}Live</span>`
-      : `${w.round===ROUNDS-1?'Next season':'Next round'} in ${until(w.wait)}`);
+      : w.round===ROUNDS-1 ? `<span class="long">Next season in </span><span class="short">${deco('Next ')}${vh('Next season in ')}</span>${until(w.wait)}` : `Next round in ${until(w.wait)}`);
 
   set('games', orderOf(w).map(k=>{
     const g = games[k], l = getLog(g), x = l[indexAt(l, progressOf(w,k))].s, soon = tipIn(w,k)>0;
@@ -2041,7 +2315,7 @@ function render(){
   document.title = page!=='live' ? `${newsNow?'⇄ ':''}${openGame ? 'Recap' : PAGES[page]} · BITBALL` : `${rep?'Replay: ':''}${newsNow?'⇄ ':''}${pre?'':`${s.sa}–${s.sb} `}${m.T1} v ${m.T2} · BITBALL`;
   const on = rep ? rep.n : w.n, rosters = during(on, ()=>[loadTeam(m.T1), loadTeam(m.T2)]);       // on: the season of the game on screen
   rosters.forEach((team,side)=>team.forEach((p,k)=>{ p.captain = s.r[side*5+k][4]; }));
-  const team = (t, x, fouls, passes) => `<div class="side-${x}"><div class="sub">${m.host ? `<span class="desk">${TOWNS[t].town}${m.host===t?' (home)':''}</span><span class="phone">${m.host===t?'Home':'Away'}</span>` : TOWNS[t].town}</div><div class="team-name">${label(t)}</div>${over||pre?'':
+  const team = (t, x, fouls, passes) => `<div class="side-${x}"><div class="sub">${m.host ? `<span class="desk">${TOWNS[t].town}${m.host===t?' (home)':''}</span><span class="phone">${m.host===t?'Home':'Away'}</span>` : TOWNS[t].town}${!rep && myPick(w.n, w.round, pick)===t ? ', your pick' : ''}</div><div class="team-name">${label(t)}</div>${over||pre?'':
     `<div class="sub ball${s.pos===x.toUpperCase()?'':' no'}">Have the ball</div><div class="meter">${pips('Fouls', fouls,'foul')}${pips('Passes', passes, x)}</div>`}</div>`;
   set('match', `${team(m.T1,'a',s.fa,s.pa)}<div class="mid"><div class="pts">${pre ? '<i>v</i>' : `<span class="pts-a">${s.sa}</span><i class="orb${over || !s.pos ? '' : ' '+s.pos.toLowerCase()}" aria-hidden="true">${BALL}</i>${vh(' to ')}<span class="pts-b">${s.sb}</span>`}</div>${
     pre ? `Tip off in ${until(tipIn(w, pick))}` : over ? 'Final' : clockAt(log, progress)}${m.host?'':'<div class="sub">At the Pit</div>'}${over && !rep ? `<br><button type="button" style="margin-top:6px" data-recap="${w.n}-${w.round}-${pick}">Recap</button>` : ''}</div>${team(m.T2,'b',s.fb,s.pb)}`);
@@ -2051,12 +2325,15 @@ function render(){
   if(!paused || rep || !shown.key.startsWith(m.seed)) set('spot', x ? `<div class="frame ${x.side}" style="${stageOf(m.host)}">${face(x.name, x.side==='a'?m.T1:m.T2, rosters[x.side==='a'?0:1].some(p=>p.keeper && p.name===x.name))}</div><div class="who"><div class="sub">${x.side==='a'?m.T1:m.T2}</div><div class="spot-name t${x.side}">${plink(x.name)}</div><div class="spot-act">${x.what}</div></div>`
     : `<div class="frame" style="${stageOf(m.host)}"></div><div class="who"><div class="spot-act">${pre ? `Tip off in ${until(tipIn(w, pick))}` : 'Waiting for tip off'}</div></div>`);
 
+  tune(m, s, pre, over, w);
   // feed: append what has happened since last frame (or backfill on join)
   const feed = $('feed');
   const all = everyPlay || !!rep?.all, lines = all ? log : digest(log), upTo = pre ? 0 : all ? i+1 : lines.filter(e=>e.at<=i).length, key = m.seed+(all?'-all':'-key');
   $('only').setAttribute('aria-pressed', all);
   if(shown.key !== key || shown.count > upTo){ feed.innerHTML = pre ? preview(m, w) : ''; shown = { key, count:0 }; }
   if(shown.count < upTo && (!paused || rep || !shown.count)){
+    const fresh = upTo-shown.count, caughtUp = shown.count===0 && progress>.02, jumped = !caughtUp && fresh>12;
+    if(jumped && radio.on){ hush(); hear(`${over ? 'Final score. ' : ''}${sayScore(m, s)}`, true); }
     const stick = shown.count===0 || feed.scrollHeight-feed.scrollTop-feed.clientHeight < 100;
     for(; shown.count<upTo; shown.count++){
       const e = lines[shown.count], last = lines[shown.count-1], el = document.createElement('div');
@@ -2065,6 +2342,8 @@ function render(){
       el.className = `ev ${e.cls}${turn?' turn':''}${e.cls==='score' ? (e.msg.includes('class="ta"') ? ' for-a' : ' for-b')+(shown.count && shown.count===upTo-1 ? ' fresh' : '') : ''}`;
       el.innerHTML = `<span class="t"${turn?'':' aria-hidden="true"'}>${mmss(e.s.clk*1000)}</span><span>${e.msg}</span>${e.cls==='score'?`<span class="now">${e.s.sa}–${e.s.sb}</span>`:''}`;
       feed.appendChild(el);
+      const big = ['score','ht','win'].includes(e.cls);
+      if(radio.on && !caughtUp && !jumped && (big || !(rep?.speed>1))) hear(aloud(e.msg)+(e.cls==='score' || /HALF TIME/.test(e.msg) ? ' '+sayScore(m, e.s) : ''), big);
     }
     if(stick) feed.scrollTop = feed.scrollHeight;
   }
@@ -2077,7 +2356,7 @@ function render(){
   let show = rep && sub!=='rosters' ? 'feed' : sub || (done && w.into > roundMs(w.round)+20000 ? 'next' : 'feed');
   if((show==='rosters' && !phone.matches) || (show==='next' && !done)) show = 'feed';
   $('live').hidden = page!=='live'; $('page').hidden = page==='live';
-  document.querySelectorAll('#nav button').forEach(b=>{ if(b.dataset.go===page || (page==='draft' && b.dataset.go==='teams')) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); });
+  document.querySelectorAll('#nav button').forEach(b=>{ if(b.dataset.go===page || (page==='draft' && b.dataset.go==='teams') || ((page==='paper' || page==='picks') && b.dataset.go==='results')) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); });
   if(page==='help') $('help').setAttribute('aria-current','page'); else $('help').removeAttribute('aria-current');
   document.querySelectorAll('[data-sub]').forEach(b=>b.setAttribute('aria-pressed', b.dataset.sub===show));
   document.querySelector('[data-sub="next"]').hidden = !done || !!rep;
@@ -2086,9 +2365,12 @@ function render(){
   $('panel-title').hidden = choice; document.querySelector('.seg').hidden = !choice;
   feed.hidden = $('spot').hidden = $('only').hidden = show!=='feed'; if(pre) $('only').hidden = true;
   $('upnext').hidden = show!=='next';
+  const eve = seasonOver(w), named = (b, text) => { if(b.textContent!==text) b.textContent = text; };
+  named(document.querySelector('#nav [data-go="live"]'), eve ? 'Tonight' : 'Live'); named(document.querySelector('[data-sub="next"]'), eve ? 'Tonight' : 'Up next'); $('games').hidden = eve && show==='next' && !rep; $('match').hidden = phone.matches && $('games').hidden;
   $('panel').classList.toggle('slim', show==='rosters'); $('rosters').hidden = phone.matches && show!=='rosters';
   $('pause').hidden = show!=='feed' || (rep ? over : !(onNow(w, pick) || paused));
   $('pause').textContent = paused ? 'Resume' : 'Pause';
+  $('listen').hidden = !voice || (show!=='feed' && !radio.on); $('listen').setAttribute('aria-pressed', radio.on);
   $('replay').hidden = !rep;
   if(rep) set('replay', `<span class="txt"><b>Replay</b><span class="desk"> · ${rep.n===w.n?'':`Season ${rep.n}, `}${roundShort(rep.r)}</span></span>${over ? '<button type="button" data-rep="again">Watch again</button>'
     : [1,5,20].map(x=>`<button type="button" data-speed="${x}" aria-pressed="${rep.speed===x}">${x}×${vh(' speed')}</button>`).join('')+'<button type="button" data-rep="end">Skip'+vh(' to end')+'</button>'}<button type="button" data-rep="exit">Exit${vh(' replay')}</button>`);
@@ -2098,7 +2380,7 @@ function render(){
   if(openPlayer) set('player', playerPage(openPlayer, finished));
   if(page!=='live'){
     $('page').setAttribute('aria-label', PAGES[page]);
-    set('page', `<div class="inner">${page==='draft' ? draftPage(w) : page==='map' ? mapPage(w, season, finished) : page==='table' ? tablePage(season, finished) : page==='results' ? results(w, season, finished) : page==='teams' ? teamsPage(w, finished) : page==='help' ? helpPage() : recordBook(finished)}</div>`);
+    set('page', `<div class="inner">${page==='draft' ? draftPage(w) : page==='paper' ? paperPage(w) : page==='picks' ? picksPage(w) : page==='map' ? mapPage(w, season, finished) : page==='table' ? tablePage(season, finished) : page==='results' ? results(w, season, finished) : page==='teams' ? teamsPage(w, finished) : page==='help' ? helpPage() : recordBook(finished)}</div>`);
   } else {
     if(show==='next') set('upnext', upNext(w, season));
     during(on, ()=>{
@@ -2160,7 +2442,7 @@ function go(to){ page = to; openGame = null; if(to==='live' && !rep) sub = null;
 $('games').addEventListener('click', e=>{ const b=e.target.closest('[data-game]'); if(b){ pick=+b.dataset.game; auto=false; stay=-tipIn(where(),pick)>=MATCH_MS; if(sub!=='rosters') sub='feed'; paused=false; rep=null; render(); b.scrollIntoView({block:'nearest',inline:'nearest'}); toEnd(); } });
 document.addEventListener('click', e=>{
   const b = e.target.closest('button'), d = b?.dataset; if(!b) return;
-  if(d.go){ go(d.go); if(d.go==='draft') $('draft').focus({ preventScroll:true }); if(d.go==='help') $('help-title').focus({ preventScroll:true }); }
+  if(d.go){ go(d.go); if(['draft','paper','picks'].includes(d.go)) $(d.go).focus({ preventScroll:true }); if(d.go==='help') $('help-title').focus({ preventScroll:true }); }
   else if(d.seat){ seat = d.seat; render(); if(phone.matches) document.querySelector('.town').scrollIntoView({ block:'nearest' }); }
   else if(d.visit){ go('teams'); const el = $('team-'+TEAMS.indexOf(d.visit)); el.focus({ preventScroll:true }); el.scrollIntoView(); }
   else if(d.look){ look = +d.look; render(); }
@@ -2188,7 +2470,9 @@ $('mode').addEventListener('click', ()=>{
   store.set('bitball-theme', document.documentElement.dataset.theme); modeLabel(); render();
 });
 modeLabel();
-$('pause').addEventListener('click', ()=>{ paused = !paused; render(); if(!paused) $('feed').scrollTop = $('feed').scrollHeight; });
+$('listen').addEventListener('click', ()=>{ radio.on = !radio.on; radio.id = ''; if(!radio.on) hush(); render(); stayAwake(); });
+addEventListener('pagehide', hush);
+$('pause').addEventListener('click', ()=>{ paused = !paused; if(paused) hush(); render(); if(!paused) $('feed').scrollTop = $('feed').scrollHeight; });
 $('only').addEventListener('click', ()=>{
   if(rep?.all) rep.all = everyPlay = false; else everyPlay = !everyPlay;
   store.set('bitball-plays', everyPlay ? 'all' : 'key'); render(); toEnd();
