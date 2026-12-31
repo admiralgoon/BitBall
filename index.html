@@ -7,8 +7,16 @@
 <title>BITBALL</title>
 <meta name="description" content="A never-ending league of rival streets in Sunter, SC, played live.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧿</text></svg>">
-<meta property="og:title" content="BITBALL">
-<meta property="og:description" content="A never-ending league of rival streets in Sunter, SC, played live. Games every hour, on the hour.">
+<meta property="og:title" content="BITBALL: a very strange league in Sunter, SC">
+<meta property="og:site_name" content="BITBALL">
+<meta property="og:url" content="https://admiralgoon.github.io/BitBall/">
+<meta property="og:image" content="https://admiralgoon.github.io/BitBall/share.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Five BITBALL players on a Sunter street at sunset: a purple alien with eyes on stalks, two people, a blue alien and a bear.">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="Locker room coups, keepers on the loose and a team called the Chicken Smellers. A street league in Sunter, SC, playing live all day.">
 <meta property="og:type" content="website">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -2039,7 +2047,7 @@ function teamsPage(w, finished){
 const SHARE = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 10V1.5M5 4.5l3-3 3 3M5 7H2.75v7.5h10.5V7H11"></path></svg>';
 $('share').innerHTML = SHARE;
 // the phone's own share menu where there is one, otherwise copy the link; never says how a game is going
-const shareBitball = b => sendOut(b, 'BITBALL', 'BITBALL: a never-ending league of rival streets in Sunter, SC. Games every hour, on the hour.', true);
+const shareBitball = b => sendOut(b, 'BITBALL', 'Pick a street and pull for it. They play all day.', true);
 async function sendOut(b, title, text, linkOnly){
   const url = location.origin+location.pathname.replace(/index\.html$/,'');
   if(navigator.share){ try { await navigator.share({ title, text, url }); return; } catch(e){ if(e.name==='AbortError') return; } }
@@ -2128,10 +2136,11 @@ function picksReport(n, w){         // the picks for a season that is under way,
     over ? `<div class="bar"><button type="button" data-brag="${n}">${SHARE} Share my score</button></div>` : ''}</section>`;
 }
 function picksForm(w){
-  const n = w.n+1, P = picks[n] || { g:[] }, rows = table(getSeason(w.n).rounds, 9), place = ['1st','2nd','3rd','4th','5th','6th','7th','8th','9th','10th'], left = 7-made(picks[n]);
-  const form = t => { const k = rows.findIndex(x=>x.t===t), x = rows[k]; return `${place[k]} today, ${x.w}-${x.l}-${x.d}${vh(' wins, losses, ties')}`; };
+  const n = w.n+1, P = picks[n] || { g:[] }, S = getSeason(w.n), seeds = table(S.rounds, 9), last4 = S.rounds[9].flatMap(m=>[m.T1, m.T2]), rank = t => t===S.champion ? 0 : S.rounds[9].some(m=>m.winner===t) ? 1 : last4.includes(t) ? 2 : 3,
+    rows = [...seeds].sort((a,b)=>rank(a.t)-rank(b.t)), place = ['1st','2nd','3rd','4th','5th','6th','7th','8th','9th','10th'], left = 7-made(picks[n]);
+  const form = t => { const k = rows.findIndex(x=>x.t===t), x = rows[k]; return `${['Champions','Runners-up','Semifinalists'][rank(t)] || place[k]}, ${x.w}-${x.l}-${x.d}${vh(' wins, losses, ties')}`; };
   const side = (k, t) => `<button type="button" class="call" data-call="${k}" data-to="${t}" aria-pressed="${P.g[k]===t}"><span>${label(t)}</span><span class="sub">${form(t)}</span></button>`;
-  return `<section class="card"><h3>Five games, 1 point each</h3><p class="note" style="margin:0 0 10px">Every team plays once. If a game ends in a tie, nobody gets the point.</p>${
+  return `<section class="card"><h3>Five games, 1 point each</h3><p class="note" style="margin:0 0 10px">Every team plays once. If a game ends in a tie, nobody gets the point. Under each name is how today ended, with its record before the playoffs.</p>${
     cardFor(n).map((x,k)=>`<div class="duel" role="group" aria-labelledby="duel-${k}"><div class="sub" id="duel-${k}">${OPENING(n, x.r)}</div>${side(k, x.a)}${side(k, x.b)}</div>`).join('')}</section>
     <section class="card w7"><h3 id="who-wins">Who wins it all? 3 points</h3><div class="field" role="group" aria-labelledby="who-wins">${rows.map(x=>`<button type="button" class="call" data-call="c" data-to="${x.t}" aria-pressed="${P.c===x.t}"><span>${label(x.t)}</span></button>`).join('')}</div></section>
     <section class="card w5"><h3>One question, 2 points</h3><p id="ask">${questionFor(n)[0]}</p><div class="duel" role="group" aria-labelledby="ask" style="margin-top:12px">${[[1,'Yes'],[0,'No']].map(([v,text])=>`<button type="button" class="call" data-call="q" data-to="${v}" aria-pressed="${P.q===v}">${text}</button>`).join('')}</div></section>
@@ -2220,7 +2229,7 @@ function writeUp(n, S, games, fights, misses){
     add(Math.min(94, 44+(b.s-9)*8), b.g, b.p, say_([`${b.p} stops ${b.s}`,`Nothing gets past ${b.p}`,`${b.s} saves for ${b.p}`]), `${b.p} made ${b.s} saves for the ${T(b.p)} ${at(b.g)}, in ${res(b.g.m, T(b.p))}. ${say_(['No keeper had a better day.','The ring has asked for an autograph.','It was the most by anyone today.'],1)}`); }
   { const c = wins.filter(g=>!lo(g.m)); if(c.length){ const g = most(c, g=>hi(g.m)), m = g.m, t = won(m), k = LG.goal[t].p; add(50+c.length*8, g, k, say_([`${lost(m)} shut out`,`Zero. That's the whole story.`,`${t} give up nothing`]), `The ${lost(m)} did not score a single point against the ${t} ${at(g)}. It finished ${sc(m)}.${m.stats[k]?.saves ? ` ${k} made ${m.stats[k].saves} save${m.stats[k].saves===1?'':'s'}.` : ''}${c.length>1 ? ` It was one of ${c.length} shutouts today.` : ''}`); } }
   { const g = games.find(g=>g.sudden && g.r<10); if(g) add(82, g, best(g.m,'pts',won(g.m)), say_(['Semifinal goes to sudden death','One semifinal was not enough']), `The ${won(g.m)} and the ${lost(g.m)} were still level when time ran out, so they kept going. The ${won(g.m)} got there first, ${sc(g.m)}, and went on to the championship.`); }
-  if(rows[0].w===9) add(98, null, LG.caps[rows[0].t], `${rows[0].t} win all nine`, `Nine games, nine wins. The ${rows[0].t} went through the whole round robin without a loss or a tie. ${S.champion===rows[0].t ? 'Then they won the title too.' : `It did not help: the ${S.champion} won the title.`}`);
+  if(rows[0].w===9) add(98, null, LG.caps[rows[0].t], S.champion===rows[0].t ? `A perfect season for the ${rows[0].t}` : `Perfect ${rows[0].t} fall in the ${S.rounds[9].some(m=>m.winner===rows[0].t) ? 'championship' : 'semifinals'}`, `Nine games, nine wins. The ${rows[0].t} went through the whole round robin without a loss or a tie. ${S.champion===rows[0].t ? 'Then they won the title too.' : `Then came the playoffs. The ${S.champion} are the champions.`}`);
   if(!rows[9].w) add(90, null, LG.caps[rows[9].t], `${rows[9].t} go winless`, `The ${rows[9].t} played nine games and won none of them${rows[9].d ? `, though they did tie ${rows[9].d===1 ? 'one' : rows[9].d}` : ''}. They get to try again tomorrow at ${clockTime(n+1, 0)}.`);
   { const g = wins.find(g=>g.r<9 && won(g.m)===rows[9].t && lost(g.m)===rows[0].t); if(g) add(88, g, best(g.m,'pts',rows[9].t), 'Last place beats first place', `The ${rows[9].t} finished at the bottom of the table today. The ${rows[0].t} finished at the top. When they met ${at(g)}, the ${rows[9].t} won ${sc(g.m)}. Nobody can explain it.`); }
   { const k = Object.keys(fights).sort((x,y)=>fights[y]-fights[x] || x.localeCompare(y))[0]; if(k && fights[k]>1){ const [a,b] = k.split('|'); add(38+fights[k]*4, null, a, say_([`${a} and ${b} still not friends`,`The feud of the day`,`${a} v ${b}, again`]), `${a} and ${b} fought ${times(fights[k])} today. ${say_(['Neither would say what it is about.','Both say the other one started it.','They have been asked to sit at separate tables.'],1)}`); } }
