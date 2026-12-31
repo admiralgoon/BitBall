@@ -2047,10 +2047,10 @@ function teamsPage(w, finished){
 const SHARE = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 10V1.5M5 4.5l3-3 3 3M5 7H2.75v7.5h10.5V7H11"></path></svg>';
 $('share').innerHTML = SHARE;
 // the phone's own share menu where there is one, otherwise copy the link; never says how a game is going
-const shareBitball = b => sendOut(b, 'BITBALL', 'Pick a street and pull for it. They play all day.', true);
+const shareBitball = b => sendOut(b, 'BITBALL', '', true);
 async function sendOut(b, title, text, linkOnly){
   const url = location.origin+location.pathname.replace(/index\.html$/,'');
-  if(navigator.share){ try { await navigator.share({ title, text, url }); return; } catch(e){ if(e.name==='AbortError') return; } }
+  if(navigator.share){ try { await navigator.share(linkOnly ? { url } : { title, text, url }); return; } catch(e){ if(e.name==='AbortError') return; } }
   const done = linkOnly ? 'Link copied' : 'Score copied', all = linkOnly ? url : `${text}\n${url}`;
   try { await navigator.clipboard.writeText(all); } catch(e){ prompt('Copy this to share it:', all); return; }
   const old = b.innerHTML; say(''); setTimeout(()=>say(done), 50); if(b.dataset.busy) return; b.dataset.busy = 1; b.innerHTML = b.id ? deco('✓') : done; setTimeout(()=>{ b.innerHTML = old; delete b.dataset.busy; }, 2000);
